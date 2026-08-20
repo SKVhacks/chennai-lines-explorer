@@ -42,13 +42,15 @@ Timings come from CMRL's published timetable; the dataset is a plain JSON file a
 - Leaflet + react-leaflet, loaded client-side only (dynamic import behind `ClientOnly`) since Leaflet touches `window`; OSM raster tiles with required attribution. Mapbox is not used, so no token is required.
 - Position engine is framework-free logic in plain TS modules (`src/lib/metro/`): given a timestamp it returns every active train's line, direction, progress between stations, and lat/lng. Driven by a `requestAnimationFrame` ticker, so it stays smooth and cheap.
 - Routes: `/` is the map (index placeholder replaced), `/journey` for the planner, `/about` for data sources and contribution notes; each with its own head metadata.
-- No backend, no Lovable Cloud, no persistence beyond a theme preference in localStorage.
+- Settings live in a small React context backed by localStorage; language strings in a lightweight `src/lib/i18n/` dictionary (en + ta), no i18n library needed.
+- No backend, no Lovable Cloud; all preferences stored locally in the browser.
 
 ## Build order
 
-1. Dataset: stations, line geometry, timetable JSON.
+1. Dataset: stations (English + Tamil), line geometry, timetable JSON.
 2. Position engine + unit-level sanity checks against known first/last trains.
 3. Map screen with lines, stations, animated trains, clock.
 4. Station arrivals panel.
 5. Journey planner.
-6. Dark/light theming, mobile layout, about/disclaimer page, SEO metadata.
+6. Settings panel (theme, language, clock format, map/animation options) wired to context + localStorage.
+7. Mobile layout, about/disclaimer page, SEO metadata.
