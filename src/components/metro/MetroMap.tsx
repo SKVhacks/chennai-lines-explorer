@@ -7,7 +7,7 @@ const MetroMapClient = lazy(() => import("./MetroMapClient"));
 interface Props {
   nowMin: number;
   sunday: boolean;
-  onSelectStation: (id: string) => void;
+  onSelectStation: (id: string | null) => void;
   selectedStation: string | null;
   highlight?: RouteHighlight | null;
   userLocation?: { lat: number; lng: number } | null;

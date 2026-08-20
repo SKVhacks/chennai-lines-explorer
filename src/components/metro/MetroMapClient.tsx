@@ -39,7 +39,7 @@ export interface RouteHighlight {
 interface Props {
   nowMin: number;
   sunday: boolean;
-  onSelectStation: (id: string) => void;
+  onSelectStation: (id: string | null) => void;
   selectedStation: string | null;
   highlight?: RouteHighlight | null;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
@@ -118,6 +118,14 @@ export default function MetroMapClient({
   const selectedTrain = selectedTrainId
     ? trains.find((tr) => tr.id === selectedTrainId) ?? null
     : null;
+
+  const selectTrain = (trainId: string, event: L.LeafletMouseEvent) => {
+    // The train marker moves every animation frame. Selecting on pointer-down
+    // prevents the moving DOM icon from disappearing before a click completes.
+    L.DomEvent.stopPropagation(event.originalEvent);
+    onSelectStation(null);
+    setSelectedTrainId(trainId);
+  };
 
   const highlightedStations = useMemo(
     () => new Set(highlight?.stationIds ?? []),
@@ -257,7 +265,12 @@ export default function MetroMapClient({
                 weight: isChange ? 4 : 3,
                 opacity: highlight && !onRoute && !isChange ? 0.45 : 1,
               }}
-              eventHandlers={{ click: () => onSelectStation(station.id) }}
+              eventHandlers={{
+                click: () => {
+                  setSelectedTrainId(null);
+                  onSelectStation(station.id);
+                },
+              }}
             >
               <Tooltip
                 direction="top"
@@ -318,7 +331,10 @@ export default function MetroMapClient({
             position={offsetForDirection(train)}
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
-            eventHandlers={{ click: () => setSelectedTrainId(train.id) }}
+            eventHandlers={{
+              mousedown: (event) => selectTrain(train.id, event),
+              click: (event) => selectTrain(train.id, event),
+            }}
           />
         );
       })}
