@@ -9,7 +9,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -339,48 +339,50 @@ export default function MetroMapClient({
         );
       })}
 
-    </MapContainer>
-
       {selectedTrain ? (
-        <div className="pointer-events-auto absolute left-1/2 top-16 z-[800] w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
-          <button
-            type="button"
-            aria-label={t("close", lang)}
-            onClick={() => setSelectedTrainId(null)}
-            className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            {t("trainDetails", lang)}
-          </p>
-          <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
-            <span
-              className="inline-block size-2.5 rounded-full"
-              style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
-            />
-            {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
-          </p>
-          <p className="mt-1 text-sm">
-            {t("towards", lang)}:{" "}
-            <strong>
-              {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
-            </strong>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {selectedTrain.atStation
-              ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
-              : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
-          </p>
-        </div>
+        <TrainCardAnchor lat={selectedTrain.lat} lng={selectedTrain.lng}>
+          <div className="relative rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
+            <button
+              type="button"
+              aria-label={t("close", lang)}
+              onClick={() => setSelectedTrainId(null)}
+              className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              {t("trainDetails", lang)}
+            </p>
+            <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
+              <span
+                className="inline-block size-2.5 rounded-full"
+                style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
+              />
+              {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
+            </p>
+            <p className="mt-1 text-sm">
+              {t("towards", lang)}:{" "}
+              <strong>
+                {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
+              </strong>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {selectedTrain.atStation
+                ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
+                : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
+            </p>
+          </div>
+        </TrainCardAnchor>
       ) : null}
+    </MapContainer>
     </div>
+
   );
 }
 
-/** Zooms the map to a point (nearest station) once per new target. */
+/** Zooms the map so the point sits ~35% from the top, above the detail card. */
 function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
   const map = useMap();
   const applied = useRef<string | null>(null);
@@ -389,10 +391,48 @@ function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
   useEffect(() => {
     if (applied.current === signature) return;
     applied.current = signature;
-    map.whenReady(() => map.flyTo([lat, lng], zoom, { duration: 1.1 }));
+    map.whenReady(() => {
+      const point = map.project([lat, lng], zoom);
+      // Shift the centre down so the target lands at 35% of the viewport height.
+      point.y += (0.5 - 0.35) * map.getSize().y;
+      map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
+    });
   }, [lat, lng, zoom, map, signature]);
 
   return null;
+}
+
+/** Keeps the train detail card pinned above the moving train marker. */
+function TrainCardAnchor({
+  lat,
+  lng,
+  children,
+}: {
+  lat: number;
+  lng: number;
+  children: ReactNode;
+}) {
+  const map = useMap();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const rerender = () => setTick((n) => n + 1);
+    map.on("move zoom resize", rerender);
+    return () => {
+      map.off("move zoom resize", rerender);
+    };
+  }, [map]);
+
+  const point = map.latLngToContainerPoint([lat, lng]);
+
+  return (
+    <div
+      className="pointer-events-none absolute z-[800] w-[min(19rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-full"
+      style={{ left: point.x, top: point.y - 18 }}
+    >
+      <div className="pointer-events-auto">{children}</div>
+    </div>
+  );
 }
 
 function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {

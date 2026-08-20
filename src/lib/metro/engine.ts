@@ -1,4 +1,4 @@
-import { LINES, LINE_BY_ID, STATION_BY_ID, pointAlongSegment } from "./data";
+import { LINES, LINE_BY_ID, STATION_BY_ID, pathBetween, pointAlongSegment } from "./data";
 import type {
   ActiveTrain,
   Arrival,
@@ -342,4 +342,44 @@ export function planJourney(
   return candidates.sort(
     (a, b) => a.arriveMin - b.arriveMin || a.legs.length - b.legs.length,
   )[0]!;
+}
+
+/** Great-circle distance in kilometres. */
+function haversineKm(a: [number, number], b: [number, number]) {
+  const R = 6371;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const lat1 = (a[0] * Math.PI) / 180;
+  const lat2 = (b[0] * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Track distance of a planned trip, in kilometres. */
+export function journeyDistanceKm(legs: JourneyLeg[]): number {
+  let km = 0;
+  for (const leg of legs) {
+    const path = pathBetween(leg.line, leg.fromId, leg.toId);
+    for (let i = 1; i < path.length; i += 1) km += haversineKm(path[i - 1]!, path[i]!);
+  }
+  return km;
+}
+
+/** CMRL single-journey token fare slabs (indicative, in rupees). */
+const FARE_SLABS: [number, number][] = [
+  [2, 10],
+  [5, 20],
+  [8, 30],
+  [12, 40],
+  [16, 50],
+  [21, 60],
+  [26, 70],
+];
+
+/** Estimated single-journey fare for a planned trip, in rupees. */
+export function journeyFare(legs: JourneyLeg[]): number {
+  const km = journeyDistanceKm(legs);
+  for (const [maxKm, fare] of FARE_SLABS) if (km <= maxKm) return fare;
+  return 80;
 }

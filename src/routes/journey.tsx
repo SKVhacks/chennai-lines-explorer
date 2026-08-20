@@ -14,7 +14,7 @@ import {
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { LINE_BY_ID, STATIONS, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, planJourney } from "@/lib/metro/engine";
+import { formatMinutes, journeyFare, planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -119,7 +119,7 @@ function JourneyPage() {
           </p>
         ) : (
           <div className="space-y-4 rounded-3xl border border-border bg-card p-4">
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {t("depart", lang)}
@@ -144,7 +144,21 @@ function JourneyPage() {
                   {Math.max(1, Math.round(plan.arriveMin - plan.departMin))} {t("min", lang)}
                 </p>
               </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("fare", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  ₹{journeyFare(plan.legs)}
+                </p>
+                <p className="text-[10px] leading-tight text-muted-foreground">
+                  {t("fareNote", lang)}
+                </p>
+              </div>
             </div>
+
+
+
 
             <ol className="space-y-3">
               {plan.legs.map((leg, index) => {
