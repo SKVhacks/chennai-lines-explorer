@@ -115,8 +115,11 @@ function LiveMapPage() {
 
   const upcomingTrains = useMemo(() => {
     if (!from || !to || from === to) return [];
-    return upcomingJourneyTrains(from, to, nowMin, sunday, 2);
+    return upcomingJourneyTrains(from, to, nowMin, sunday, 1);
   }, [from, to, nowMin, sunday]);
+
+  const serviceOpen = useMemo(() => serviceStatus(nowMin, sunday).open, [nowMin, sunday]);
+
 
   const fromStation = from ? STATION_BY_ID[from] : undefined;
   const toStation = to ? STATION_BY_ID[to] : undefined;
