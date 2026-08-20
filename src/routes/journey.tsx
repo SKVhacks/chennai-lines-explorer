@@ -122,6 +122,42 @@ function JourneyPage() {
             <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("depart", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatMinutes(plan.departMin, settings.use24h)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("arrive", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatMinutes(plan.arriveMin, settings.use24h)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("duration", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {Math.max(1, Math.round(plan.arriveMin - plan.departMin))} {t("min", lang)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("fare", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  ₹{journeyFare(plan.legs)}
+                </p>
+                <p className="text-[10px] leading-tight text-muted-foreground">
+                  {t("fareNote", lang)}
+                </p>
+              </div>
+            </div>
+
+
 
 
             <ol className="space-y-3">
