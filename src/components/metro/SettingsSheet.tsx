@@ -51,7 +51,7 @@ function SegmentGroup<T extends string>({
 export function SettingsSheet() {
   const { settings, update } = useSettings();
   const lang = settings.lang;
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const { open: aboutOpen, setOpen: setAboutOpen } = useAboutOverlay();
   const [open, setOpen] = useState(false);
 
   const toggleLine = (line: LineId, on: boolean) => {
