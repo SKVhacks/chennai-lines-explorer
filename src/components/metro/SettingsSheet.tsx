@@ -28,18 +28,14 @@ function SegmentGroup<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex w-full rounded-lg border border-border bg-muted/40 p-1">
+    <div className="ios-segment">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
+          data-active={value === option.value}
           onClick={() => onChange(option.value)}
-          className={cn(
-            "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            value === option.value
-              ? "bg-brand-pink text-brand-pink-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          className={cn("ios-segment-item", value !== option.value && "text-muted-foreground")}
         >
           {option.label}
         </button>
@@ -47,6 +43,7 @@ function SegmentGroup<T extends string>({
     </div>
   );
 }
+
 
 export function SettingsSheet() {
   const { settings, update } = useSettings();
