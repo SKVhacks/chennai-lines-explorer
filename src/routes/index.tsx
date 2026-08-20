@@ -118,19 +118,20 @@ function LiveMapPage() {
         highlight={highlight}
         userLocation={position}
         focus={
-          highlight && fromStation
+          selected && STATION_BY_ID[selected]
+            ? {
+                lat: STATION_BY_ID[selected]!.lat,
+                lng: STATION_BY_ID[selected]!.lng,
+                // Use the closest supported view for an opened station card.
+                zoom: 17,
+              }
+            : highlight && fromStation
             ? {
                 lat: fromStation.lat,
                 lng: fromStation.lng,
                 zoom: 15,
                 // Show the whole trip first, then ease into the origin.
                 delayMs: 3000,
-              }
-            : selected && STATION_BY_ID[selected]
-            ? {
-                lat: STATION_BY_ID[selected]!.lat,
-                lng: STATION_BY_ID[selected]!.lng,
-                zoom: 15,
               }
             : nearest
             ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 }

@@ -145,13 +145,20 @@ export default function MetroMapClient({
     ? trains.find((tr) => tr.id === selectedTrainId) ?? null
     : null;
 
-  const selectTrain = (trainId: string, event: L.LeafletMouseEvent) => {
+  const selectTrain = (train: ActiveTrain, event: L.LeafletMouseEvent) => {
     // The train marker moves every animation frame. Selecting on pointer-down
     // prevents the moving DOM icon from disappearing before a click completes.
     L.DomEvent.stopPropagation(event.originalEvent);
     trainTapAt.current = Date.now();
+    // A train dwelling at a platform represents that station on the map.
+    // Open the station card instead of the moving-train card in this state.
+    if (train.atStation && STATION_BY_ID[train.currentStationId]) {
+      setSelectedTrainId(null);
+      onSelectStation(train.currentStationId);
+      return;
+    }
     onSelectStation(null);
-    setSelectedTrainId(trainId);
+    setSelectedTrainId(train.id);
   };
 
   const highlightedStations = useMemo(
@@ -387,8 +394,8 @@ export default function MetroMapClient({
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
             eventHandlers={{
-              mousedown: (event) => selectTrain(train.id, event),
-              click: (event) => selectTrain(train.id, event),
+              mousedown: (event) => selectTrain(train, event),
+              click: (event) => selectTrain(train, event),
             }}
           />
         );
