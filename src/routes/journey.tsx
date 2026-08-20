@@ -165,7 +165,7 @@ function JourneyPage() {
             </ol>
 
             <Button asChild variant="secondary" className="w-full">
-              <Link to="/">
+              <Link to="/" search={{ from, to }}>
                 <MapPin className="size-4" /> {t("openMap", lang)}
               </Link>
             </Button>

@@ -16,16 +16,49 @@ import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { ActiveTrain } from "@/lib/metro/types";
 
+export interface RouteHighlight {
+  /** Track geometry of each highlighted leg, in travel order. */
+  paths: [number, number][][];
+  /** Station ids on the highlighted route. */
+  stationIds: string[];
+}
+
 interface Props {
   nowMin: number;
   sunday: boolean;
   onSelectStation: (id: string) => void;
   selectedStation: string | null;
+  highlight?: RouteHighlight | null;
 }
 
-/** Pan limit: greater Chennai only, so the map can't wander off to other cities. */
-const CHENNAI_BOUNDS = L.latLngBounds([12.75, 79.95], [13.45, 80.45]);
+/** Colour used for a planned journey drawn on top of the network. */
+const HIGHLIGHT_COLOR = "#e11d48";
 
+/** Pan limit: the metro corridors themselves, so the map stays on the network. */
+const NETWORK_BOUNDS = (() => {
+  const pts = LINES.flatMap((line) => linePath(line.id));
+  const lats = pts.map((p) => p[0]);
+  const lngs = pts.map((p) => p[1]);
+  const pad = 0.03;
+  return L.latLngBounds(
+    [Math.min(...lats) - pad, Math.min(...lngs) - pad],
+    [Math.max(...lats) + pad, Math.max(...lngs) + pad],
+  );
+})();
+
+/** Metres, converted to degrees, used to split the two directions apart. */
+const TRACK_OFFSET_M = 45;
+
+/** Nudge a train sideways off the centreline so both directions stay visible. */
+function offsetForDirection(train: ActiveTrain): [number, number] {
+  const sign = train.direction === 0 ? 1 : -1;
+  // Perpendicular to the direction of travel.
+  const rad = ((train.bearing + 90 * sign) * Math.PI) / 180;
+  const dLat = (TRACK_OFFSET_M * Math.cos(rad)) / 111_320;
+  const dLng =
+    (TRACK_OFFSET_M * Math.sin(rad)) / (111_320 * Math.cos((train.lat * Math.PI) / 180));
+  return [train.lat + dLat, train.lng + dLng];
+}
 
 function trainIcon(train: ActiveTrain, hex: string) {
   return L.divIcon({
@@ -41,6 +74,7 @@ export default function MetroMapClient({
   sunday,
   onSelectStation,
   selectedStation,
+  highlight,
 }: Props) {
   const { settings } = useSettings();
   const lang = settings.lang;
@@ -50,7 +84,21 @@ export default function MetroMapClient({
     [nowMin, sunday, settings.visibleLines],
   );
 
+  const highlightedStations = useMemo(
+    () => new Set(highlight?.stationIds ?? []),
+    [highlight],
+  );
+
   const bounds = useMemo(() => {
+    if (highlight?.paths.length) {
+      const pts = highlight.paths.flat();
+      const lats = pts.map((p) => p[0]);
+      const lngs = pts.map((p) => p[1]);
+      return L.latLngBounds(
+        [Math.min(...lats), Math.min(...lngs)],
+        [Math.max(...lats), Math.max(...lngs)],
+      );
+    }
     const pts = LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
       linePath(line.id),
     );
@@ -61,7 +109,7 @@ export default function MetroMapClient({
       [Math.min(...lats), Math.min(...lngs)],
       [Math.max(...lats), Math.max(...lngs)],
     );
-  }, [settings.visibleLines]);
+  }, [settings.visibleLines, highlight]);
 
   return (
     <MapContainer
@@ -69,7 +117,7 @@ export default function MetroMapClient({
       center={[13.06, 80.24]}
       zoom={11}
       {...(bounds ? { bounds, boundsOptions: { padding: [60, 60] as [number, number] } } : {})}
-      maxBounds={CHENNAI_BOUNDS}
+      maxBounds={NETWORK_BOUNDS}
       maxBoundsViscosity={1}
       minZoom={10}
       maxZoom={17}
@@ -77,7 +125,6 @@ export default function MetroMapClient({
       className="h-full w-full bg-muted"
       zoomControl={false}
     >
-
       {bounds ? <FitBounds bounds={bounds} /> : null}
 
       <TileLayer
@@ -89,43 +136,69 @@ export default function MetroMapClient({
         <Polyline
           key={line.id}
           positions={linePath(line.id)}
-          pathOptions={{ color: line.hex, weight: 6, opacity: 0.85, lineCap: "round" }}
+          pathOptions={{
+            color: line.hex,
+            weight: 6,
+            opacity: highlight ? 0.35 : 0.85,
+            lineCap: "round",
+          }}
+        />
+      ))}
+
+      {highlight?.paths.map((path, index) => (
+        <Polyline
+          key={`highlight-${index}`}
+          positions={path}
+          pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
         />
       ))}
 
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
-        lineStations(line.id).map((station) => (
-          <CircleMarker
-            key={`${line.id}-${station.id}`}
-            center={[station.lat, station.lng]}
-            radius={station.interchange ? 7 : 5}
-            pathOptions={{
-              color: station.interchange ? "#f59f0a" : line.hex,
-              fillColor: selectedStation === station.id ? line.hex : "#ffffff",
-              fillOpacity: 1,
-              weight: 3,
-            }}
-            eventHandlers={{ click: () => onSelectStation(station.id) }}
-          >
-            <Tooltip
-              direction="top"
-              offset={[0, -6]}
-              permanent={settings.stationLabels}
-              className="metro-station-label"
+        lineStations(line.id).map((station) => {
+          const onRoute = highlightedStations.has(station.id);
+          return (
+            <CircleMarker
+              key={`${line.id}-${station.id}`}
+              center={[station.lat, station.lng]}
+              radius={onRoute ? 8 : station.interchange ? 7 : 5}
+              pathOptions={{
+                color: onRoute
+                  ? HIGHLIGHT_COLOR
+                  : station.interchange
+                  ? "#f59f0a"
+                  : line.hex,
+                fillColor: onRoute
+                  ? HIGHLIGHT_COLOR
+                  : selectedStation === station.id
+                  ? line.hex
+                  : "#ffffff",
+                fillOpacity: 1,
+                weight: 3,
+              }}
+              eventHandlers={{ click: () => onSelectStation(station.id) }}
             >
-              {localized(station.name, lang)}
-            </Tooltip>
-          </CircleMarker>
-        )),
+              <Tooltip
+                direction="top"
+                offset={[0, -6]}
+                permanent={settings.stationLabels}
+                className="metro-station-label"
+              >
+                {localized(station.name, lang)}
+              </Tooltip>
+            </CircleMarker>
+          );
+        }),
       )}
 
       {trains.map((train) => {
         const line = LINE_BY_ID[train.line]!;
         const destination = STATION_BY_ID[train.destinationId]!;
+        const next = STATION_BY_ID[train.nextStationId]!;
+        const current = STATION_BY_ID[train.currentStationId]!;
         return (
           <Marker
             key={train.id}
-            position={[train.lat, train.lng]}
+            position={offsetForDirection(train)}
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
           >
@@ -133,6 +206,10 @@ export default function MetroMapClient({
               <span className="font-medium">{localized(line.name, lang)}</span>
               <br />
               {t("towards", lang)} {localized(destination.name, lang)}
+              <br />
+              {train.atStation
+                ? `${t("atStation", lang)}: ${localized(current.name, lang)}`
+                : `${t("nextStation", lang)}: ${localized(next.name, lang)}`}
             </Tooltip>
           </Marker>
         );
