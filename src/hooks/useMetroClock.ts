@@ -14,14 +14,29 @@ export function useMetroClock(smooth: boolean, overrideMin: number | null) {
 
   useEffect(() => {
     if (overrideMin !== null) return;
+
+    // Smooth mode drives the clock off requestAnimationFrame so train markers
+    // move every frame instead of jumping on a fixed interval.
+    if (smooth) {
+      let raf = 0;
+      const frame = () => {
+        setNowMin(istNowMinutes());
+        setSunday(isSunday());
+        raf = window.requestAnimationFrame(frame);
+      };
+      raf = window.requestAnimationFrame(frame);
+      return () => window.cancelAnimationFrame(raf);
+    }
+
     const tick = () => {
       setNowMin(istNowMinutes());
       setSunday(isSunday());
     };
     tick();
-    const id = window.setInterval(tick, smooth ? 250 : 1000);
+    const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, [smooth, overrideMin]);
+
 
   return { nowMin: overrideMin ?? nowMin, sunday, isLive: overrideMin === null, mounted };
 }
