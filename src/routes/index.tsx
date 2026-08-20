@@ -168,6 +168,7 @@ function LiveMapPage() {
         pulseStation={pulseStation}
         onSelectStation={setSelected}
         highlight={highlight}
+        showRouteLabels={showRouteLabels}
         userLocation={position}
         focus={
           selected && STATION_BY_ID[selected]
