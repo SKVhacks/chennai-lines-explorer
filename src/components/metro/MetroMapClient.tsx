@@ -215,6 +215,11 @@ export default function MetroMapClient({
       maxBoundsViscosity={1}
       minZoom={10}
       maxZoom={17}
+      zoomSnap={0}
+      zoomDelta={0.4}
+      wheelDebounceTime={15}
+      wheelPxPerZoomLevel={140}
+      zoomAnimation
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
@@ -353,6 +358,7 @@ export default function MetroMapClient({
                 direction="top"
                 offset={[0, -6]}
                 permanent={labelPermanent}
+                interactive
                 className="metro-station-label"
               >
                 {change ? (
