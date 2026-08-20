@@ -65,11 +65,15 @@ export default function MetroMapClient({
       center={[13.06, 80.24]}
       zoom={11}
       {...(bounds ? { bounds, boundsOptions: { padding: [60, 60] as [number, number] } } : {})}
-
+      maxBounds={CHENNAI_BOUNDS}
+      maxBoundsViscosity={1}
+      minZoom={10}
+      maxZoom={17}
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
     >
+
       {bounds ? <FitBounds bounds={bounds} /> : null}
 
       <TileLayer
