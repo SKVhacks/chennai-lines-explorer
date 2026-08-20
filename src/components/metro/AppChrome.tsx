@@ -81,7 +81,7 @@ export function BookTicketButton() {
 export function Watermark() {
   const { settings } = useSettings();
   return (
-    <p className="pointer-events-none fixed bottom-[calc(0.4rem+env(safe-area-inset-bottom))] left-1/2 z-[700] -translate-x-1/2 whitespace-nowrap text-[10px] text-muted-foreground/80">
+    <p className="pointer-events-none fixed bottom-[calc(6.4rem+env(safe-area-inset-bottom))] left-3 z-[700] max-w-40 rounded-full bg-card/60 px-2.5 py-1 text-[10px] leading-tight text-muted-foreground backdrop-blur">
       {t("watermark", settings.lang)}
     </p>
   );
