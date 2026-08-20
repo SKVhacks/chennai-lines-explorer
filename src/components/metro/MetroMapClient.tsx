@@ -267,16 +267,14 @@ export default function MetroMapClient({
         </Marker>
       ) : null}
 
-      {selectedStation && STATION_BY_ID[selectedStation] ? (
+      {selectedStation && STATION_BY_ID[selectedStation] && focusMarkerIcon ? (
         <Marker
           key={`focus-${selectedStation}`}
           position={[
             STATION_BY_ID[selectedStation]!.lat,
             STATION_BY_ID[selectedStation]!.lng,
           ]}
-          icon={focusIcon(
-            LINE_BY_ID[STATION_BY_ID[selectedStation]!.lines[0]!]?.hex ?? HIGHLIGHT_COLOR,
-          )}
+          icon={focusMarkerIcon}
           zIndexOffset={650}
           interactive={false}
         />
