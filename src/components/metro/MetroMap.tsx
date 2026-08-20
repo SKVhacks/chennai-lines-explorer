@@ -9,10 +9,12 @@ interface Props {
   sunday: boolean;
   onSelectStation: (id: string | null) => void;
   selectedStation: string | null;
+  pulseStation?: string | null;
   highlight?: RouteHighlight | null;
   userLocation?: { lat: number; lng: number } | null;
-  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
 }
+
 
 function MapSkeleton() {
   return (
