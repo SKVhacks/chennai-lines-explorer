@@ -250,8 +250,7 @@ export default function MetroMapClient({
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
-      {!zooming &&
-        LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
+      {LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
           <Polyline
             key={line.id}
             positions={linePath(line.id)}
