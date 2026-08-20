@@ -22,6 +22,8 @@ export interface RouteHighlight {
   paths: [number, number][][];
   /** Station ids on the highlighted route. */
   stationIds: string[];
+  /** Stations where the traveller must change line. */
+  interchangeIds?: string[];
   /** Journey endpoints, drawn as pins. */
   fromId?: string;
   toId?: string;
