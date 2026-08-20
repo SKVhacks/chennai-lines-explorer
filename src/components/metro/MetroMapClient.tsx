@@ -44,6 +44,8 @@ interface Props {
   /** Station that keeps the pulsing highlight even with no card open. */
   pulseStation?: string | null;
   highlight?: RouteHighlight | null;
+  /** Whether to show intermediate station labels when a route is highlighted. */
+  showRouteLabels?: boolean;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
@@ -124,6 +126,7 @@ export default function MetroMapClient({
   selectedStation,
   pulseStation,
   highlight,
+  showRouteLabels = true,
   userLocation,
   focus,
 }: Props) {
@@ -332,8 +335,9 @@ export default function MetroMapClient({
           const isEndpoint =
             station.id === highlight?.fromId || station.id === highlight?.toId;
           // With a trip drawn, only the stations on that trip keep their label.
+          // The user can toggle intermediate labels off while keeping origin/destination pins visible.
           const labelPermanent = highlight
-            ? !isEndpoint && (onRoute || isChange)
+            ? showRouteLabels && !isEndpoint && (onRoute || isChange)
             : settings.stationLabels && station.id !== selectedStation;
 
           return (
