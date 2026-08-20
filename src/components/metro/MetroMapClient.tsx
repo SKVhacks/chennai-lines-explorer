@@ -47,7 +47,7 @@ const NETWORK_BOUNDS = (() => {
 })();
 
 /** Metres, converted to degrees, used to split the two directions apart. */
-const TRACK_OFFSET_M = 45;
+const TRACK_OFFSET_M = 7;
 
 /** Nudge a train sideways off the centreline so both directions stay visible. */
 function offsetForDirection(train: ActiveTrain): [number, number] {
