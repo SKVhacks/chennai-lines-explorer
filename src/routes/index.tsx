@@ -118,8 +118,14 @@ function LiveMapPage() {
         highlight={highlight}
         userLocation={position}
         focus={
-          highlight
-            ? null
+          highlight && fromStation
+            ? {
+                lat: fromStation.lat,
+                lng: fromStation.lng,
+                zoom: 15,
+                // Show the whole trip first, then ease into the origin.
+                delayMs: 3000,
+              }
             : selected && STATION_BY_ID[selected]
             ? {
                 lat: STATION_BY_ID[selected]!.lat,
@@ -130,6 +136,7 @@ function LiveMapPage() {
             ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 }
             : null
         }
+
       />
 
       <FloatingTopBar>

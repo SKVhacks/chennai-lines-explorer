@@ -45,12 +45,16 @@ interface Props {
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
-  focus?: { lat: number; lng: number; zoom?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
 }
 
 
 /** Colour used for a planned journey drawn on top of the network. */
 const HIGHLIGHT_COLOR = "#e11d48";
+
+/** Endpoint pin colours (origin / destination) — deliberately not the route red. */
+const ORIGIN_COLOR = "#0a84ff";
+const DESTINATION_COLOR = "#4f46e5";
 
 /** Pan limit: the metro corridors themselves, so the map stays on the network. */
 const NETWORK_BOUNDS = (() => {
@@ -79,14 +83,25 @@ function offsetForDirection(train: ActiveTrain): [number, number] {
 }
 
 function endpointIcon(kind: "from" | "to") {
-  const color = kind === "from" ? "#0a84ff" : HIGHLIGHT_COLOR;
+  const color = kind === "from" ? ORIGIN_COLOR : DESTINATION_COLOR;
   return L.divIcon({
     className: "metro-endpoint-icon",
-    iconSize: [28, 36],
-    iconAnchor: [14, 34],
-    html: `<span style="--pin-color:${color}" class="metro-pin"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span>`,
+    iconSize: [44, 54],
+    iconAnchor: [22, 52],
+    html: `<span style="--pin-color:${color}" class="metro-pin"><svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span>`,
   });
 }
+
+/** Big pulsing marker for the station whose detail card is open. */
+function focusIcon(hex: string) {
+  return L.divIcon({
+    className: "metro-focus-icon",
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<span style="--focus-color:${hex}" class="metro-focus"><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-core"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></span></span>`,
+  });
+}
+
 
 function trainIcon(train: ActiveTrain, hex: string) {
   return L.divIcon({
@@ -177,7 +192,15 @@ export default function MetroMapClient({
       zoomControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
-      {focus ? <FlyTo lat={focus.lat} lng={focus.lng} zoom={focus.zoom ?? 15} /> : null}
+      {focus ? (
+        <FlyTo
+          lat={focus.lat}
+          lng={focus.lng}
+          zoom={focus.zoom ?? 15}
+          delayMs={focus.delayMs ?? 0}
+        />
+      ) : null}
+
 
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -214,7 +237,7 @@ export default function MetroMapClient({
           icon={endpointIcon("from")}
           zIndexOffset={700}
         >
-          <Tooltip direction="top" offset={[0, -30]} permanent>
+          <Tooltip direction="top" offset={[0, -48]} permanent>
             {t("origin", lang)}: {localized(STATION_BY_ID[highlight.fromId]!.name, lang)}
           </Tooltip>
         </Marker>
@@ -226,21 +249,40 @@ export default function MetroMapClient({
           icon={endpointIcon("to")}
           zIndexOffset={700}
         >
-          <Tooltip direction="top" offset={[0, -30]} permanent>
+          <Tooltip direction="top" offset={[0, -48]} permanent>
             {t("destination", lang)}: {localized(STATION_BY_ID[highlight.toId]!.name, lang)}
           </Tooltip>
         </Marker>
       ) : null}
+
+      {selectedStation && STATION_BY_ID[selectedStation] ? (
+        <Marker
+          position={[
+            STATION_BY_ID[selectedStation]!.lat,
+            STATION_BY_ID[selectedStation]!.lng,
+          ]}
+          icon={focusIcon(
+            LINE_BY_ID[STATION_BY_ID[selectedStation]!.lines[0]!]?.hex ?? HIGHLIGHT_COLOR,
+          )}
+          zIndexOffset={650}
+          interactive={false}
+        />
+      ) : null}
+
 
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
         lineStations(line.id).map((station) => {
           const onRoute = highlightedStations.has(station.id);
           const change = routeInterchanges.get(station.id);
           const isChange = Boolean(change);
+          // Endpoints already carry a pin label; don't repeat the name underneath.
+          const isEndpoint =
+            station.id === highlight?.fromId || station.id === highlight?.toId;
           // With a trip drawn, only the stations on that trip keep their label.
           const labelPermanent = highlight
-            ? onRoute || isChange
-            : settings.stationLabels;
+            ? !isEndpoint && (onRoute || isChange)
+            : settings.stationLabels && station.id !== selectedStation;
+
           return (
             <CircleMarker
               key={`${line.id}-${station.id}`}
@@ -383,24 +425,43 @@ export default function MetroMapClient({
 }
 
 /** Zooms the map so the point sits ~35% from the top, above the detail card. */
-function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
+function FlyTo({
+  lat,
+  lng,
+  zoom,
+  delayMs = 0,
+}: {
+  lat: number;
+  lng: number;
+  zoom: number;
+  delayMs?: number;
+}) {
   const map = useMap();
   const applied = useRef<string | null>(null);
-  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom}`;
+  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs}`;
 
   useEffect(() => {
     if (applied.current === signature) return;
     applied.current = signature;
-    map.whenReady(() => {
-      const point = map.project([lat, lng], zoom);
-      // Shift the centre down so the target lands at 35% of the viewport height.
-      point.y += (0.5 - 0.35) * map.getSize().y;
-      map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
-    });
-  }, [lat, lng, zoom, map, signature]);
+    const run = () =>
+      map.whenReady(() => {
+        const point = map.project([lat, lng], zoom);
+        // Shift the centre down so the target lands at 35% of the viewport height.
+        point.y += (0.5 - 0.35) * map.getSize().y;
+        map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
+      });
+    if (!delayMs) {
+      run();
+      return;
+    }
+    // Show the whole trip first, then zoom in and hand control back to the user.
+    const id = window.setTimeout(run, delayMs);
+    return () => window.clearTimeout(id);
+  }, [lat, lng, zoom, map, signature, delayMs]);
 
   return null;
 }
+
 
 /** Keeps the train detail card pinned above the moving train marker. */
 function TrainCardAnchor({

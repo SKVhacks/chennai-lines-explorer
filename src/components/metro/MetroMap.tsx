@@ -11,7 +11,7 @@ interface Props {
   selectedStation: string | null;
   highlight?: RouteHighlight | null;
   userLocation?: { lat: number; lng: number } | null;
-  focus?: { lat: number; lng: number; zoom?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
 }
 
 function MapSkeleton() {
