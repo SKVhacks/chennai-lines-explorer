@@ -218,6 +218,43 @@ function LiveMapPage() {
           </div>
         )}
 
+        {upcomingTrains.length > 0 && (
+          <div className="pointer-events-auto space-y-2 rounded-3xl border border-border/60 bg-card/90 p-3 shadow-xl backdrop-blur-xl">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("upcomingTrains", lang)}
+            </p>
+            <div className="space-y-2">
+              {upcomingTrains.map((train, index) => {
+                const line = LINE_BY_ID[train.line]!;
+                const destination = STATION_BY_ID[train.destinationId]!;
+                const minutes = Math.round(train.etaSeconds / 60);
+                return (
+                  <div
+                    key={`${train.line}-${train.direction}-${train.boardMin}-${index}`}
+                    className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/60 p-3"
+                  >
+                    <span
+                      className="h-8 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: line.hex }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {t("towards", lang)} {localized(destination.name, lang)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatMinutes(train.boardMin, settings.use24h)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold tabular-nums">
+                      {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {selected && (
           <StationPanel
             stationId={selected}
