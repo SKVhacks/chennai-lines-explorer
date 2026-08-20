@@ -93,6 +93,7 @@ function LiveMapPage() {
                 </Button>
               )}
             </div>
+            {mounted && (
             <Slider
               min={0}
               max={1439}
@@ -100,6 +101,7 @@ function LiveMapPage() {
               value={[Math.floor(nowMin)]}
               onValueChange={([value]) => setOverride(value ?? 0)}
             />
+            )}
           </div>
         </div>
       </main>

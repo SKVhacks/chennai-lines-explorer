@@ -42,7 +42,7 @@ export const Route = createFileRoute("/journey")({
 function JourneyPage() {
   const { settings } = useSettings();
   const lang = settings.lang;
-  const { nowMin, sunday } = useMetroClock(false, null);
+  const { nowMin, sunday, mounted } = useMetroClock(false, null);
   const [from, setFrom] = useState<string>("chennai-central");
   const [to, setTo] = useState<string>("airport");
 
@@ -53,8 +53,8 @@ function JourneyPage() {
   );
 
   const plan = useMemo(
-    () => (from && to ? planJourney(from, to, nowMin, sunday) : null),
-    [from, to, nowMin, sunday],
+    () => (mounted && from && to ? planJourney(from, to, nowMin, sunday) : null),
+    [from, to, nowMin, sunday, mounted],
   );
 
   return (
@@ -99,7 +99,9 @@ function JourneyPage() {
         {from === to ? (
           <p className="text-sm text-muted-foreground">{t("selectStations", lang)}</p>
         ) : !plan ? (
-          <p className="text-sm text-muted-foreground">{t("noRoute", lang)}</p>
+          <p className="text-sm text-muted-foreground">
+            {mounted ? t("noRoute", lang) : t("selectStations", lang)}
+          </p>
         ) : (
           <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
             <div className="grid grid-cols-3 gap-3 text-center">
