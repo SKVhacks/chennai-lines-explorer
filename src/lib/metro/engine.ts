@@ -217,8 +217,9 @@ export function nextArrivals(
       const stations = orderedStations(line, direction);
       const idx = stations.findIndex((st) => st.id === stationId);
       if (idx < 0 || idx === stations.length - 1) continue;
-      const arr = arrivals(line, direction);
-      const offsetMin = (arr[idx]! + idx * line.dwellSeconds) / 60;
+      const { arrive } = schedule(line, direction);
+      const offsetMin = arrive[idx]! / 60;
+
       const upcoming = departures(line, sunday)
         .map((dep) => dep + offsetMin)
         .filter((time) => time >= nowMin - 0.2)
