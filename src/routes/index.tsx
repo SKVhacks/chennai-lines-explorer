@@ -232,9 +232,6 @@ function LiveMapPage() {
                 t("useMyLocation", lang)
               )}
             </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-pink text-white">
-              <Navigation className="size-3.5 fill-current" />
-            </span>
           </button>
         </div>
       ) : null}
