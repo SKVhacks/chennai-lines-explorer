@@ -448,14 +448,16 @@ function FlyTo({
 
   useEffect(() => {
     if (applied.current === signature) return;
-    applied.current = signature;
-    const run = () =>
+    const run = () => {
+      if (applied.current === signature) return;
+      applied.current = signature;
       map.whenReady(() => {
         const point = map.project([lat, lng], zoom);
         // Shift the centre down so the target lands at 35% of the viewport height.
         point.y += (0.5 - 0.35) * map.getSize().y;
         map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
       });
+    };
     if (!delayMs) {
       run();
       return;
