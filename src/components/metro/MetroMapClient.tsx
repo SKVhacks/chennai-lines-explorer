@@ -132,15 +132,20 @@ export default function MetroMapClient({
 
 function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
   const map = useMap();
-  const done = useRef(false);
+  const signature = bounds.toBBoxString();
+  const applied = useRef<string | null>(null);
+
   useEffect(() => {
-    if (done.current) return;
-    done.current = true;
-    const id = window.setTimeout(() => {
+    if (applied.current === signature) return;
+    applied.current = signature;
+    const fit = () => {
       map.invalidateSize();
-      map.fitBounds(bounds, { padding: [50, 50] });
-    }, 100);
+      map.fitBounds(bounds, { padding: [60, 60], animate: false });
+    };
+    map.whenReady(fit);
+    const id = window.setTimeout(fit, 300);
     return () => window.clearTimeout(id);
-  }, [bounds, map]);
+  }, [bounds, map, signature]);
+
   return null;
 }
