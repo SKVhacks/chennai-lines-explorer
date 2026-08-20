@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly } from "@tanstack/react-router";
+import type { RouteHighlight } from "./MetroMapClient";
 
 const MetroMapClient = lazy(() => import("./MetroMapClient"));
 
@@ -8,6 +9,7 @@ interface Props {
   sunday: boolean;
   onSelectStation: (id: string) => void;
   selectedStation: string | null;
+  highlight?: RouteHighlight | null;
 }
 
 function MapSkeleton() {
