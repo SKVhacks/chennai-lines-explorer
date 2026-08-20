@@ -122,12 +122,19 @@ function LiveMapPage() {
       : `${(nearest.distanceM / 1000).toFixed(1)} km`
     : null;
 
+  // The nearest station keeps its pulse on the live map (never in a journey).
+  const pulseStation = highlight ? null : nearest?.station.id ?? null;
+  // Only offer the shortcut when the visitor has drifted away from it.
+  const showNearestButton =
+    !highlight && (!nearest || selected !== nearest.station.id);
+
   return (
     <div className="relative h-screen overflow-hidden bg-background text-foreground">
       <MetroMap
         nowMin={nowMin}
         sunday={sunday}
         selectedStation={selected}
+        pulseStation={pulseStation}
         onSelectStation={setSelected}
         highlight={highlight}
         userLocation={position}
@@ -138,6 +145,7 @@ function LiveMapPage() {
                 lng: STATION_BY_ID[selected]!.lng,
                 // Use the closest supported view for an opened station card.
                 zoom: 17,
+                nonce: focusNonce,
               }
             : highlight && fromStation
             ? {
@@ -147,7 +155,7 @@ function LiveMapPage() {
                 // Show the whole trip first, then ease into the origin.
                 delayMs: 3000,
               }
-            : nearest
+            : nearest && followNearest
             ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 }
             : null
         }
@@ -155,29 +163,32 @@ function LiveMapPage() {
       />
 
       <FloatingTopBar>
-        <button
-          type="button"
-          onClick={() => (nearest ? setSelected(nearest.station.id) : locate())}
-          className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-left text-[12px] shadow-lg backdrop-blur-xl"
-        >
-          <LocateFixed className="size-3.5 shrink-0 text-line-blue" />
-          <span className="truncate">
-            {nearest ? (
-              <>
-                <span className="text-muted-foreground">{t("nearbyStation", lang)}: </span>
-                <span className="font-semibold">{localized(nearest.station.name, lang)}</span>
-                {distanceLabel ? (
-                  <span className="text-muted-foreground"> · {distanceLabel}</span>
-                ) : null}
-              </>
-            ) : locStatus === "locating" ? (
-              t("locating", lang)
-            ) : (
-              t("useMyLocation", lang)
-            )}
-          </span>
-        </button>
+        {showNearestButton ? (
+          <button
+            type="button"
+            onClick={goToNearest}
+            className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-left text-[12px] shadow-lg backdrop-blur-xl"
+          >
+            <LocateFixed className="size-3.5 shrink-0 text-line-blue" />
+            <span className="truncate">
+              {nearest ? (
+                <>
+                  <span className="text-muted-foreground">{t("nearbyStation", lang)}: </span>
+                  <span className="font-semibold">{localized(nearest.station.name, lang)}</span>
+                  {distanceLabel ? (
+                    <span className="text-muted-foreground"> · {distanceLabel}</span>
+                  ) : null}
+                </>
+              ) : locStatus === "locating" ? (
+                t("locating", lang)
+              ) : (
+                t("useMyLocation", lang)
+              )}
+            </span>
+          </button>
+        ) : null}
       </FloatingTopBar>
+
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {highlight && fromStation && toStation && (
