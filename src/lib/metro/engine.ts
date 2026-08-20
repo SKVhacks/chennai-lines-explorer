@@ -195,6 +195,7 @@ export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTr
           lng: pos.lng,
           bearing: direction === 0 ? pos.bearing : pos.bearing + 180,
           destinationId: stations[stations.length - 1]!.id,
+          nextStationId: stations[Math.min(index + (atStation ? 0 : 1), stations.length - 1)]!.id,
         });
       }
     }
