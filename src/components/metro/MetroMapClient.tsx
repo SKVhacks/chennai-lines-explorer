@@ -192,7 +192,15 @@ export default function MetroMapClient({
       zoomControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
-      {focus ? <FlyTo lat={focus.lat} lng={focus.lng} zoom={focus.zoom ?? 15} /> : null}
+      {focus ? (
+        <FlyTo
+          lat={focus.lat}
+          lng={focus.lng}
+          zoom={focus.zoom ?? 15}
+          delayMs={focus.delayMs ?? 0}
+        />
+      ) : null}
+
 
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
