@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Map, Route as RouteIcon, Ticket, TrainFront } from "lucide-react";
+import { Map, Route as RouteIcon, Ticket } from "lucide-react";
 import { SettingsSheet } from "./SettingsSheet";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import logoAsset from "@/assets/cmrl-logo.png.asset.json";
 
 const CMRL_TICKETS = "https://chennaimetrorail.org/tickets/";
 
@@ -18,8 +19,8 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
         to="/"
         className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1.5 pl-1.5 pr-3.5 shadow-lg backdrop-blur-xl"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-line-blue text-white">
-          <TrainFront className="size-4" />
+        <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white">
+          <img src={logoAsset.url} alt="CMRL logo" className="size-6 object-contain" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight">{t("appName", lang)}</span>
       </Link>
