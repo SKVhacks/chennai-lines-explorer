@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LocateFixed, Radio, X } from "lucide-react";
+import { LocateFixed, X } from "lucide-react";
 import {
   BookTicketButton,
   BottomDock,
@@ -83,7 +83,15 @@ function LiveMapPage() {
     if (!legs) return null;
     const paths = legs.map((leg) => pathBetween(leg.line, leg.fromId, leg.toId));
     const stationIds = legs.flatMap((leg) => stationsBetween(leg.line, leg.fromId, leg.toId));
-    return { paths: paths.filter((p) => p.length > 1), stationIds, fromId: from, toId: to };
+    // Stations where the trip changes line.
+    const interchangeIds = legs.slice(0, -1).map((leg) => leg.toId);
+    return {
+      paths: paths.filter((p) => p.length > 1),
+      stationIds,
+      interchangeIds,
+      fromId: from,
+      toId: to,
+    };
     // Recompute only when the trip changes, not on every clock tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, sunday]);
