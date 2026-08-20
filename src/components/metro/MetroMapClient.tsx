@@ -252,10 +252,14 @@ export default function MetroMapClient({
           const onRoute = highlightedStations.has(station.id);
           const change = routeInterchanges.get(station.id);
           const isChange = Boolean(change);
+          // Endpoints already carry a pin label; don't repeat the name underneath.
+          const isEndpoint =
+            station.id === highlight?.fromId || station.id === highlight?.toId;
           // With a trip drawn, only the stations on that trip keep their label.
           const labelPermanent = highlight
-            ? onRoute || isChange
-            : settings.stationLabels;
+            ? !isEndpoint && (onRoute || isChange)
+            : settings.stationLabels && station.id !== selectedStation;
+
           return (
             <CircleMarker
               key={`${line.id}-${station.id}`}
