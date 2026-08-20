@@ -367,6 +367,7 @@ export default function MetroMapClient({
               }}
             >
               <Tooltip
+                key={labelPermanent ? "permanent" : "hover"}
                 direction="top"
                 offset={[0, -6]}
                 permanent={labelPermanent}
