@@ -69,6 +69,14 @@ function LiveMapPage() {
     if (window.localStorage.getItem("cmrl.locationAsked") === "1") setAskedLocation(true);
   }, []);
 
+  // Warm the planner chunk while the map is idle so the dock switch is instant.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void router.preloadRoute({ to: "/journey" });
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, [router]);
+
   const dismissLocation = () => {
     window.localStorage.setItem("cmrl.locationAsked", "1");
     setAskedLocation(true);
