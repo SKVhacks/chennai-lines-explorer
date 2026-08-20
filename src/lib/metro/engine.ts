@@ -53,36 +53,51 @@ export function formatClock(min: number, use24h: boolean): string {
   return use24h ? base : `${base} ${h >= 12 ? "PM" : "AM"}`;
 }
 
-/** Seconds from origin departure until arrival at each station index. */
-function cumulativeArrival(line: MetroLine, direction: DirectionIndex): number[] {
-  const segs =
-    direction === 0 ? line.segmentSeconds : [...line.segmentSeconds].slice().reverse();
-  const out = [0];
-  let acc = 0;
-  for (let i = 0; i < segs.length; i++) {
-    acc += segs[i]!;
-    out.push(acc);
-    if (i < segs.length - 1) acc += line.dwellSeconds;
-  }
-  return out;
+/**
+ * Fraction of each station-to-station interval the train spends actually
+ * moving. The rest of the interval is spent standing at the station it just
+ * left (30s scheduled dwell + slack), so trains visibly stop, hold, then run
+ * quickly to the next platform, still arriving at the timetabled minute.
+ */
+const TRAVEL_FRACTION = 0.5;
+
+interface Schedule {
+  /** Arrival offset in seconds from the origin departure, per station. */
+  arrive: number[];
+  /** Departure offset in seconds from the origin departure, per station. */
+  depart: number[];
 }
 
-const arrivalCache = new Map<string, number[]>();
-function arrivals(line: MetroLine, direction: DirectionIndex) {
+/** Arrival/departure offsets (seconds from origin departure) for every stop. */
+function buildSchedule(line: MetroLine, direction: DirectionIndex): Schedule {
+  const segs = direction === 0 ? line.segmentSeconds : [...line.segmentSeconds].reverse();
+  const arrive = [0];
+  const depart = [0];
+  for (let i = 0; i < segs.length; i++) {
+    const a = depart[i]! + segs[i]!;
+    arrive.push(a);
+    depart.push(i === segs.length - 1 ? a : a + line.dwellSeconds);
+  }
+  return { arrive, depart };
+}
+
+const scheduleCache = new Map<string, Schedule>();
+function schedule(line: MetroLine, direction: DirectionIndex) {
   const key = `${line.id}-${direction}`;
-  let cached = arrivalCache.get(key);
+  let cached = scheduleCache.get(key);
   if (!cached) {
-    cached = cumulativeArrival(line, direction);
-    arrivalCache.set(key, cached);
+    cached = buildSchedule(line, direction);
+    scheduleCache.set(key, cached);
   }
   return cached;
 }
 
 /** Total run time of one end-to-end trip, in seconds. */
 export function runSeconds(line: MetroLine, direction: DirectionIndex = 0) {
-  const arr = arrivals(line, direction);
+  const arr = schedule(line, direction).arrive;
   return arr[arr.length - 1]!;
 }
+
 
 function windowsFor(line: MetroLine, sunday: boolean): ServiceWindow[] {
   return sunday ? line.service.sunday : line.service.weekday;
@@ -131,33 +146,35 @@ export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTr
   for (const line of LINES) {
     if (lines && !lines.includes(line.id)) continue;
     for (const direction of [0, 1] as DirectionIndex[]) {
-      const arr = arrivals(line, direction);
+      const { arrive, depart } = schedule(line, direction);
       const stations = orderedStations(line, direction);
-      const total = arr[arr.length - 1]! + line.dwellSeconds * (stations.length - 2);
+      const total = arrive[arrive.length - 1]!;
       for (const dep of departures(line, sunday)) {
         const elapsed = (nowMin - dep) * 60;
         if (elapsed < 0 || elapsed > total) continue;
-        // Find the segment we are inside, accounting for dwell time.
-        let index = 0;
-        let atStation = false;
+        let index = stations.length - 1;
+        let atStation = true;
         let progress = 0;
         for (let i = 0; i < stations.length - 1; i++) {
-          const departFrom = arr[i]! + i * line.dwellSeconds;
-          const arriveNext = arr[i + 1]! + i * line.dwellSeconds;
-          if (elapsed < departFrom) {
-            index = i;
+          const departFrom = depart[i]!;
+          const arriveNext = arrive[i + 1]!;
+          if (elapsed >= arriveNext) continue;
+          index = i;
+          // Hold at the platform, then run the segment in the last
+          // TRAVEL_FRACTION of the interval so movement looks brisk.
+          const window = Math.max(1, arriveNext - departFrom);
+          const runSpan = window * TRAVEL_FRACTION;
+          const runStart = arriveNext - runSpan;
+          if (elapsed <= runStart) {
             atStation = true;
-            break;
+          } else {
+            atStation = false;
+            progress = (elapsed - runStart) / runSpan;
           }
-          if (elapsed <= arriveNext) {
-            index = i;
-            progress = (elapsed - departFrom) / Math.max(1, arriveNext - departFrom);
-            break;
-          }
-          index = i + 1;
-          atStation = true;
+          break;
         }
         const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+
         // Map the direction-ordered segment back to a forward segment index so
         // the train follows the real track geometry.
         const segIndex =

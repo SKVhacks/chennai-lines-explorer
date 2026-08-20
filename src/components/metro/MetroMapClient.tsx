@@ -64,8 +64,8 @@ export default function MetroMapClient({
       key={bounds ? bounds.toBBoxString() : "empty"}
       center={[13.06, 80.24]}
       zoom={11}
-      bounds={bounds}
-      boundsOptions={{ padding: [60, 60] }}
+      {...(bounds ? { bounds, boundsOptions: { padding: [60, 60] as [number, number] } } : {})}
+
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
