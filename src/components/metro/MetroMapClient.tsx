@@ -1,7 +1,15 @@
 import "leaflet/dist/leaflet.css";
-import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip } from "react-leaflet";
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -53,12 +61,14 @@ export default function MetroMapClient({
 
   return (
     <MapContainer
-      {...(bounds ? { bounds, boundsOptions: { padding: [40, 40] as [number, number] } } : {})}
-      {...(bounds ? {} : { center: [13.055, 80.235] as [number, number], zoom: 12 })}
+      center={[13.055, 80.235]}
+      zoom={12}
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
     >
+      {bounds ? <FitBounds bounds={bounds} /> : null}
+
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
@@ -118,4 +128,15 @@ export default function MetroMapClient({
       })}
     </MapContainer>
   );
+}
+
+function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
+  const map = useMap();
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    map.fitBounds(bounds, { padding: [50, 50] });
+  }, [bounds, map]);
+  return null;
 }
