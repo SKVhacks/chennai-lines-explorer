@@ -64,7 +64,9 @@ const NETWORK_BOUNDS = (() => {
   const pts = LINES.flatMap((line) => linePath(line.id));
   const lats = pts.map((p) => p[0]);
   const lngs = pts.map((p) => p[1]);
-  const pad = 0.03;
+  // Generous padding so the corridor ends can be panned into the middle of the
+  // viewport instead of being pinned against the screen edge.
+  const pad = 0.2;
   return L.latLngBounds(
     [Math.min(...lats) - pad, Math.min(...lngs) - pad],
     [Math.max(...lats) + pad, Math.max(...lngs) + pad],
@@ -217,7 +219,7 @@ export default function MetroMapClient({
       zoom={11}
       {...(bounds ? { bounds, boundsOptions: { padding: [60, 60] as [number, number] } } : {})}
       maxBounds={NETWORK_BOUNDS}
-      maxBoundsViscosity={1}
+      maxBoundsViscosity={0.4}
       minZoom={10}
       maxZoom={17}
       // Leaflet's default whole-step zoom: fractional/smooth zoom made manual
