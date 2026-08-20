@@ -126,6 +126,7 @@ export default function MetroMapClient({
   selectedStation,
   pulseStation,
   highlight,
+  showRouteLabels = true,
   userLocation,
   focus,
 }: Props) {
