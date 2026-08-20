@@ -261,6 +261,7 @@ export default function MetroMapClient({
 
       {selectedStation && STATION_BY_ID[selectedStation] ? (
         <Marker
+          key={`focus-${selectedStation}`}
           position={[
             STATION_BY_ID[selectedStation]!.lat,
             STATION_BY_ID[selectedStation]!.lng,
