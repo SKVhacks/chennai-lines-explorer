@@ -13,19 +13,21 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
   const lang = settings.lang;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-start gap-2 p-3">
-      <Link
-        to="/"
-        className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1.5 pl-1.5 pr-3.5 shadow-lg backdrop-blur-xl"
-      >
-        <span className="grid size-8 place-items-center rounded-full bg-line-blue text-white">
-          <TrainFront className="size-4" />
-        </span>
-        <span className="text-[15px] font-semibold tracking-tight">{t("appName", lang)}</span>
-      </Link>
-
-      <div className="pointer-events-auto ml-auto flex items-center gap-2">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] p-3">
+      <div className="mx-auto flex w-fit max-w-[calc(100%-6rem)] flex-col items-center gap-1.5">
+        <Link
+          to="/"
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1.5 pl-1.5 pr-3.5 shadow-lg backdrop-blur-xl"
+        >
+          <span className="grid size-8 place-items-center rounded-full bg-line-blue text-white">
+            <TrainFront className="size-4" />
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight">{t("appName", lang)}</span>
+        </Link>
         {children}
+      </div>
+
+      <div className="pointer-events-auto absolute right-3 top-3">
         <SettingsSheet />
       </div>
     </div>
