@@ -11,7 +11,6 @@ interface Props {
   selectedStation: string | null;
   pulseStation?: string | null;
   highlight?: RouteHighlight | null;
-  showRouteLabels?: boolean;
   userLocation?: { lat: number; lng: number } | null;
   focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
 }
