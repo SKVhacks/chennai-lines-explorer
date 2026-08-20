@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { planJourney } from "@/lib/metro/engine";
+import { planJourney, upcomingJourneyTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
