@@ -220,14 +220,11 @@ export default function MetroMapClient({
       maxBoundsViscosity={1}
       minZoom={10}
       maxZoom={17}
-      zoomSnap={0}
-      zoomDelta={0.4}
-      wheelDebounceTime={10}
-      wheelPxPerZoomLevel={120}
-      // Canvas keeps line + station geometry on one bitmap, so a zoom animation
+      // Leaflet's default whole-step zoom: fractional/smooth zoom made manual
+      // pinch and wheel gestures re-project geometry continuously and stutter.
+      // Canvas keeps line + station geometry on one bitmap, so a zoom step
       // no longer re-lays-out hundreds of SVG nodes.
       preferCanvas
-      zoomAnimation
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
