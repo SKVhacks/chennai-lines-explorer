@@ -44,6 +44,8 @@ interface Props {
   /** Station that keeps the pulsing highlight even with no card open. */
   pulseStation?: string | null;
   highlight?: RouteHighlight | null;
+  /** Whether to show intermediate station labels when a route is highlighted. */
+  showRouteLabels?: boolean;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
