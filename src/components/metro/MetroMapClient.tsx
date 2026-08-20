@@ -335,8 +335,9 @@ export default function MetroMapClient({
           const isEndpoint =
             station.id === highlight?.fromId || station.id === highlight?.toId;
           // With a trip drawn, only the stations on that trip keep their label.
+          // The user can toggle intermediate labels off while keeping origin/destination pins visible.
           const labelPermanent = highlight
-            ? !isEndpoint && (onRoute || isChange)
+            ? showRouteLabels && !isEndpoint && (onRoute || isChange)
             : settings.stationLabels && station.id !== selectedStation;
 
           return (
