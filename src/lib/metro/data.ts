@@ -119,6 +119,32 @@ export function linePath(lineId: string): [number, number][] {
   return out;
 }
 
+/** Station ids between two stops on a line, inclusive, in travel order. */
+export function stationsBetween(lineId: string, fromId: string, toId: string): string[] {
+  const ids = LINE_BY_ID[lineId]!.stations;
+  const a = ids.indexOf(fromId);
+  const b = ids.indexOf(toId);
+  if (a < 0 || b < 0) return [];
+  const slice = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
+  return a <= b ? slice : [...slice].reverse();
+}
+
+/** Real track geometry between two stops on a line, in travel order. */
+export function pathBetween(lineId: string, fromId: string, toId: string): [number, number][] {
+  const ids = LINE_BY_ID[lineId]!.stations;
+  const a = ids.indexOf(fromId);
+  const b = ids.indexOf(toId);
+  if (a < 0 || b < 0 || a === b) return [];
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const out: [number, number][] = [];
+  for (let i = lo; i < hi; i++) {
+    const seg = segmentGeometry(lineId, i);
+    out.push(...(out.length ? seg.slice(1) : seg));
+  }
+  return a <= b ? out : [...out].reverse();
+}
+
 function metres(a: [number, number], b: [number, number]) {
   const dy = (b[0] - a[0]) * 111_320;
   const dx = (b[1] - a[1]) * 111_320 * Math.cos((a[0] * Math.PI) / 180);
