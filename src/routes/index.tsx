@@ -195,7 +195,8 @@ function LiveMapPage() {
       <FloatingTopBar />
 
       {showNearestButton ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(11.5rem+env(safe-area-inset-bottom))] z-[650] flex justify-center px-4">
+        <div className="pointer-events-none absolute inset-x-0 z-[650] flex justify-center px-4"
+          style={{ bottom: 'calc(7.5rem + env(safe-area-inset-bottom) + 3px)' }}>
           <button
             type="button"
             onClick={goToNearest}
@@ -205,10 +206,8 @@ function LiveMapPage() {
             <span className="truncate">
               {nearest ? (
                 <>
-                  <span className="font-semibold">{localized(nearest.station.name, lang)}</span>
-                  {distanceLabel ? (
-                    <span className="text-muted-foreground"> · {distanceLabel}</span>
-                  ) : null}
+                  <span className="text-muted-foreground">{t("nearest", lang)}</span>
+                  <span className="font-semibold"> {localized(nearest.station.name, lang)}</span>
                 </>
               ) : locStatus === "locating" ? (
                 t("locating", lang)
