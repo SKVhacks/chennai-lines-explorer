@@ -301,6 +301,20 @@
   }
 }
 
+@keyframes station-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-station-card-enter {
+  animation: station-card-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /* Hide native scrollbars everywhere; scrolling still works. */
 * {
