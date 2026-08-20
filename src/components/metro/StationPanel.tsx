@@ -37,12 +37,14 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
       </div>
 
       <div className="max-h-[34vh] space-y-2 overflow-y-auto p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {t("nextArrivals", lang)}
-        </p>
-        {arrivals.length === 0 && (
+        {arrivals.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("serviceClosed", lang)}</p>
+        ) : (
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {t("nextArrivals", lang)}
+          </p>
         )}
+
         {arrivals.map((arrival, index) => {
           const line = LINE_BY_ID[arrival.line]!;
           const destination = STATION_BY_ID[arrival.destinationId]!;
