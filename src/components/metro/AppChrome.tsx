@@ -22,13 +22,14 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-start justify-between p-3">
       <Link
         to="/"
-        className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1.5 pl-1.5 pr-3.5 shadow-lg backdrop-blur-xl"
+        className="ios-material pointer-events-auto flex items-center gap-2 rounded-full border border-border/50 py-1.5 pl-1.5 pr-3.5 shadow-lg"
       >
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white">
           <img src={logoAsset.url} alt="CMRL logo" className="size-6 object-contain" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight">{t("appName", lang)}</span>
       </Link>
+
 
       <div className="pointer-events-auto">
         <SettingsSheet />
