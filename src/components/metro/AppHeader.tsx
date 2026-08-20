@@ -16,7 +16,7 @@ export function AppHeader({ right }: { right?: React.ReactNode }) {
     );
 
   return (
-    <header className="z-20 flex flex-wrap items-center gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur">
+    <header className="relative z-[700] flex flex-wrap items-center gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur">
       <Link to="/" className="flex items-center gap-2">
         <span className="grid size-8 place-items-center rounded-lg bg-line-blue text-white">
           <TrainFront className="size-4" />
