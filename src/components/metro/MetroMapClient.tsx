@@ -250,6 +250,8 @@ export default function MetroMapClient({
             pathOptions={{
               color: line.hex,
               weight: 6,
+              // Lines sit on top after a zoom re-render; keep taps on stations.
+              interactive: false,
               opacity: highlight ? 0.35 : 0.85,
               lineCap: "round",
             }}
@@ -261,7 +263,13 @@ export default function MetroMapClient({
           <Polyline
             key={`highlight-${index}`}
             positions={path}
-            pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
+            pathOptions={{
+              color: HIGHLIGHT_COLOR,
+              weight: 7,
+              opacity: 0.95,
+              lineCap: "round",
+              interactive: false,
+            }}
           />
         ))}
 
