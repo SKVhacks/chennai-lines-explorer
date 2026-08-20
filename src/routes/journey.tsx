@@ -61,9 +61,11 @@ function JourneyPage() {
     [lang],
   );
 
+  // Recompute only when the minute flips, not on every clock tick.
+  const nowMinute = Math.floor(nowMin);
   const plan = useMemo(
-    () => (mounted && from && to ? planJourney(from, to, nowMin, sunday) : null),
-    [from, to, nowMin, sunday, mounted],
+    () => (mounted && from && to ? planJourney(from, to, nowMinute, sunday) : null),
+    [from, to, nowMinute, sunday, mounted],
   );
 
   return (
