@@ -19,6 +19,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   if (!station) return null;
 
   const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
+  const status = serviceStatus(nowMin, sunday);
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-xl backdrop-blur-xl sm:w-80">
