@@ -41,12 +41,15 @@ interface Props {
   sunday: boolean;
   onSelectStation: (id: string | null) => void;
   selectedStation: string | null;
+  /** Station that keeps the pulsing highlight even with no card open. */
+  pulseStation?: string | null;
   highlight?: RouteHighlight | null;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
-  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
 }
+
 
 
 /** Colour used for a planned journey drawn on top of the network. */
