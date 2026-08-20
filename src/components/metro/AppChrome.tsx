@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { Map, Route as RouteIcon, Ticket } from "lucide-react";
+import { Map, Route as RouteIcon } from "lucide-react";
 import { SettingsSheet } from "./SettingsSheet";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { LINES } from "@/lib/metro/data";
