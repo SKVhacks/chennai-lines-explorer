@@ -124,6 +124,9 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
+  // A train tap can land on the station circle underneath when the train dwells
+  // at a platform; remember the tap so the station handler can ignore it.
+  const trainTapAt = useRef(0);
 
   const trains = useMemo(
     () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
@@ -138,6 +141,7 @@ export default function MetroMapClient({
     // The train marker moves every animation frame. Selecting on pointer-down
     // prevents the moving DOM icon from disappearing before a click completes.
     L.DomEvent.stopPropagation(event.originalEvent);
+    trainTapAt.current = Date.now();
     onSelectStation(null);
     setSelectedTrainId(trainId);
   };
