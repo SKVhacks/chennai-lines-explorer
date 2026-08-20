@@ -43,7 +43,9 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
         </p>
 
         {!status.open && (
-          <p className="text-sm text-muted-foreground">{t("serviceClosed", lang)}</p>
+          <p className="rounded-md bg-destructive/10 px-2 py-1.5 text-center text-sm font-medium text-destructive">
+            {t("serviceClosed", lang)}
+          </p>
         )}
 
         {arrivals.map((arrival, index) => {
