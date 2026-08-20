@@ -56,7 +56,7 @@ export function formatClock(min: number, use24h: boolean): string {
 /**
  * Fraction of each station-to-station interval the train spends actually
  * moving. The rest of the interval is spent standing at the station it just
- * left (30s scheduled dwell + slack), so trains visibly stop, hold, then run
+ * left (20s scheduled dwell + slack), so trains visibly stop, hold, then run
  * quickly to the next platform, still arriving at the timetabled minute.
  */
 const TRAVEL_FRACTION = 0.65;
@@ -339,5 +339,7 @@ export function planJourney(
   }
 
   if (!candidates.length) return null;
-  return candidates.sort((a, b) => a.arriveMin - b.arriveMin)[0]!;
+  return candidates.sort(
+    (a, b) => a.arriveMin - b.arriveMin || a.legs.length - b.legs.length,
+  )[0]!;
 }
