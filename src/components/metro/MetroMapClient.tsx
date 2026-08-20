@@ -229,7 +229,7 @@ export default function MetroMapClient({
           icon={endpointIcon("from")}
           zIndexOffset={700}
         >
-          <Tooltip direction="top" offset={[0, -30]} permanent>
+          <Tooltip direction="top" offset={[0, -48]} permanent>
             {t("origin", lang)}: {localized(STATION_BY_ID[highlight.fromId]!.name, lang)}
           </Tooltip>
         </Marker>
@@ -241,11 +241,26 @@ export default function MetroMapClient({
           icon={endpointIcon("to")}
           zIndexOffset={700}
         >
-          <Tooltip direction="top" offset={[0, -30]} permanent>
+          <Tooltip direction="top" offset={[0, -48]} permanent>
             {t("destination", lang)}: {localized(STATION_BY_ID[highlight.toId]!.name, lang)}
           </Tooltip>
         </Marker>
       ) : null}
+
+      {selectedStation && STATION_BY_ID[selectedStation] ? (
+        <Marker
+          position={[
+            STATION_BY_ID[selectedStation]!.lat,
+            STATION_BY_ID[selectedStation]!.lng,
+          ]}
+          icon={focusIcon(
+            LINE_BY_ID[STATION_BY_ID[selectedStation]!.lines[0]!]?.hex ?? HIGHLIGHT_COLOR,
+          )}
+          zIndexOffset={650}
+          interactive={false}
+        />
+      ) : null}
+
 
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
         lineStations(line.id).map((station) => {
