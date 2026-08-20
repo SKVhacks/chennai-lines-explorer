@@ -44,7 +44,7 @@ export function BottomDock() {
   const item = (active: boolean) =>
     cn(
       "flex min-w-20 flex-col items-center gap-1 rounded-2xl px-4 py-1.5 text-[11px] font-medium transition-colors",
-      active ? "bg-foreground/10 text-foreground" : "text-muted-foreground",
+      active ? "bg-brand-pink text-brand-pink-foreground" : "text-muted-foreground",
     );
 
   return (
