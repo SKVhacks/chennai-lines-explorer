@@ -1,0 +1,49 @@
+# Chennai Metro Live Tracker (open-source, frontend only)
+
+An unofficial, community-built live map of Chennai Metro (CMRL) Blue Line and Green Line, with trains simulated from the published timetable and moved by the visitor's own clock. No backend, no API keys, free map tiles.
+
+## What gets built
+
+**Map view (default screen)**
+- Leaflet map centred on Chennai using free OpenStreetMap tiles (no token, no account needed).
+- Blue Line (Wimco Nagar Depot to Airport) and Green Line (Chennai Central to St. Thomas Mount) drawn as thick coloured polylines in their official colours, following real track geometry.
+- Station markers on both lines; interchange stations (Alandur, Chennai Central) shown with a distinct marker.
+- Train icons moving smoothly along the track in both directions on both lines, positioned by interpolating between the two timetable stations they are currently between. Direction shown by icon orientation/colour and a label like "Blue Line to Airport".
+- Live clock (IST) in the header plus a "trains currently running" count. Outside service hours the map shows a "service closed, first train at ..." state.
+- Optional time scrubber so you can preview movement at any time of day.
+
+**Station detail panel**
+- Click a station to open a side panel (bottom sheet on mobile) with next arrivals for both directions, counting down live, based on the timetable.
+
+**Journey planner**
+- Pick origin and destination stations; get departure time of the next suitable train, arrival time, total duration, stop count, and the interchange step at Alandur or Chennai Central when the trip crosses lines.
+
+**Design**
+- Dark mode by default with a light toggle, transit-dashboard aesthetic (CMRL blue/green as accents against a neutral dark surface), fully responsive: map-first on mobile with collapsible panels.
+- Footer disclaimer: unaffiliated with CMRL, timetable-based simulation, not official real-time data, open-source contribution.
+
+## Data
+
+A hand-built JSON dataset in the repo:
+- `stations`: name (English), code, line(s), latitude/longitude, interchange flag.
+- `lines`: colour, terminus names, ordered station list, track coordinate path.
+- `timetable`: per line, per direction, first/last train and station-by-station departure offsets, with weekday and Sunday variants.
+
+Timings come from CMRL's published timetable; the dataset is a plain JSON file anyone can correct via a pull request, and the UI states its source and last-updated date.
+
+## Technical notes
+
+- TanStack Start + React 19 (project's fixed stack), Tailwind v4 tokens in `src/styles.css` for all colours, shadcn components for panel/select/toggle UI.
+- Leaflet + react-leaflet, loaded client-side only (dynamic import behind `ClientOnly`) since Leaflet touches `window`; OSM raster tiles with required attribution. Mapbox is not used, so no token is required.
+- Position engine is framework-free logic in plain TS modules (`src/lib/metro/`): given a timestamp it returns every active train's line, direction, progress between stations, and lat/lng. Driven by a `requestAnimationFrame` ticker, so it stays smooth and cheap.
+- Routes: `/` is the map (index placeholder replaced), `/journey` for the planner, `/about` for data sources and contribution notes; each with its own head metadata.
+- No backend, no Lovable Cloud, no persistence beyond a theme preference in localStorage.
+
+## Build order
+
+1. Dataset: stations, line geometry, timetable JSON.
+2. Position engine + unit-level sanity checks against known first/last trains.
+3. Map screen with lines, stations, animated trains, clock.
+4. Station arrivals panel.
+5. Journey planner.
+6. Dark/light theming, mobile layout, about/disclaimer page, SEO metadata.
