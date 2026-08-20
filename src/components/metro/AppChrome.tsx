@@ -1,6 +1,10 @@
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Map, Route as RouteIcon, Ticket } from "lucide-react";
 import { SettingsSheet } from "./SettingsSheet";
+import { useMetroClock } from "@/hooks/useMetroClock";
+import { LINES } from "@/lib/metro/data";
+import { serviceStatus } from "@/lib/metro/engine";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -66,11 +70,18 @@ export function BottomDock() {
  * Circular deep-pink ticket button, right edge at 10% from the bottom.
  * Hidden while service is closed and during the last 10 minutes of service.
  */
-export function BookTicketButton({ visible = true }: { visible?: boolean }) {
+export function BookTicketButton({ visible }: { visible?: boolean }) {
   const { settings } = useSettings();
   const lang = settings.lang;
+  const { nowMin, sunday } = useMetroClock(false, null);
 
-  if (!visible) return null;
+  const open = useMemo(() => {
+    if (!serviceStatus(nowMin, sunday).open) return false;
+    const lastDeparture = Math.max(...LINES.map((line) => line.service.lastDepartureMin));
+    return nowMin <= lastDeparture - 10;
+  }, [nowMin, sunday]);
+
+  if (visible === false || !open) return null;
 
   return (
     <a
