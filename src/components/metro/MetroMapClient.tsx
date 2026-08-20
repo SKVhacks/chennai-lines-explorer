@@ -380,7 +380,7 @@ export default function MetroMapClient({
   );
 }
 
-/** Zooms the map to a point (nearest station) once per new target. */
+/** Zooms the map so the point sits ~35% from the top, above the detail card. */
 function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
   const map = useMap();
   const applied = useRef<string | null>(null);
@@ -389,10 +389,48 @@ function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
   useEffect(() => {
     if (applied.current === signature) return;
     applied.current = signature;
-    map.whenReady(() => map.flyTo([lat, lng], zoom, { duration: 1.1 }));
+    map.whenReady(() => {
+      const point = map.project([lat, lng], zoom);
+      // Shift the centre down so the target lands at 35% of the viewport height.
+      point.y += (0.5 - 0.35) * map.getSize().y;
+      map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
+    });
   }, [lat, lng, zoom, map, signature]);
 
   return null;
+}
+
+/** Keeps the train detail card pinned above the moving train marker. */
+function TrainCardAnchor({
+  lat,
+  lng,
+  children,
+}: {
+  lat: number;
+  lng: number;
+  children: React.ReactNode;
+}) {
+  const map = useMap();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const rerender = () => setTick((n) => n + 1);
+    map.on("move zoom resize", rerender);
+    return () => {
+      map.off("move zoom resize", rerender);
+    };
+  }, [map]);
+
+  const point = map.latLngToContainerPoint([lat, lng]);
+
+  return (
+    <div
+      className="pointer-events-none absolute z-[800] w-[min(19rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-full"
+      style={{ left: point.x, top: point.y - 18 }}
+    >
+      <div className="pointer-events-auto">{children}</div>
+    </div>
+  );
 }
 
 function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
