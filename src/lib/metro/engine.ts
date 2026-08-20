@@ -266,9 +266,10 @@ function legOnLine(
   const stations = orderedStations(line, direction);
   const fromIdx = stations.findIndex((st) => st.id === fromId);
   const toIdx = stations.findIndex((st) => st.id === toId);
-  const arr = arrivals(line, direction);
-  const boardOffset = (arr[fromIdx]! + fromIdx * line.dwellSeconds) / 60;
-  const alightOffset = (arr[toIdx]! + toIdx * line.dwellSeconds) / 60;
+  const { arrive, depart } = schedule(line, direction);
+  const boardOffset = depart[fromIdx]! / 60;
+  const alightOffset = arrive[toIdx]! / 60;
+
   const dep = departures(line, sunday).find((d) => d + boardOffset >= earliestMin);
   if (dep === undefined) return null;
   return {
