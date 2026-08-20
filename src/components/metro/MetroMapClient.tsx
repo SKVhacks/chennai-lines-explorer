@@ -41,12 +41,15 @@ interface Props {
   sunday: boolean;
   onSelectStation: (id: string | null) => void;
   selectedStation: string | null;
+  /** Station that keeps the pulsing highlight even with no card open. */
+  pulseStation?: string | null;
   highlight?: RouteHighlight | null;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
-  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
 }
+
 
 
 /** Colour used for a planned journey drawn on top of the network. */
@@ -117,6 +120,7 @@ export default function MetroMapClient({
   sunday,
   onSelectStation,
   selectedStation,
+  pulseStation,
   highlight,
   userLocation,
   focus,
@@ -124,6 +128,8 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
+  // Line geometry is heavy to re-project; hide it while a zoom is in flight.
+  const [zooming, setZooming] = useState(false);
   // A train tap can land on the station circle underneath when the train dwells
   // at a platform; remember the tap so the station handler can ignore it.
   const trainTapAt = useRef(0);
@@ -133,13 +139,16 @@ export default function MetroMapClient({
     [nowMin, sunday, settings.visibleLines],
   );
 
+  const focusStation = selectedStation ?? pulseStation ?? null;
+
   // Keep one stable icon instance per selected station: rebuilding it on every
   // animation frame replaced the DOM and restarted the pulse animation.
   const focusMarkerIcon = useMemo(() => {
-    const station = selectedStation ? STATION_BY_ID[selectedStation] : undefined;
+    const station = focusStation ? STATION_BY_ID[focusStation] : undefined;
     if (!station) return null;
     return focusIcon(LINE_BY_ID[station.lines[0]!]?.hex ?? HIGHLIGHT_COLOR);
-  }, [selectedStation]);
+  }, [focusStation]);
+
 
   const selectedTrain = selectedTrainId
     ? trains.find((tr) => tr.id === selectedTrainId) ?? null
@@ -211,12 +220,14 @@ export default function MetroMapClient({
       zoomControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
+      <ZoomGate onChange={setZooming} />
       {focus ? (
         <FlyTo
           lat={focus.lat}
           lng={focus.lng}
           zoom={focus.zoom ?? 15}
           delayMs={focus.delayMs ?? 0}
+          nonce={focus.nonce ?? 0}
         />
       ) : null}
 
@@ -226,26 +237,29 @@ export default function MetroMapClient({
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
-      {LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
-        <Polyline
-          key={line.id}
-          positions={linePath(line.id)}
-          pathOptions={{
-            color: line.hex,
-            weight: 6,
-            opacity: highlight ? 0.35 : 0.85,
-            lineCap: "round",
-          }}
-        />
-      ))}
+      {!zooming &&
+        LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
+          <Polyline
+            key={line.id}
+            positions={linePath(line.id)}
+            pathOptions={{
+              color: line.hex,
+              weight: 6,
+              opacity: highlight ? 0.35 : 0.85,
+              lineCap: "round",
+            }}
+          />
+        ))}
 
-      {highlight?.paths.map((path, index) => (
-        <Polyline
-          key={`highlight-${index}`}
-          positions={path}
-          pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
-        />
-      ))}
+      {!zooming &&
+        highlight?.paths.map((path, index) => (
+          <Polyline
+            key={`highlight-${index}`}
+            positions={path}
+            pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
+          />
+        ))}
+
 
       {highlight?.fromId && STATION_BY_ID[highlight.fromId] ? (
         <Marker
@@ -274,18 +288,19 @@ export default function MetroMapClient({
         </Marker>
       ) : null}
 
-      {selectedStation && STATION_BY_ID[selectedStation] && focusMarkerIcon ? (
+      {focusStation && STATION_BY_ID[focusStation] && focusMarkerIcon ? (
         <Marker
-          key={`focus-${selectedStation}`}
+          key={`focus-${focusStation}`}
           position={[
-            STATION_BY_ID[selectedStation]!.lat,
-            STATION_BY_ID[selectedStation]!.lng,
+            STATION_BY_ID[focusStation]!.lat,
+            STATION_BY_ID[focusStation]!.lng,
           ]}
           icon={focusMarkerIcon}
           zIndexOffset={650}
           interactive={false}
         />
       ) : null}
+
 
 
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
@@ -444,21 +459,43 @@ export default function MetroMapClient({
   );
 }
 
+/** Hides heavy line geometry while a zoom animation is running. */
+function ZoomGate({ onChange }: { onChange: (zooming: boolean) => void }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const start = () => onChange(true);
+    const end = () => onChange(false);
+    map.on("zoomstart", start);
+    map.on("zoomend", end);
+    return () => {
+      map.off("zoomstart", start);
+      map.off("zoomend", end);
+      onChange(false);
+    };
+  }, [map, onChange]);
+
+  return null;
+}
+
 /** Zooms the map so the point sits ~35% from the top, above the detail card. */
 function FlyTo({
   lat,
   lng,
   zoom,
   delayMs = 0,
+  nonce = 0,
 }: {
   lat: number;
   lng: number;
   zoom: number;
   delayMs?: number;
+  nonce?: number;
 }) {
   const map = useMap();
   const applied = useRef<string | null>(null);
-  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs}`;
+  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs},${nonce}`;
+
 
   useEffect(() => {
     if (applied.current === signature) return;
