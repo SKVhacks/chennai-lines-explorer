@@ -1,0 +1,76 @@
+import { X } from "lucide-react";
+import { LINE_BY_ID, STATION_BY_ID } from "@/lib/metro/data";
+import { formatMinutes, nextArrivals } from "@/lib/metro/engine";
+import { localized, t } from "@/lib/i18n";
+import { useSettings } from "@/lib/settings";
+import { Button } from "@/components/ui/button";
+
+interface Props {
+  stationId: string;
+  nowMin: number;
+  sunday: boolean;
+  onClose: () => void;
+}
+
+export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
+  const { settings } = useSettings();
+  const lang = settings.lang;
+  const station = STATION_BY_ID[stationId];
+  if (!station) return null;
+
+  const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
+
+  return (
+    <aside className="pointer-events-auto w-full overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl sm:w-80 sm:rounded-2xl">
+      <div className="flex items-start justify-between gap-2 border-b border-border p-4">
+        <div>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            {station.interchange ? t("interchange", lang) : t("station", lang)} · {station.code}
+          </p>
+          <h2 className="text-lg font-semibold leading-tight">
+            {localized(station.name, lang)}
+          </h2>
+        </div>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("close", lang)}>
+          <X className="size-4" />
+        </Button>
+      </div>
+
+      <div className="max-h-[45vh] space-y-2 overflow-y-auto p-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {t("nextArrivals", lang)}
+        </p>
+        {arrivals.length === 0 && (
+          <p className="text-sm text-muted-foreground">{t("serviceClosed", lang)}</p>
+        )}
+        {arrivals.map((arrival, index) => {
+          const line = LINE_BY_ID[arrival.line]!;
+          const destination = STATION_BY_ID[arrival.destinationId]!;
+          const minutes = Math.round(arrival.etaSeconds / 60);
+          return (
+            <div
+              key={`${arrival.line}-${arrival.direction}-${arrival.timeMin}-${index}`}
+              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/60 p-3"
+            >
+              <span
+                className="h-8 w-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: line.hex }}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">
+                  {t("towards", lang)} {localized(destination.name, lang)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {formatMinutes(arrival.timeMin, settings.use24h)}
+                </p>
+              </div>
+              <span className="shrink-0 text-sm font-semibold tabular-nums">
+                {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </aside>
+  );
+}
