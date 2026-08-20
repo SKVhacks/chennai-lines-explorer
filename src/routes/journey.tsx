@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
-import { BottomDock, FloatingTopBar, Watermark } from "@/components/metro/AppChrome";
+import { BookTicketButton, BottomDock, FloatingTopBar } from "@/components/metro/AppChrome";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -189,7 +189,7 @@ function JourneyPage() {
 
         <p className="text-xs leading-relaxed text-muted-foreground">{t("disclaimer", lang)}</p>
       </main>
-      <Watermark />
+      <BookTicketButton />
       <BottomDock />
     </div>
   );

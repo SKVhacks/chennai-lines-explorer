@@ -7,6 +7,8 @@ export interface UserPosition {
 }
 
 type Status = "idle" | "locating" | "ready" | "denied" | "unsupported";
+/** Browser permission state, "unknown" until the Permissions API answers. */
+type Permission = "unknown" | "granted" | "prompt" | "denied";
 
 /** Great-circle distance in metres. */
 function distanceM(a: UserPosition, b: UserPosition) {
@@ -22,11 +24,13 @@ function distanceM(a: UserPosition, b: UserPosition) {
 
 /**
  * Watches the visitor's device location (browser only, never sent anywhere) and
- * derives the closest metro station so the UI can open on "where you are".
+ * derives the closest metro station. The browser prompt is only triggered by
+ * `locate()`; if permission was already granted we locate silently.
  */
 export function useUserLocation() {
   const [position, setPosition] = useState<UserPosition | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const [permission, setPermission] = useState<Permission>("unknown");
 
   const locate = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -38,14 +42,39 @@ export function useUserLocation() {
       (pos) => {
         setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setStatus("ready");
+        setPermission("granted");
       },
-      () => setStatus("denied"),
+      () => {
+        setStatus("denied");
+        setPermission("denied");
+      },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 },
     );
   }, []);
 
   useEffect(() => {
-    locate();
+    if (typeof navigator === "undefined") return;
+    if (!navigator.geolocation) {
+      setStatus("unsupported");
+      setPermission("denied");
+      return;
+    }
+    if (!navigator.permissions?.query) {
+      setPermission("prompt");
+      return;
+    }
+    let cancelled = false;
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((result) => {
+        if (cancelled) return;
+        setPermission(result.state as Permission);
+        if (result.state === "granted") locate();
+      })
+      .catch(() => !cancelled && setPermission("prompt"));
+    return () => {
+      cancelled = true;
+    };
   }, [locate]);
 
   const nearest = useMemo(() => {
@@ -62,5 +91,5 @@ export function useUserLocation() {
     return { station: best, distanceM: bestDist };
   }, [position]);
 
-  return { position, status, nearest, locate };
+  return { position, status, nearest, locate, permission };
 }

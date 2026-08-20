@@ -69,7 +69,7 @@ export const LINES: MetroLine[] = [
     hex: "#1e6fd9",
     stations: OSM_LINE_ORDER.blue,
     segmentSeconds: segmentSecondsFor("blue"),
-    dwellSeconds: 30,
+    dwellSeconds: 20,
     service: {
       firstDepartureMin: 4 * 60 + 40,
       lastDepartureMin: 22 * 60 + 45,
@@ -84,7 +84,7 @@ export const LINES: MetroLine[] = [
     hex: "#22a06b",
     stations: OSM_LINE_ORDER.green,
     segmentSeconds: segmentSecondsFor("green"),
-    dwellSeconds: 30,
+    dwellSeconds: 20,
     service: {
       firstDepartureMin: 4 * 60 + 45,
       lastDepartureMin: 22 * 60 + 40,

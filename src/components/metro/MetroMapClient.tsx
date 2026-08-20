@@ -4,6 +4,7 @@ import {
   MapContainer,
   Marker,
   Polyline,
+  Popup,
   TileLayer,
   Tooltip,
   useMap,
@@ -21,6 +22,9 @@ export interface RouteHighlight {
   paths: [number, number][][];
   /** Station ids on the highlighted route. */
   stationIds: string[];
+  /** Journey endpoints, drawn as pins. */
+  fromId?: string;
+  toId?: string;
 }
 
 interface Props {
@@ -60,6 +64,16 @@ function offsetForDirection(train: ActiveTrain): [number, number] {
   const dLng =
     (TRACK_OFFSET_M * Math.sin(rad)) / (111_320 * Math.cos((train.lat * Math.PI) / 180));
   return [train.lat + dLat, train.lng + dLng];
+}
+
+function endpointIcon(kind: "from" | "to") {
+  const color = kind === "from" ? "#0a84ff" : HIGHLIGHT_COLOR;
+  return L.divIcon({
+    className: "metro-endpoint-icon",
+    iconSize: [28, 36],
+    iconAnchor: [14, 34],
+    html: `<span style="--pin-color:${color}" class="metro-pin"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span>`,
+  });
 }
 
 function trainIcon(train: ActiveTrain, hex: string) {
@@ -156,6 +170,33 @@ export default function MetroMapClient({
         />
       ))}
 
+      {highlight?.fromId && STATION_BY_ID[highlight.fromId] ? (
+        <Marker
+          position={[
+            STATION_BY_ID[highlight.fromId]!.lat,
+            STATION_BY_ID[highlight.fromId]!.lng,
+          ]}
+          icon={endpointIcon("from")}
+          zIndexOffset={700}
+        >
+          <Tooltip direction="top" offset={[0, -30]} permanent>
+            {t("origin", lang)}: {localized(STATION_BY_ID[highlight.fromId]!.name, lang)}
+          </Tooltip>
+        </Marker>
+      ) : null}
+
+      {highlight?.toId && STATION_BY_ID[highlight.toId] ? (
+        <Marker
+          position={[STATION_BY_ID[highlight.toId]!.lat, STATION_BY_ID[highlight.toId]!.lng]}
+          icon={endpointIcon("to")}
+          zIndexOffset={700}
+        >
+          <Tooltip direction="top" offset={[0, -30]} permanent>
+            {t("destination", lang)}: {localized(STATION_BY_ID[highlight.toId]!.name, lang)}
+          </Tooltip>
+        </Marker>
+      ) : null}
+
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
         lineStations(line.id).map((station) => {
           const onRoute = highlightedStations.has(station.id);
@@ -222,15 +263,28 @@ export default function MetroMapClient({
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
           >
-            <Tooltip direction="right" offset={[10, 0]}>
-              <span className="font-medium">{localized(line.name, lang)}</span>
-              <br />
-              {t("towards", lang)} {localized(destination.name, lang)}
-              <br />
-              {train.atStation
-                ? `${t("atStation", lang)}: ${localized(current.name, lang)}`
-                : `${t("nextStation", lang)}: ${localized(next.name, lang)}`}
-            </Tooltip>
+            <Popup autoPan={false} closeButton>
+              <div className="min-w-44 space-y-1 text-[13px]">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  {t("trainDetails", lang)}
+                </p>
+                <p className="flex items-center gap-1.5 font-semibold">
+                  <span
+                    className="inline-block size-2.5 rounded-full"
+                    style={{ backgroundColor: line.hex }}
+                  />
+                  {localized(line.name, lang)}
+                </p>
+                <p>
+                  {t("towards", lang)}: <strong>{localized(destination.name, lang)}</strong>
+                </p>
+                <p>
+                  {train.atStation
+                    ? `${t("atStation", lang)}: ${localized(current.name, lang)}`
+                    : `${t("nextStation", lang)}: ${localized(next.name, lang)}`}
+                </p>
+              </div>
+            </Popup>
           </Marker>
         );
       })}

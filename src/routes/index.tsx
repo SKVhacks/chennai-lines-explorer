@@ -5,16 +5,16 @@ import {
   BookTicketButton,
   BottomDock,
   FloatingTopBar,
-  Watermark,
 } from "@/components/metro/AppChrome";
 import { MetroMap } from "@/components/metro/MetroMap";
 import type { RouteHighlight } from "@/components/metro/MetroMapClient";
+import { LocationConsent } from "@/components/metro/LocationConsent";
 import { StationPanel } from "@/components/metro/StationPanel";
 import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { formatClock, formatMinutes, planJourney, serviceStatus } from "@/lib/metro/engine";
+import { formatMinutes, planJourney, serviceStatus } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -54,7 +54,19 @@ function LiveMapPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const { nowMin, sunday, isLive, mounted } = useMetroClock(settings.smoothAnimation, null);
   const status = serviceStatus(nowMin, sunday);
-  const { position, status: locStatus, nearest, locate } = useUserLocation();
+  const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
+  const [askedLocation, setAskedLocation] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.localStorage.getItem("cmrl.locationAsked") === "1") setAskedLocation(true);
+  }, []);
+
+  const dismissLocation = () => {
+    window.localStorage.setItem("cmrl.locationAsked", "1");
+    setAskedLocation(true);
+  };
+  const showLocationConsent = !askedLocation && permission === "prompt";
 
   // Open on the station the visitor is standing next to.
   useEffect(() => {
@@ -71,7 +83,7 @@ function LiveMapPage() {
     if (!legs) return null;
     const paths = legs.map((leg) => pathBetween(leg.line, leg.fromId, leg.toId));
     const stationIds = legs.flatMap((leg) => stationsBetween(leg.line, leg.fromId, leg.toId));
-    return { paths: paths.filter((p) => p.length > 1), stationIds };
+    return { paths: paths.filter((p) => p.length > 1), stationIds, fromId: from, toId: to };
     // Recompute only when the trip changes, not on every clock tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, sunday]);
@@ -96,14 +108,7 @@ function LiveMapPage() {
         userLocation={position}
       />
 
-      <FloatingTopBar>
-        <span
-          suppressHydrationWarning
-          className="rounded-full border border-border/60 bg-card/70 px-3 py-2 text-[13px] font-semibold tabular-nums shadow-lg backdrop-blur-xl"
-        >
-          {mounted ? formatClock(nowMin, settings.use24h) : "--:--:--"}
-        </span>
-      </FloatingTopBar>
+      <FloatingTopBar />
 
       <div className="pointer-events-none absolute inset-x-0 top-16 z-[650] flex flex-col items-start gap-2 px-3">
         <button
@@ -178,8 +183,17 @@ function LiveMapPage() {
         )}
       </div>
 
+      {showLocationConsent && (
+        <LocationConsent
+          onAllow={() => {
+            dismissLocation();
+            locate();
+          }}
+          onDismiss={dismissLocation}
+        />
+      )}
+
       <BookTicketButton />
-      <Watermark />
       <BottomDock />
     </div>
   );

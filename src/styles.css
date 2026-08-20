@@ -61,6 +61,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-line-blue: var(--line-blue);
   --color-line-green: var(--line-green);
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-indigo-foreground: oklch(1 0 0);
 }
 
 :root {
@@ -99,6 +101,7 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --line-blue: oklch(0.53 0.17 258);
   --line-green: oklch(0.62 0.13 160);
+  --brand-indigo: oklch(0.51 0.21 277);
 }
 
 .dark {
@@ -203,4 +206,11 @@
 
 .leaflet-container .leaflet-control-attribution a {
   color: var(--color-foreground);
+}
+
+/* Journey endpoint pin used on the live map. */
+.metro-pin {
+  display: block;
+  color: var(--pin-color);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
 }

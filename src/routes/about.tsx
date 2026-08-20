@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BottomDock, FloatingTopBar, Watermark } from "@/components/metro/AppChrome";
+import { BottomDock, FloatingTopBar } from "@/components/metro/AppChrome";
 import { AboutContent } from "@/components/metro/AboutContent";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -36,7 +36,6 @@ function AboutPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("aboutUs", settings.lang)}</h1>
         <AboutContent />
       </main>
-      <Watermark />
       <BottomDock />
     </div>
   );

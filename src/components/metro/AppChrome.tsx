@@ -45,27 +45,16 @@ export function BottomDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="flex w-full max-w-md items-center justify-center gap-2">
-        <nav className="pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/60 bg-card/80 p-1.5 shadow-xl backdrop-blur-xl">
-          <Link to="/" className={item(false)} activeProps={{ className: item(true) }}>
-            <Map className="size-5" />
-            {t("map", lang)}
-          </Link>
-          <Link to="/journey" className={item(false)} activeProps={{ className: item(true) }}>
-            <RouteIcon className="size-5" />
-            {t("planner", lang)}
-          </Link>
-        </nav>
-        <a
-          href={CMRL_TICKETS}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="pointer-events-auto flex min-w-20 shrink-0 flex-col items-center gap-1 rounded-[26px] bg-line-blue px-3 py-2.5 text-[11px] font-semibold text-white shadow-xl transition-transform active:scale-95"
-        >
-          <Ticket className="size-5" />
-          {t("bookTicket", lang)}
-        </a>
-      </div>
+      <nav className="pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/60 bg-card/80 p-1.5 shadow-xl backdrop-blur-xl">
+        <Link to="/" className={item(false)} activeProps={{ className: item(true) }}>
+          <Map className="size-5" />
+          {t("map", lang)}
+        </Link>
+        <Link to="/journey" className={item(false)} activeProps={{ className: item(true) }}>
+          <RouteIcon className="size-5" />
+          {t("planner", lang)}
+        </Link>
+      </nav>
       <p className="text-center text-[10px] leading-tight text-muted-foreground">
         {t("watermark", lang)}
       </p>
@@ -73,13 +62,26 @@ export function BottomDock() {
   );
 }
 
-/** Kept for compatibility: the ticket action now lives inside the bottom dock. */
+/** Circular indigo ticket button, right edge at 10% from the bottom. */
 export function BookTicketButton() {
-  return null;
+  const { settings } = useSettings();
+  const lang = settings.lang;
+
+  return (
+    <a
+      href={CMRL_TICKETS}
+      target="_blank"
+      rel="noreferrer noopener"
+      aria-label={t("bookTicket", lang)}
+      title={t("bookTicket", lang)}
+      className="fixed right-4 bottom-[10%] z-[760] grid size-14 place-items-center rounded-full bg-brand-indigo text-brand-indigo-foreground shadow-xl transition-transform active:scale-95"
+    >
+      <Ticket className="size-6" />
+    </a>
+  );
 }
 
 /** Kept for compatibility: the credit line now lives inside the bottom dock. */
 export function Watermark() {
   return null;
 }
-
