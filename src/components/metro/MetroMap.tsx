@@ -10,6 +10,7 @@ interface Props {
   onSelectStation: (id: string) => void;
   selectedStation: string | null;
   highlight?: RouteHighlight | null;
+  userLocation?: { lat: number; lng: number } | null;
 }
 
 function MapSkeleton() {

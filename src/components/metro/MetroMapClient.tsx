@@ -29,6 +29,8 @@ interface Props {
   onSelectStation: (id: string) => void;
   selectedStation: string | null;
   highlight?: RouteHighlight | null;
+  /** Visitor's device location, drawn as a blue "you are here" dot. */
+  userLocation?: { lat: number; lng: number } | null;
 }
 
 /** Colour used for a planned journey drawn on top of the network. */
@@ -75,6 +77,7 @@ export default function MetroMapClient({
   onSelectStation,
   selectedStation,
   highlight,
+  userLocation,
 }: Props) {
   const { settings } = useSettings();
   const lang = settings.lang;
@@ -188,6 +191,23 @@ export default function MetroMapClient({
             </CircleMarker>
           );
         }),
+      )}
+
+      {userLocation && (
+        <CircleMarker
+          center={[userLocation.lat, userLocation.lng]}
+          radius={7}
+          pathOptions={{
+            color: "#ffffff",
+            fillColor: "#0a84ff",
+            fillOpacity: 1,
+            weight: 3,
+          }}
+        >
+          <Tooltip direction="top" offset={[0, -6]}>
+            {t("youAreHere", lang)}
+          </Tooltip>
+        </CircleMarker>
       )}
 
       {trains.map((train) => {
