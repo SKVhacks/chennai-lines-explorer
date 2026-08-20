@@ -231,7 +231,13 @@ function LiveMapPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t("upcomingTrains", lang)}
             </p>
+            {!serviceOpen && (
+              <p className="rounded-lg bg-destructive/10 py-1.5 text-center text-xs font-semibold text-destructive">
+                {t("serviceClosed", lang)}
+              </p>
+            )}
             <div className="space-y-2">
+
               {upcomingTrains.map((train, index) => {
                 const line = LINE_BY_ID[train.line]!;
                 const destination = STATION_BY_ID[train.destinationId]!;
