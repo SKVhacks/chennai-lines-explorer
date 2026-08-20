@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Info, Settings2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -51,6 +51,7 @@ export function SettingsSheet() {
   const { settings, update } = useSettings();
   const lang = settings.lang;
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const toggleLine = (line: LineId, on: boolean) => {
     const next = on
@@ -60,7 +61,7 @@ export function SettingsSheet() {
   };
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
           variant="outline"
@@ -68,7 +69,7 @@ export function SettingsSheet() {
           aria-label={t("settings", lang)}
           className="size-11 rounded-full border-border/60 bg-card/70 shadow-lg backdrop-blur-xl"
         >
-          <Settings2 className="size-4" />
+          <Settings className="size-5" />
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-sm">
@@ -153,7 +154,10 @@ export function SettingsSheet() {
           <div className="border-t border-border pt-4">
             <button
               type="button"
-              onClick={() => setAboutOpen(true)}
+              onClick={() => {
+                setOpen(false);
+                setAboutOpen(true);
+              }}
               className="flex w-full items-center gap-3 rounded-2xl bg-muted/50 px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-muted"
             >
               <Info className="size-4 text-muted-foreground" />
@@ -177,14 +181,14 @@ function AboutFullScreen({ open, onClose }: { open: boolean; onClose: () => void
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[1400] flex flex-col bg-background/95 backdrop-blur-xl">
+    <div className="fixed inset-0 z-[1500] flex flex-col overflow-hidden bg-background">
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <Button variant="ghost" size="icon" aria-label={t("close", lang)} onClick={onClose}>
           <ChevronLeft className="size-5" />
         </Button>
         <h1 className="text-lg font-semibold tracking-tight">{t("aboutUs", lang)}</h1>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-5 pb-16">
+      <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-5 pb-16">
         <AboutContent />
       </div>
     </div>

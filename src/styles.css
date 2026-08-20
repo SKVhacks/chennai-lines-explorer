@@ -207,3 +207,10 @@
 .leaflet-container .leaflet-control-attribution a {
   color: var(--color-foreground);
 }
+
+/* Journey endpoint pin used on the live map. */
+.metro-pin {
+  display: block;
+  color: var(--pin-color);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
