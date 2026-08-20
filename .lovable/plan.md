@@ -30,7 +30,7 @@ An unofficial, community-built live map of Chennai Metro (CMRL) Blue Line and Gr
 ## Data
 
 A hand-built JSON dataset in the repo:
-- `stations`: name (English), code, line(s), latitude/longitude, interchange flag.
+- `stations`: name in English and Tamil, code, line(s), latitude/longitude, interchange flag.
 - `lines`: colour, terminus names, ordered station list, track coordinate path.
 - `timetable`: per line, per direction, first/last train and station-by-station departure offsets, with weekday and Sunday variants.
 
