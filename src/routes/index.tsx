@@ -237,6 +237,15 @@ function LiveMapPage() {
             <Button
               size="icon"
               variant="ghost"
+              aria-label={showRouteLabels ? t("hideStations", lang) : t("showStations", lang)}
+              aria-pressed={showRouteLabels}
+              onClick={() => setShowRouteLabels((v) => !v)}
+            >
+              {showRouteLabels ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
               aria-label={t("clearRoute", lang)}
               onClick={() => navigate({ to: "/", search: () => ({}) })}
             >
