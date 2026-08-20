@@ -61,8 +61,11 @@ export default function MetroMapClient({
 
   return (
     <MapContainer
-      center={[13.055, 80.235]}
-      zoom={12}
+      key={bounds ? bounds.toBBoxString() : "empty"}
+      center={[13.06, 80.24]}
+      zoom={11}
+      bounds={bounds}
+      boundsOptions={{ padding: [60, 60] }}
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
@@ -132,15 +135,20 @@ export default function MetroMapClient({
 
 function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
   const map = useMap();
-  const done = useRef(false);
+  const signature = bounds.toBBoxString();
+  const applied = useRef<string | null>(null);
+
   useEffect(() => {
-    if (done.current) return;
-    done.current = true;
-    const id = window.setTimeout(() => {
+    if (applied.current === signature) return;
+    applied.current = signature;
+    const fit = () => {
       map.invalidateSize();
-      map.fitBounds(bounds, { padding: [50, 50] });
-    }, 100);
+      map.fitBounds(bounds, { padding: [60, 60], animate: false });
+    };
+    map.whenReady(fit);
+    const id = window.setTimeout(fit, 300);
     return () => window.clearTimeout(id);
-  }, [bounds, map]);
+  }, [bounds, map, signature]);
+
   return null;
 }

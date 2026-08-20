@@ -1,4 +1,4 @@
-import { LINES, LINE_BY_ID, STATION_BY_ID } from "./data";
+import { LINES, LINE_BY_ID, STATION_BY_ID, pointAlongSegment } from "./data";
 import type {
   ActiveTrain,
   Arrival,
@@ -115,12 +115,6 @@ function departures(line: MetroLine, sunday: boolean) {
   return cached;
 }
 
-function bearing(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
-  const dy = b.lat - a.lat;
-  const dx = (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180);
-  return (Math.atan2(dx, dy) * 180) / Math.PI;
-}
-
 function orderedStations(line: MetroLine, direction: DirectionIndex) {
   const ids = direction === 0 ? line.stations : [...line.stations].reverse();
   return ids.map((id) => STATION_BY_ID[id]!);
@@ -163,9 +157,14 @@ export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTr
           index = i + 1;
           atStation = true;
         }
-        const from = stations[Math.min(index, stations.length - 1)]!;
-        const to = stations[Math.min(index + 1, stations.length - 1)]!;
         const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+        // Map the direction-ordered segment back to a forward segment index so
+        // the train follows the real track geometry.
+        const segIndex =
+          direction === 0
+            ? Math.min(index, stations.length - 2)
+            : stations.length - 2 - Math.min(index, stations.length - 2);
+        const pos = pointAlongSegment(line.id, segIndex, direction === 0 ? p : 1 - p);
         result.push({
           id: `${line.id}-${direction}-${dep}`,
           line: line.id,
@@ -175,9 +174,9 @@ export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTr
           toIndex: Math.min(index + 1, stations.length - 1),
           progress: p,
           atStation,
-          lat: from.lat + (to.lat - from.lat) * p,
-          lng: from.lng + (to.lng - from.lng) * p,
-          bearing: bearing(from, to),
+          lat: pos.lat,
+          lng: pos.lng,
+          bearing: direction === 0 ? pos.bearing : pos.bearing + 180,
           destinationId: stations[stations.length - 1]!.id,
         });
       }
