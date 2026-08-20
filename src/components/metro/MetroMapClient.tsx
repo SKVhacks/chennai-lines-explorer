@@ -288,18 +288,19 @@ export default function MetroMapClient({
         </Marker>
       ) : null}
 
-      {selectedStation && STATION_BY_ID[selectedStation] && focusMarkerIcon ? (
+      {focusStation && STATION_BY_ID[focusStation] && focusMarkerIcon ? (
         <Marker
-          key={`focus-${selectedStation}`}
+          key={`focus-${focusStation}`}
           position={[
-            STATION_BY_ID[selectedStation]!.lat,
-            STATION_BY_ID[selectedStation]!.lng,
+            STATION_BY_ID[focusStation]!.lat,
+            STATION_BY_ID[focusStation]!.lng,
           ]}
           icon={focusMarkerIcon}
           zIndexOffset={650}
           interactive={false}
         />
       ) : null}
+
 
 
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
