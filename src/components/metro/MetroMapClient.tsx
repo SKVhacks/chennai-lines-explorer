@@ -96,8 +96,8 @@ function endpointIcon(kind: "from" | "to") {
 function focusIcon(hex: string) {
   return L.divIcon({
     className: "metro-focus-icon",
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
+    iconSize: [72, 72],
+    iconAnchor: [36, 36],
     html: `<span style="--focus-color:${hex}" class="metro-focus"><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-core"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></span></span>`,
   });
 }
