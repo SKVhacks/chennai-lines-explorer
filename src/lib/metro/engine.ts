@@ -1,0 +1,323 @@
+import { LINES, LINE_BY_ID, STATION_BY_ID } from "./data";
+import type {
+  ActiveTrain,
+  Arrival,
+  DirectionIndex,
+  JourneyLeg,
+  JourneyPlan,
+  LineId,
+  MetroLine,
+  ServiceWindow,
+} from "./types";
+
+export const MINUTES_IN_DAY = 24 * 60;
+
+/** Current time in Chennai (IST) expressed as minutes-from-midnight, fractional. */
+export function istNowMinutes(date = new Date()): number {
+  const istMs = date.getTime() + 5.5 * 3600 * 1000;
+  const ist = new Date(istMs);
+  return (
+    ist.getUTCHours() * 60 +
+    ist.getUTCMinutes() +
+    ist.getUTCSeconds() / 60 +
+    ist.getUTCMilliseconds() / 60000
+  );
+}
+
+export function istDayOfWeek(date = new Date()): number {
+  const ist = new Date(date.getTime() + 5.5 * 3600 * 1000);
+  return ist.getUTCDay();
+}
+
+export function isSunday(date = new Date()): boolean {
+  return istDayOfWeek(date) === 0;
+}
+
+export function formatMinutes(min: number, use24h: boolean): string {
+  const total = ((Math.floor(min) % MINUTES_IN_DAY) + MINUTES_IN_DAY) % MINUTES_IN_DAY;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (use24h) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+export function formatClock(min: number, use24h: boolean): string {
+  const total = ((min % MINUTES_IN_DAY) + MINUTES_IN_DAY) % MINUTES_IN_DAY;
+  const h = Math.floor(total / 60);
+  const m = Math.floor(total % 60);
+  const s = Math.floor((total * 60) % 60);
+  const hh = use24h ? h : h % 12 === 0 ? 12 : h % 12;
+  const base = `${String(hh).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return use24h ? base : `${base} ${h >= 12 ? "PM" : "AM"}`;
+}
+
+/** Seconds from origin departure until arrival at each station index. */
+function cumulativeArrival(line: MetroLine, direction: DirectionIndex): number[] {
+  const segs =
+    direction === 0 ? line.segmentSeconds : [...line.segmentSeconds].slice().reverse();
+  const out = [0];
+  let acc = 0;
+  for (let i = 0; i < segs.length; i++) {
+    acc += segs[i]!;
+    out.push(acc);
+    if (i < segs.length - 1) acc += line.dwellSeconds;
+  }
+  return out;
+}
+
+const arrivalCache = new Map<string, number[]>();
+function arrivals(line: MetroLine, direction: DirectionIndex) {
+  const key = `${line.id}-${direction}`;
+  let cached = arrivalCache.get(key);
+  if (!cached) {
+    cached = cumulativeArrival(line, direction);
+    arrivalCache.set(key, cached);
+  }
+  return cached;
+}
+
+/** Total run time of one end-to-end trip, in seconds. */
+export function runSeconds(line: MetroLine, direction: DirectionIndex = 0) {
+  const arr = arrivals(line, direction);
+  return arr[arr.length - 1]!;
+}
+
+function windowsFor(line: MetroLine, sunday: boolean): ServiceWindow[] {
+  return sunday ? line.service.sunday : line.service.weekday;
+}
+
+/** All terminus departure times (minutes from midnight) for a line/day. */
+export function departureTimes(line: MetroLine, sunday: boolean): number[] {
+  const out: number[] = [];
+  const { firstDepartureMin, lastDepartureMin } = line.service;
+  let t = firstDepartureMin;
+  out.push(t);
+  const windows = windowsFor(line, sunday);
+  let guard = 0;
+  while (t < lastDepartureMin && guard++ < 500) {
+    const win = windows.find((w) => t >= w.fromMin && t < w.toMin) ?? windows[windows.length - 1]!;
+    t += win.headwayMin;
+    if (t <= lastDepartureMin) out.push(t);
+  }
+  return out;
+}
+
+const depCache = new Map<string, number[]>();
+function departures(line: MetroLine, sunday: boolean) {
+  const key = `${line.id}-${sunday ? "sun" : "wd"}`;
+  let cached = depCache.get(key);
+  if (!cached) {
+    cached = departureTimes(line, sunday);
+    depCache.set(key, cached);
+  }
+  return cached;
+}
+
+function bearing(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const dy = b.lat - a.lat;
+  const dx = (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180);
+  return (Math.atan2(dx, dy) * 180) / Math.PI;
+}
+
+function orderedStations(line: MetroLine, direction: DirectionIndex) {
+  const ids = direction === 0 ? line.stations : [...line.stations].reverse();
+  return ids.map((id) => STATION_BY_ID[id]!);
+}
+
+export interface EngineOptions {
+  nowMin: number;
+  sunday: boolean;
+  lines?: LineId[];
+}
+
+export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTrain[] {
+  const result: ActiveTrain[] = [];
+  for (const line of LINES) {
+    if (lines && !lines.includes(line.id)) continue;
+    for (const direction of [0, 1] as DirectionIndex[]) {
+      const arr = arrivals(line, direction);
+      const stations = orderedStations(line, direction);
+      const total = arr[arr.length - 1]! + line.dwellSeconds * (stations.length - 2);
+      for (const dep of departures(line, sunday)) {
+        const elapsed = (nowMin - dep) * 60;
+        if (elapsed < 0 || elapsed > total) continue;
+        // Find the segment we are inside, accounting for dwell time.
+        let index = 0;
+        let atStation = false;
+        let progress = 0;
+        for (let i = 0; i < stations.length - 1; i++) {
+          const departFrom = arr[i]! + i * line.dwellSeconds;
+          const arriveNext = arr[i + 1]! + i * line.dwellSeconds;
+          if (elapsed < departFrom) {
+            index = i;
+            atStation = true;
+            break;
+          }
+          if (elapsed <= arriveNext) {
+            index = i;
+            progress = (elapsed - departFrom) / Math.max(1, arriveNext - departFrom);
+            break;
+          }
+          index = i + 1;
+          atStation = true;
+        }
+        const from = stations[Math.min(index, stations.length - 1)]!;
+        const to = stations[Math.min(index + 1, stations.length - 1)]!;
+        const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+        result.push({
+          id: `${line.id}-${direction}-${dep}`,
+          line: line.id,
+          direction,
+          departureMin: dep,
+          fromIndex: index,
+          toIndex: Math.min(index + 1, stations.length - 1),
+          progress: p,
+          atStation,
+          lat: from.lat + (to.lat - from.lat) * p,
+          lng: from.lng + (to.lng - from.lng) * p,
+          bearing: bearing(from, to),
+          destinationId: stations[stations.length - 1]!.id,
+        });
+      }
+    }
+  }
+  return result;
+}
+
+export function nextArrivals(
+  stationId: string,
+  nowMin: number,
+  sunday: boolean,
+  limit = 3,
+): Arrival[] {
+  const station = STATION_BY_ID[stationId];
+  if (!station) return [];
+  const out: Arrival[] = [];
+  for (const lineId of station.lines) {
+    const line = LINE_BY_ID[lineId]!;
+    for (const direction of [0, 1] as DirectionIndex[]) {
+      const stations = orderedStations(line, direction);
+      const idx = stations.findIndex((st) => st.id === stationId);
+      if (idx < 0 || idx === stations.length - 1) continue;
+      const arr = arrivals(line, direction);
+      const offsetMin = (arr[idx]! + idx * line.dwellSeconds) / 60;
+      const upcoming = departures(line, sunday)
+        .map((dep) => dep + offsetMin)
+        .filter((time) => time >= nowMin - 0.2)
+        .slice(0, limit);
+      for (const time of upcoming) {
+        out.push({
+          line: line.id,
+          direction,
+          destinationId: stations[stations.length - 1]!.id,
+          timeMin: time,
+          etaSeconds: Math.max(0, Math.round((time - nowMin) * 60)),
+        });
+      }
+    }
+  }
+  return out.sort((a, b) => a.timeMin - b.timeMin);
+}
+
+export function serviceStatus(nowMin: number, sunday: boolean) {
+  const running = activeTrains({ nowMin, sunday }).length;
+  if (running > 0) return { open: true as const, running, nextFirstMin: null };
+  const firsts = LINES.map((line) => line.service.firstDepartureMin);
+  const nextFirst = Math.min(...firsts);
+  return { open: false as const, running: 0, nextFirstMin: nextFirst };
+}
+
+/** Direction on `line` needed to travel fromId -> toId, or null if impossible. */
+function directionFor(line: MetroLine, fromId: string, toId: string): DirectionIndex | null {
+  const a = line.stations.indexOf(fromId);
+  const b = line.stations.indexOf(toId);
+  if (a < 0 || b < 0 || a === b) return null;
+  return a < b ? 0 : 1;
+}
+
+function legOnLine(
+  line: MetroLine,
+  fromId: string,
+  toId: string,
+  earliestMin: number,
+  sunday: boolean,
+): JourneyLeg | null {
+  const direction = directionFor(line, fromId, toId);
+  if (direction === null) return null;
+  const stations = orderedStations(line, direction);
+  const fromIdx = stations.findIndex((st) => st.id === fromId);
+  const toIdx = stations.findIndex((st) => st.id === toId);
+  const arr = arrivals(line, direction);
+  const boardOffset = (arr[fromIdx]! + fromIdx * line.dwellSeconds) / 60;
+  const alightOffset = (arr[toIdx]! + toIdx * line.dwellSeconds) / 60;
+  const dep = departures(line, sunday).find((d) => d + boardOffset >= earliestMin);
+  if (dep === undefined) return null;
+  return {
+    line: line.id,
+    fromId,
+    toId,
+    boardMin: dep + boardOffset,
+    alightMin: dep + alightOffset,
+    stops: toIdx - fromIdx,
+    direction,
+  };
+}
+
+const INTERCHANGE_IDS = ["chennai-central", "alandur"];
+
+export function planJourney(
+  fromId: string,
+  toId: string,
+  nowMin: number,
+  sunday: boolean,
+): JourneyPlan | null {
+  if (fromId === toId) return null;
+  const from = STATION_BY_ID[fromId];
+  const to = STATION_BY_ID[toId];
+  if (!from || !to) return null;
+
+  const candidates: JourneyPlan[] = [];
+
+  // Direct trips on a shared line.
+  for (const lineId of from.lines) {
+    if (!to.lines.includes(lineId)) continue;
+    const leg = legOnLine(LINE_BY_ID[lineId]!, fromId, toId, nowMin, sunday);
+    if (leg) {
+      candidates.push({
+        legs: [leg],
+        departMin: leg.boardMin,
+        arriveMin: leg.alightMin,
+        totalMinutes: Math.round(leg.alightMin - nowMin),
+      });
+    }
+  }
+
+  // One interchange.
+  for (const hub of INTERCHANGE_IDS) {
+    if (hub === fromId || hub === toId) continue;
+    for (const firstLineId of from.lines) {
+      const firstLine = LINE_BY_ID[firstLineId]!;
+      if (!firstLine.stations.includes(hub)) continue;
+      const legA = legOnLine(firstLine, fromId, hub, nowMin, sunday);
+      if (!legA) continue;
+      for (const secondLineId of to.lines) {
+        if (secondLineId === firstLineId) continue;
+        const secondLine = LINE_BY_ID[secondLineId]!;
+        if (!secondLine.stations.includes(hub)) continue;
+        const legB = legOnLine(secondLine, hub, toId, legA.alightMin + 3, sunday);
+        if (!legB) continue;
+        candidates.push({
+          legs: [legA, legB],
+          departMin: legA.boardMin,
+          arriveMin: legB.alightMin,
+          totalMinutes: Math.round(legB.alightMin - nowMin),
+        });
+      }
+    }
+  }
+
+  if (!candidates.length) return null;
+  return candidates.sort((a, b) => a.arriveMin - b.arriveMin)[0]!;
+}
