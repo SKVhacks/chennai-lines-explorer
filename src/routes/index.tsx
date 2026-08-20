@@ -218,7 +218,12 @@ function LiveMapPage() {
             stationId={selected}
             nowMin={nowMin}
             sunday={sunday}
-            onClose={() => setSelected(null)}
+            onClose={() => {
+              // Stay where the visitor is looking; the pill offers the way back.
+              setFollowNearest(false);
+              setSelected(null);
+            }}
+
           />
         )}
       </div>
