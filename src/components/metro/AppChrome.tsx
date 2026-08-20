@@ -7,6 +7,7 @@ import { LINES } from "@/lib/metro/data";
 import { serviceStatus } from "@/lib/metro/engine";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { useAboutOverlay } from "@/lib/about";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/cmrl-logo.png.asset.json";
 
@@ -40,12 +41,15 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
 export function BottomDock() {
   const { settings } = useSettings();
   const lang = settings.lang;
+  const { open: aboutOpen } = useAboutOverlay();
 
   const item = (active: boolean) =>
     cn(
       "flex min-w-20 flex-col items-center gap-1 rounded-2xl px-4 py-1.5 text-[11px] font-medium transition-colors",
       active ? "bg-brand-pink text-brand-pink-foreground" : "text-muted-foreground",
     );
+
+  if (aboutOpen) return null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
