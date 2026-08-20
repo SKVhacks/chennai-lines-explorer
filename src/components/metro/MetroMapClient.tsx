@@ -23,6 +23,10 @@ interface Props {
   selectedStation: string | null;
 }
 
+/** Pan limit: greater Chennai only, so the map can't wander off to other cities. */
+const CHENNAI_BOUNDS = L.latLngBounds([12.75, 79.95], [13.45, 80.45]);
+
+
 function trainIcon(train: ActiveTrain, hex: string) {
   return L.divIcon({
     className: "metro-train-icon",
