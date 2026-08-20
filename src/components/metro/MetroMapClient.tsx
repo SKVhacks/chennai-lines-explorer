@@ -144,7 +144,6 @@ function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
     const fit = () => {
       map.invalidateSize();
       map.fitBounds(bounds, { padding: [60, 60], animate: false });
-      console.log("FIT", bounds.toBBoxString(), map.getZoom(), JSON.stringify(map.getSize()));
     };
     map.whenReady(fit);
     const id = window.setTimeout(fit, 300);
