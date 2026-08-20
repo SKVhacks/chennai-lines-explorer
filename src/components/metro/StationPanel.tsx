@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { LINE_BY_ID, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, nextArrivals } from "@/lib/metro/engine";
+import { formatMinutes, nextArrivals, serviceStatus } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   if (!station) return null;
 
   const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
+  const status = serviceStatus(nowMin, sunday);
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-xl backdrop-blur-xl sm:w-80">
@@ -41,7 +42,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
           {t("nextArrivals", lang)}
         </p>
 
-        {arrivals.length === 0 && (
+        {!status.open && (
           <p className="text-sm text-muted-foreground">{t("serviceClosed", lang)}</p>
         )}
 
