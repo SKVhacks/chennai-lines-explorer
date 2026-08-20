@@ -328,7 +328,10 @@ export default function MetroMapClient({
           const onRoute = highlightedStations.has(station.id);
           const change = routeInterchanges.get(station.id);
           const isChange = Boolean(change);
-          const labelPermanent = settings.stationLabels && station.id !== selectedStation;
+          const isEndpoint =
+            station.id === highlight?.fromId || station.id === highlight?.toId;
+          const labelPermanent =
+            settings.stationLabels && station.id !== selectedStation && !isEndpoint;
 
           return (
             <CircleMarker
