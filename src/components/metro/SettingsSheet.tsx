@@ -65,7 +65,7 @@ export function SettingsSheet() {
           variant="outline"
           size="icon"
           aria-label={t("settings", lang)}
-          className="size-11 rounded-full border-border/60 bg-card/70 shadow-lg backdrop-blur-xl"
+          className="ios-material size-11 rounded-full border-border/50 shadow-lg"
         >
           <Settings className="size-5" />
         </Button>

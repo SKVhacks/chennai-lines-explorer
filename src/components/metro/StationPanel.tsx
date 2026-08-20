@@ -22,7 +22,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   const status = serviceStatus(nowMin, sunday);
 
   return (
-    <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-xl backdrop-blur-xl sm:w-80">
+    <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden ios-material rounded-[18px] border border-border/50 shadow-xl sm:w-80">
       <div className="flex items-start justify-between gap-2 border-b border-border p-4">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
