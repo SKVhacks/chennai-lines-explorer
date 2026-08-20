@@ -339,44 +339,46 @@ export default function MetroMapClient({
         );
       })}
 
-    </MapContainer>
-
       {selectedTrain ? (
-        <div className="pointer-events-auto absolute left-1/2 top-16 z-[800] w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
-          <button
-            type="button"
-            aria-label={t("close", lang)}
-            onClick={() => setSelectedTrainId(null)}
-            className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            {t("trainDetails", lang)}
-          </p>
-          <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
-            <span
-              className="inline-block size-2.5 rounded-full"
-              style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
-            />
-            {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
-          </p>
-          <p className="mt-1 text-sm">
-            {t("towards", lang)}:{" "}
-            <strong>
-              {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
-            </strong>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {selectedTrain.atStation
-              ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
-              : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
-          </p>
-        </div>
+        <TrainCardAnchor lat={selectedTrain.lat} lng={selectedTrain.lng}>
+          <div className="relative rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
+            <button
+              type="button"
+              aria-label={t("close", lang)}
+              onClick={() => setSelectedTrainId(null)}
+              className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              {t("trainDetails", lang)}
+            </p>
+            <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
+              <span
+                className="inline-block size-2.5 rounded-full"
+                style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
+              />
+              {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
+            </p>
+            <p className="mt-1 text-sm">
+              {t("towards", lang)}:{" "}
+              <strong>
+                {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
+              </strong>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {selectedTrain.atStation
+                ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
+                : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
+            </p>
+          </div>
+        </TrainCardAnchor>
       ) : null}
+    </MapContainer>
     </div>
+
   );
 }
 
