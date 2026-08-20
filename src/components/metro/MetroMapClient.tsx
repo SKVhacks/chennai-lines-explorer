@@ -154,6 +154,7 @@ export default function MetroMapClient({
   }, [settings.visibleLines, highlight]);
 
   return (
+    <div className="relative h-full w-full">
     <MapContainer
       key={bounds ? bounds.toBBoxString() : "empty"}
       center={[13.06, 80.24]}
@@ -168,6 +169,7 @@ export default function MetroMapClient({
       zoomControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
+      {focus ? <FlyTo lat={focus.lat} lng={focus.lng} zoom={focus.zoom ?? 15} /> : null}
 
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -225,7 +227,8 @@ export default function MetroMapClient({
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
         lineStations(line.id).map((station) => {
           const onRoute = highlightedStations.has(station.id);
-          const isChange = routeInterchanges.has(station.id);
+          const change = routeInterchanges.get(station.id);
+          const isChange = Boolean(change);
           // With a trip drawn, only the stations on that trip keep their label.
           const labelPermanent = highlight
             ? onRoute || isChange
@@ -262,9 +265,28 @@ export default function MetroMapClient({
                 permanent={labelPermanent}
                 className="metro-station-label"
               >
-                {isChange
-                  ? `${t("changeAt", lang)} ${localized(station.name, lang)}`
-                  : localized(station.name, lang)}
+                {change ? (
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-semibold">
+                      {t("changeAt", lang)} {localized(station.name, lang)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span
+                        className="inline-block size-2 rounded-full"
+                        style={{ backgroundColor: LINE_BY_ID[change.fromLine]?.hex }}
+                      />
+                      {localized(LINE_BY_ID[change.fromLine]!.name, lang)}
+                      <span aria-hidden>→</span>
+                      <span
+                        className="inline-block size-2 rounded-full"
+                        style={{ backgroundColor: LINE_BY_ID[change.toLine]?.hex }}
+                      />
+                      {localized(LINE_BY_ID[change.toLine]!.name, lang)}
+                    </span>
+                  </span>
+                ) : (
+                  localized(station.name, lang)
+                )}
               </Tooltip>
             </CircleMarker>
           );
@@ -290,43 +312,71 @@ export default function MetroMapClient({
 
       {trains.map((train) => {
         const line = LINE_BY_ID[train.line]!;
-        const destination = STATION_BY_ID[train.destinationId]!;
-        const next = STATION_BY_ID[train.nextStationId]!;
-        const current = STATION_BY_ID[train.currentStationId]!;
         return (
           <Marker
             key={train.id}
             position={offsetForDirection(train)}
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
-          >
-            <Popup autoPan={false} closeButton>
-              <div className="min-w-44 space-y-1 text-[13px]">
-                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  {t("trainDetails", lang)}
-                </p>
-                <p className="flex items-center gap-1.5 font-semibold">
-                  <span
-                    className="inline-block size-2.5 rounded-full"
-                    style={{ backgroundColor: line.hex }}
-                  />
-                  {localized(line.name, lang)}
-                </p>
-                <p>
-                  {t("towards", lang)}: <strong>{localized(destination.name, lang)}</strong>
-                </p>
-                <p>
-                  {train.atStation
-                    ? `${t("atStation", lang)}: ${localized(current.name, lang)}`
-                    : `${t("nextStation", lang)}: ${localized(next.name, lang)}`}
-                </p>
-              </div>
-            </Popup>
-          </Marker>
+            eventHandlers={{ click: () => setSelectedTrainId(train.id) }}
+          />
         );
       })}
+
     </MapContainer>
+
+      {selectedTrain ? (
+        <div className="pointer-events-auto absolute left-1/2 top-16 z-[800] w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
+          <button
+            type="button"
+            aria-label={t("close", lang)}
+            onClick={() => setSelectedTrainId(null)}
+            className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            {t("trainDetails", lang)}
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
+            <span
+              className="inline-block size-2.5 rounded-full"
+              style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
+            />
+            {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
+          </p>
+          <p className="mt-1 text-sm">
+            {t("towards", lang)}:{" "}
+            <strong>
+              {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
+            </strong>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {selectedTrain.atStation
+              ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
+              : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
+          </p>
+        </div>
+      ) : null}
+    </div>
   );
+}
+
+/** Zooms the map to a point (nearest station) once per new target. */
+function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
+  const map = useMap();
+  const applied = useRef<string | null>(null);
+  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom}`;
+
+  useEffect(() => {
+    if (applied.current === signature) return;
+    applied.current = signature;
+    map.whenReady(() => map.flyTo([lat, lng], zoom, { duration: 1.1 }));
+  }, [lat, lng, zoom, map, signature]);
+
+  return null;
 }
 
 function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
