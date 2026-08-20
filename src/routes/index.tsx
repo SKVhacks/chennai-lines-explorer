@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LocateFixed, X } from "lucide-react";
+import { Eye, EyeOff, LocateFixed, X } from "lucide-react";
 import {
   BookTicketButton,
   BottomDock,
