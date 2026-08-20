@@ -55,6 +55,9 @@ function LiveMapPage() {
   const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
+  // Once the visitor closes the card the map stays where they left it.
+  const [followNearest, setFollowNearest] = useState(true);
+  const [focusNonce, setFocusNonce] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -73,6 +76,17 @@ function LiveMapPage() {
     // Only when the nearest station first resolves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearest?.station.id]);
+
+  const goToNearest = () => {
+    if (!nearest) {
+      locate();
+      return;
+    }
+    setFollowNearest(true);
+    setFocusNonce((n) => n + 1);
+    setSelected(nearest.station.id);
+  };
+
 
   // A planned trip arriving from the journey planner, drawn in red on the map.
   const highlight = useMemo<RouteHighlight | null>(() => {
