@@ -61,8 +61,11 @@ export default function MetroMapClient({
 
   return (
     <MapContainer
-      center={[13.055, 80.235]}
-      zoom={12}
+      key={bounds ? bounds.toBBoxString() : "empty"}
+      center={[13.06, 80.24]}
+      zoom={11}
+      bounds={bounds}
+      boundsOptions={{ padding: [60, 60] }}
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
