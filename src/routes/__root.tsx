@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AboutOverlayProvider } from "../lib/about";
 import { SettingsProvider } from "../lib/settings";
 
 function NotFoundComponent() {
