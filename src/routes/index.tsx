@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LocateFixed, Radio, X } from "lucide-react";
+import { LocateFixed, X } from "lucide-react";
 import {
   BookTicketButton,
   BottomDock,
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, planJourney, serviceStatus } from "@/lib/metro/engine";
+import { planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -52,8 +52,7 @@ function LiveMapPage() {
   const navigate = useNavigate();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
-  const { nowMin, sunday, isLive, mounted } = useMetroClock(settings.smoothAnimation, null);
-  const status = serviceStatus(nowMin, sunday);
+  const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
 
@@ -83,7 +82,15 @@ function LiveMapPage() {
     if (!legs) return null;
     const paths = legs.map((leg) => pathBetween(leg.line, leg.fromId, leg.toId));
     const stationIds = legs.flatMap((leg) => stationsBetween(leg.line, leg.fromId, leg.toId));
-    return { paths: paths.filter((p) => p.length > 1), stationIds, fromId: from, toId: to };
+    // Stations where the trip changes line.
+    const interchangeIds = legs.slice(0, -1).map((leg) => leg.toId);
+    return {
+      paths: paths.filter((p) => p.length > 1),
+      stationIds,
+      interchangeIds,
+      fromId: from,
+      toId: to,
+    };
     // Recompute only when the trip changes, not on every clock tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, sunday]);
@@ -108,15 +115,13 @@ function LiveMapPage() {
         userLocation={position}
       />
 
-      <FloatingTopBar />
-
-      <div className="pointer-events-none absolute inset-x-0 top-16 z-[650] flex flex-col items-start gap-2 px-3">
+      <FloatingTopBar>
         <button
           type="button"
           onClick={() => (nearest ? setSelected(nearest.station.id) : locate())}
-          className="pointer-events-auto flex max-w-[85%] items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-2 text-left text-[13px] shadow-lg backdrop-blur-xl"
+          className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-left text-[12px] shadow-lg backdrop-blur-xl"
         >
-          <LocateFixed className="size-4 shrink-0 text-line-blue" />
+          <LocateFixed className="size-3.5 shrink-0 text-line-blue" />
           <span className="truncate">
             {nearest ? (
               <>
@@ -133,22 +138,7 @@ function LiveMapPage() {
             )}
           </span>
         </button>
-
-        <span
-          suppressHydrationWarning
-          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-[12px] text-muted-foreground shadow-lg backdrop-blur-xl"
-        >
-          <Radio className={isLive ? "size-3.5 text-line-green" : "size-3.5"} />
-          {!mounted
-            ? "—"
-            : status.open
-            ? `${status.running} ${t("trainsRunning", lang)}`
-            : `${t("serviceClosed", lang)} · ${t("firstTrainAt", lang)} ${formatMinutes(
-                status.nextFirstMin ?? 0,
-                settings.use24h,
-              )}`}
-        </span>
-      </div>
+      </FloatingTopBar>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {highlight && fromStation && toStation && (

@@ -22,6 +22,8 @@ export interface RouteHighlight {
   paths: [number, number][][];
   /** Station ids on the highlighted route. */
   stationIds: string[];
+  /** Stations where the traveller must change line. */
+  interchangeIds?: string[];
   /** Journey endpoints, drawn as pins. */
   fromId?: string;
   toId?: string;
@@ -103,6 +105,11 @@ export default function MetroMapClient({
 
   const highlightedStations = useMemo(
     () => new Set(highlight?.stationIds ?? []),
+    [highlight],
+  );
+
+  const routeInterchanges = useMemo(
+    () => new Set(highlight?.interchangeIds ?? []),
     [highlight],
   );
 
@@ -200,34 +207,46 @@ export default function MetroMapClient({
       {LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
         lineStations(line.id).map((station) => {
           const onRoute = highlightedStations.has(station.id);
+          const isChange = routeInterchanges.has(station.id);
+          // With a trip drawn, only the stations on that trip keep their label.
+          const labelPermanent = highlight
+            ? onRoute || isChange
+            : settings.stationLabels;
           return (
             <CircleMarker
               key={`${line.id}-${station.id}`}
               center={[station.lat, station.lng]}
-              radius={onRoute ? 8 : station.interchange ? 7 : 5}
+              radius={isChange ? 10 : onRoute ? 8 : station.interchange ? 7 : 5}
               pathOptions={{
-                color: onRoute
+                color: isChange
+                  ? "#f59f0a"
+                  : onRoute
                   ? HIGHLIGHT_COLOR
                   : station.interchange
                   ? "#f59f0a"
                   : line.hex,
-                fillColor: onRoute
+                fillColor: isChange
+                  ? "#f59f0a"
+                  : onRoute
                   ? HIGHLIGHT_COLOR
                   : selectedStation === station.id
                   ? line.hex
                   : "#ffffff",
                 fillOpacity: 1,
-                weight: 3,
+                weight: isChange ? 4 : 3,
+                opacity: highlight && !onRoute && !isChange ? 0.45 : 1,
               }}
               eventHandlers={{ click: () => onSelectStation(station.id) }}
             >
               <Tooltip
                 direction="top"
                 offset={[0, -6]}
-                permanent={settings.stationLabels}
+                permanent={labelPermanent}
                 className="metro-station-label"
               >
-                {localized(station.name, lang)}
+                {isChange
+                  ? `${t("changeAt", lang)} ${localized(station.name, lang)}`
+                  : localized(station.name, lang)}
               </Tooltip>
             </CircleMarker>
           );
