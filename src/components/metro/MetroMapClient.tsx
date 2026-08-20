@@ -105,24 +105,32 @@ export default function MetroMapClient({
   selectedStation,
   highlight,
   userLocation,
+  focus,
 }: Props) {
   const { settings } = useSettings();
   const lang = settings.lang;
+  const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
 
   const trains = useMemo(
     () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
     [nowMin, sunday, settings.visibleLines],
   );
 
+  const selectedTrain = selectedTrainId
+    ? trains.find((tr) => tr.id === selectedTrainId) ?? null
+    : null;
+
   const highlightedStations = useMemo(
     () => new Set(highlight?.stationIds ?? []),
     [highlight],
   );
 
-  const routeInterchanges = useMemo(
-    () => new Set(highlight?.interchangeIds ?? []),
-    [highlight],
-  );
+  const routeInterchanges = useMemo(() => {
+    const map = new Map<string, RouteInterchange>();
+    for (const ic of highlight?.interchanges ?? []) map.set(ic.stationId, ic);
+    return map;
+  }, [highlight]);
+
 
   const bounds = useMemo(() => {
     if (highlight?.paths.length) {
