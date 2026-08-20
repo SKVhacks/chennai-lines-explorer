@@ -113,6 +113,11 @@ function LiveMapPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, sunday]);
 
+  const upcomingTrains = useMemo(() => {
+    if (!from || !to || from === to) return [];
+    return upcomingJourneyTrains(from, to, nowMin, sunday, 2);
+  }, [from, to, nowMin, sunday]);
+
   const fromStation = from ? STATION_BY_ID[from] : undefined;
   const toStation = to ? STATION_BY_ID[to] : undefined;
 
