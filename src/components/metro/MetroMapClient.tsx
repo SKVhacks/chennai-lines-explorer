@@ -120,6 +120,7 @@ export default function MetroMapClient({
   sunday,
   onSelectStation,
   selectedStation,
+  pulseStation,
   highlight,
   userLocation,
   focus,
@@ -127,6 +128,8 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
+  // Line geometry is heavy to re-project; hide it while a zoom is in flight.
+  const [zooming, setZooming] = useState(false);
   // A train tap can land on the station circle underneath when the train dwells
   // at a platform; remember the tap so the station handler can ignore it.
   const trainTapAt = useRef(0);
@@ -136,13 +139,16 @@ export default function MetroMapClient({
     [nowMin, sunday, settings.visibleLines],
   );
 
+  const focusStation = selectedStation ?? pulseStation ?? null;
+
   // Keep one stable icon instance per selected station: rebuilding it on every
   // animation frame replaced the DOM and restarted the pulse animation.
   const focusMarkerIcon = useMemo(() => {
-    const station = selectedStation ? STATION_BY_ID[selectedStation] : undefined;
+    const station = focusStation ? STATION_BY_ID[focusStation] : undefined;
     if (!station) return null;
     return focusIcon(LINE_BY_ID[station.lines[0]!]?.hex ?? HIGHLIGHT_COLOR);
-  }, [selectedStation]);
+  }, [focusStation]);
+
 
   const selectedTrain = selectedTrainId
     ? trains.find((tr) => tr.id === selectedTrainId) ?? null
