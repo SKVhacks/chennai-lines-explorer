@@ -58,6 +58,7 @@ function LiveMapPage() {
   const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
+  const [showRouteLabels, setShowRouteLabels] = useState(true);
   const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
