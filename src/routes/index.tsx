@@ -46,10 +46,16 @@ function LiveMapPage() {
       <AppHeader
         right={
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums">
+            <span
+              suppressHydrationWarning
+              className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums"
+            >
               {mounted ? formatClock(nowMin, settings.use24h) : "--:--:--"}
             </span>
-            <span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex">
+            <span
+              suppressHydrationWarning
+              className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex"
+            >
               <Radio className={isLive ? "size-3.5 text-line-green" : "size-3.5"} />
               {!mounted
                 ? ""
