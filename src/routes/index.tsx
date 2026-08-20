@@ -78,7 +78,7 @@ function LiveMapPage() {
           onSelectStation={setSelected}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3 sm:inset-auto sm:right-4 sm:top-4 sm:w-80">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[600] flex flex-col gap-3 p-3 sm:inset-auto sm:right-4 sm:top-4 sm:w-80">
           {selected && (
             <StationPanel
               stationId={selected}
