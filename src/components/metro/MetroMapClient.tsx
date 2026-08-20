@@ -38,8 +38,23 @@ export default function MetroMapClient({
     [nowMin, sunday, settings.visibleLines],
   );
 
+  const bounds = useMemo(() => {
+    const pts = LINES.filter((line) => settings.visibleLines.includes(line.id)).flatMap((line) =>
+      linePath(line.id),
+    );
+    if (!pts.length) return undefined;
+    const lats = pts.map((p) => p[0]);
+    const lngs = pts.map((p) => p[1]);
+    return L.latLngBounds(
+      [Math.min(...lats), Math.min(...lngs)],
+      [Math.max(...lats), Math.max(...lngs)],
+    );
+  }, [settings.visibleLines]);
+
   return (
     <MapContainer
+      bounds={bounds}
+      boundsOptions={{ padding: [40, 40] }}
       center={[13.055, 80.235]}
       zoom={12}
       scrollWheelZoom
