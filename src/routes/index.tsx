@@ -122,7 +122,7 @@ function LiveMapPage() {
                 size="icon"
                 variant="ghost"
                 aria-label={t("clearRoute", lang)}
-                onClick={() => navigate({ to: "/", search: {} })}
+                onClick={() => navigate({ to: "/", search: () => ({}) })}
               >
                 <X className="size-4" />
               </Button>
