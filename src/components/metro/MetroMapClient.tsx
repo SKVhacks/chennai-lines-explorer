@@ -459,21 +459,43 @@ export default function MetroMapClient({
   );
 }
 
+/** Hides heavy line geometry while a zoom animation is running. */
+function ZoomGate({ onChange }: { onChange: (zooming: boolean) => void }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const start = () => onChange(true);
+    const end = () => onChange(false);
+    map.on("zoomstart", start);
+    map.on("zoomend", end);
+    return () => {
+      map.off("zoomstart", start);
+      map.off("zoomend", end);
+      onChange(false);
+    };
+  }, [map, onChange]);
+
+  return null;
+}
+
 /** Zooms the map so the point sits ~35% from the top, above the detail card. */
 function FlyTo({
   lat,
   lng,
   zoom,
   delayMs = 0,
+  nonce = 0,
 }: {
   lat: number;
   lng: number;
   zoom: number;
   delayMs?: number;
+  nonce?: number;
 }) {
   const map = useMap();
   const applied = useRef<string | null>(null);
-  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs}`;
+  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs},${nonce}`;
+
 
   useEffect(() => {
     if (applied.current === signature) return;
