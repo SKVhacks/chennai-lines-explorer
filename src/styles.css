@@ -97,6 +97,8 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --line-blue: oklch(0.53 0.17 258);
+  --line-green: oklch(0.62 0.13 160);
 }
 
 .dark {
@@ -132,6 +134,8 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --line-blue: oklch(0.62 0.16 258);
+  --line-green: oklch(0.7 0.14 160);
 }
 
 @layer base {
@@ -143,4 +147,60 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* Leaflet overrides so the map inherits the app's design tokens. */
+.leaflet-container {
+  background: var(--color-muted);
+  font-family: inherit;
+}
+
+.leaflet-container .leaflet-tile-pane {
+  filter: none;
+}
+
+.dark .leaflet-container .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.leaflet-container .leaflet-tooltip {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 20px oklch(0 0 0 / 18%);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.leaflet-container .leaflet-tooltip::before {
+  display: none;
+}
+
+.leaflet-container .metro-station-label {
+  background: oklch(from var(--color-card) l c h / 82%);
+  padding: 0.05rem 0.35rem;
+  font-weight: 500;
+}
+
+.metro-train-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--train-color);
+  color: #fff;
+  border: 2px solid oklch(1 0 0 / 85%);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 35%);
+  transition: transform 0.2s linear;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: oklch(from var(--color-card) l c h / 80%);
+  color: var(--color-muted-foreground);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-foreground);
 }
