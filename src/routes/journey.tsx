@@ -14,7 +14,7 @@ import {
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { LINE_BY_ID, STATIONS, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, planJourney } from "@/lib/metro/engine";
+import { formatMinutes, journeyFare, planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
