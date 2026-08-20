@@ -346,7 +346,9 @@ export default function MetroMapClient({
                 opacity: highlight && !onRoute && !isChange ? 0.45 : 1,
               }}
               eventHandlers={{
+                mousedown: () => console.log("[dbg] station mousedown", station.id),
                 click: () => {
+                  console.log("[dbg] station click", station.id, Date.now() - trainTapAt.current);
                   // Ignore the click that bubbles from a train dwelling here.
                   if (Date.now() - trainTapAt.current < 500) return;
                   setSelectedTrainId(null);
@@ -468,6 +470,7 @@ export default function MetroMapClient({
 /** Hides heavy line geometry while a zoom animation is running. */
 function ZoomGate({ onChange }: { onChange: (zooming: boolean) => void }) {
   const map = useMap();
+  (window as any).__map = map;
 
   useEffect(() => {
     const start = () => onChange(true);

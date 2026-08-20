@@ -216,6 +216,10 @@
 }
 
 /* Selected station marker with expanding circular waves. */
+.metro-focus-icon {
+  pointer-events: none !important;
+}
+
 .metro-focus {
   position: relative;
   display: grid;
