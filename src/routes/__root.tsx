@@ -77,14 +77,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Chennai Metro Live | CMRL Blue & Green Line Tracker" },
+      {
+        name: "description",
+        content:
+          "Unofficial, open-source live tracker for Chennai Metro trains on the Blue and Green lines, built from the published CMRL timetable.",
+      },
+      { name: "author", content: "Open-source contributors" },
+      { property: "og:title", content: "Chennai Metro Live" },
+      {
+        property: "og:description",
+        content: "Timetable-based live train tracking for Chennai Metro Blue and Green lines.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
