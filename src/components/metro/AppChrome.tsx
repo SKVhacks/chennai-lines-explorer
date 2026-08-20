@@ -7,6 +7,7 @@ import { LINES } from "@/lib/metro/data";
 import { serviceStatus } from "@/lib/metro/engine";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { useAboutOverlay } from "@/lib/about";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/cmrl-logo.png.asset.json";
 
