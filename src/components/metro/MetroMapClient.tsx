@@ -222,8 +222,11 @@ export default function MetroMapClient({
       maxZoom={17}
       zoomSnap={0}
       zoomDelta={0.4}
-      wheelDebounceTime={15}
-      wheelPxPerZoomLevel={140}
+      wheelDebounceTime={10}
+      wheelPxPerZoomLevel={120}
+      // Canvas keeps line + station geometry on one bitmap, so a zoom animation
+      // no longer re-lays-out hundreds of SVG nodes.
+      preferCanvas
       zoomAnimation
       scrollWheelZoom
       className="h-full w-full bg-muted"
