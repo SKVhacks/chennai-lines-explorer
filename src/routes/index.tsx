@@ -82,12 +82,16 @@ function LiveMapPage() {
     if (!legs) return null;
     const paths = legs.map((leg) => pathBetween(leg.line, leg.fromId, leg.toId));
     const stationIds = legs.flatMap((leg) => stationsBetween(leg.line, leg.fromId, leg.toId));
-    // Stations where the trip changes line.
-    const interchangeIds = legs.slice(0, -1).map((leg) => leg.toId);
+    // Stations where the trip changes line, with the arriving and continuing lines.
+    const interchanges = legs.slice(0, -1).map((leg, index) => ({
+      stationId: leg.toId,
+      fromLine: leg.line,
+      toLine: legs[index + 1]!.line,
+    }));
     return {
       paths: paths.filter((p) => p.length > 1),
       stationIds,
-      interchangeIds,
+      interchanges,
       fromId: from,
       toId: to,
     };
@@ -113,6 +117,7 @@ function LiveMapPage() {
         onSelectStation={setSelected}
         highlight={highlight}
         userLocation={position}
+        focus={nearest ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 } : null}
       />
 
       <FloatingTopBar>
