@@ -204,6 +204,47 @@ export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTr
   return result;
 }
 
+export interface JourneyTrain {
+  line: LineId;
+  direction: DirectionIndex;
+  destinationId: string;
+  boardMin: number;
+  etaSeconds: number;
+}
+
+export function upcomingJourneyTrains(
+  fromId: string,
+  toId: string,
+  nowMin: number,
+  sunday: boolean,
+  limit = 2,
+): JourneyTrain[] {
+  if (fromId === toId) return [];
+  const plan = planJourney(fromId, toId, nowMin, sunday);
+  if (!plan) return [];
+  const firstLeg = plan.legs[0];
+  if (!firstLeg) return [];
+  const line = LINE_BY_ID[firstLeg.line]!;
+  const direction = firstLeg.direction;
+  const stations = orderedStations(line, direction);
+  const { depart } = schedule(line, direction);
+  const fromIdx = stations.findIndex((st) => st.id === firstLeg.fromId);
+  if (fromIdx < 0) return [];
+  const boardOffset = depart[fromIdx]! / 60;
+  const destinationId = stations[stations.length - 1]!.id;
+
+  return departures(line, sunday)
+    .map((dep) => ({
+      line: line.id,
+      direction,
+      destinationId,
+      boardMin: dep + boardOffset,
+      etaSeconds: Math.max(0, Math.round((dep + boardOffset - nowMin) * 60)),
+    }))
+    .filter((t) => t.boardMin >= nowMin - 0.2)
+    .slice(0, limit);
+}
+
 export function nextArrivals(
   stationId: string,
   nowMin: number,
