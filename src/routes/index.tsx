@@ -195,14 +195,31 @@ function LiveMapPage() {
       <FloatingTopBar />
 
       {showNearestButton ? (
-        <div className="pointer-events-none absolute inset-x-0 z-[650] flex justify-center px-4"
-          style={{ bottom: 'calc(7.5rem + env(safe-area-inset-bottom) + 3px)' }}>
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[calc(3.75rem+env(safe-area-inset-top))] z-[690] flex justify-center px-4"
+        >
           <button
             type="button"
             onClick={goToNearest}
             aria-label={t("nearbyStation", lang)}
-            className="pointer-events-auto flex max-w-[92%] items-center gap-2 rounded-full border border-border/60 bg-card/85 py-2 pl-4 pr-2 text-left text-[13px] shadow-xl backdrop-blur-xl active:scale-[0.97] transition-transform"
+            className="pointer-events-auto flex max-w-[92%] items-center gap-2 rounded-full border border-border/60 bg-card/85 py-2 pl-3 pr-2 text-left text-[13px] shadow-xl backdrop-blur-xl transition-transform active:scale-[0.97]"
           >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4 shrink-0 text-brand-pink"
+              aria-hidden="true"
+            >
+              <path d="M4 16v-7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7" />
+              <path d="M2 16h20" />
+              <path d="M9 20l-2 2" />
+              <path d="M15 20l2 2" />
+              <path d="M8 11h8" />
+            </svg>
             <span className="truncate">
               {nearest ? (
                 <>
