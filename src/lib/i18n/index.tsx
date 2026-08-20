@@ -58,6 +58,19 @@ export const STRINGS = {
   atStation: { en: "At station", ta: "நிலையத்தில்" },
   routeHighlighted: { en: "Route highlighted", ta: "வழி காட்டப்பட்டது" },
   clearRoute: { en: "Clear", ta: "நீக்கு" },
+  watermark: {
+    en: "Not by CMRL · Built by Vishwa",
+    ta: "CMRL அல்ல · விஷ்வா உருவாக்கியது",
+  },
+  aboutUs: { en: "About us", ta: "எங்களைப் பற்றி" },
+  bookTicket: { en: "Book ticket", ta: "டிக்கெட் வாங்க" },
+  planner: { en: "Planner", ta: "திட்டம்" },
+  nearbyStation: { en: "Nearest station", ta: "அருகிலுள்ள நிலையம்" },
+  locating: { en: "Finding your location…", ta: "இருப்பிடம் தேடுகிறது…" },
+  locationDenied: { en: "Location unavailable", ta: "இருப்பிடம் கிடைக்கவில்லை" },
+  useMyLocation: { en: "Use my location", ta: "என் இருப்பிடம்" },
+  youAreHere: { en: "You are here", ta: "நீங்கள் இங்கே" },
+  away: { en: "away", ta: "தூரம்" },
 } satisfies Record<string, Localized>;
 
 export type StringKey = keyof typeof STRINGS;
