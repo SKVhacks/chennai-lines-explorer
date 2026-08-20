@@ -59,7 +59,7 @@ export function formatClock(min: number, use24h: boolean): string {
  * left (30s scheduled dwell + slack), so trains visibly stop, hold, then run
  * quickly to the next platform, still arriving at the timetabled minute.
  */
-const TRAVEL_FRACTION = 0.5;
+const TRAVEL_FRACTION = 0.65;
 
 interface Schedule {
   /** Arrival offset in seconds from the origin departure, per station. */
