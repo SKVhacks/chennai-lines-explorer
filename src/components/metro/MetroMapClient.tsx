@@ -45,12 +45,16 @@ interface Props {
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
-  focus?: { lat: number; lng: number; zoom?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number; delayMs?: number } | null;
 }
 
 
 /** Colour used for a planned journey drawn on top of the network. */
 const HIGHLIGHT_COLOR = "#e11d48";
+
+/** Endpoint pin colours (origin / destination) — deliberately not the route red. */
+const ORIGIN_COLOR = "#0a84ff";
+const DESTINATION_COLOR = "#4f46e5";
 
 /** Pan limit: the metro corridors themselves, so the map stays on the network. */
 const NETWORK_BOUNDS = (() => {
@@ -79,14 +83,25 @@ function offsetForDirection(train: ActiveTrain): [number, number] {
 }
 
 function endpointIcon(kind: "from" | "to") {
-  const color = kind === "from" ? "#0a84ff" : HIGHLIGHT_COLOR;
+  const color = kind === "from" ? ORIGIN_COLOR : DESTINATION_COLOR;
   return L.divIcon({
     className: "metro-endpoint-icon",
-    iconSize: [28, 36],
-    iconAnchor: [14, 34],
-    html: `<span style="--pin-color:${color}" class="metro-pin"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span>`,
+    iconSize: [44, 54],
+    iconAnchor: [22, 52],
+    html: `<span style="--pin-color:${color}" class="metro-pin"><svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span>`,
   });
 }
+
+/** Big pulsing marker for the station whose detail card is open. */
+function focusIcon(hex: string) {
+  return L.divIcon({
+    className: "metro-focus-icon",
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<span style="--focus-color:${hex}" class="metro-focus"><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-core"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></span></span>`,
+  });
+}
+
 
 function trainIcon(train: ActiveTrain, hex: string) {
   return L.divIcon({
