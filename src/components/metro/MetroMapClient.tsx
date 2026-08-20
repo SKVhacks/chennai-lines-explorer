@@ -17,13 +17,21 @@ import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { ActiveTrain } from "@/lib/metro/types";
 
+export interface RouteInterchange {
+  stationId: string;
+  /** Line the traveller arrives on. */
+  fromLine: string;
+  /** Line the traveller continues on. */
+  toLine: string;
+}
+
 export interface RouteHighlight {
   /** Track geometry of each highlighted leg, in travel order. */
   paths: [number, number][][];
   /** Station ids on the highlighted route. */
   stationIds: string[];
-  /** Stations where the traveller must change line. */
-  interchangeIds?: string[];
+  /** Stations where the traveller must change line, with both lines. */
+  interchanges?: RouteInterchange[];
   /** Journey endpoints, drawn as pins. */
   fromId?: string;
   toId?: string;
@@ -37,7 +45,10 @@ interface Props {
   highlight?: RouteHighlight | null;
   /** Visitor's device location, drawn as a blue "you are here" dot. */
   userLocation?: { lat: number; lng: number } | null;
+  /** When set, the map zooms in on this point (e.g. the nearest station). */
+  focus?: { lat: number; lng: number; zoom?: number } | null;
 }
+
 
 /** Colour used for a planned journey drawn on top of the network. */
 const HIGHLIGHT_COLOR = "#e11d48";
