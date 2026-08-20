@@ -70,6 +70,16 @@ export const STRINGS = {
   locationDenied: { en: "Location unavailable", ta: "இருப்பிடம் கிடைக்கவில்லை" },
   useMyLocation: { en: "Use my location", ta: "என் இருப்பிடம்" },
   youAreHere: { en: "You are here", ta: "நீங்கள் இங்கே" },
+  locTitle: { en: "Use your location?", ta: "உங்கள் இருப்பிடத்தைப் பயன்படுத்தலாமா?" },
+  locBody: {
+    en: "We use your device location only to show the metro station nearest to you and pre-fill the journey planner. It stays in your browser and is never uploaded.",
+    ta: "உங்களுக்கு அருகிலுள்ள மெட்ரோ நிலையத்தைக் காட்டவும், பயணத் திட்டத்தை நிரப்பவும் மட்டுமே இருப்பிடம் பயன்படுகிறது. அது உங்கள் உலாவியிலேயே இருக்கும், எங்கும் அனுப்பப்படாது.",
+  },
+  locAllow: { en: "Allow location", ta: "இருப்பிடத்தை அனுமதி" },
+  locSkip: { en: "Not now", ta: "இப்போது இல்லை" },
+  trainDetails: { en: "Train details", ta: "ரயில் விவரம்" },
+  origin: { en: "Origin", ta: "தொடக்கம்" },
+  destination: { en: "Destination", ta: "இலக்கு" },
   away: { en: "away", ta: "தூரம்" },
 } satisfies Record<string, Localized>;
 
