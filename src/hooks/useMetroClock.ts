@@ -19,9 +19,16 @@ export function useMetroClock(smooth: boolean, overrideMin: number | null) {
     // move every frame instead of jumping on a fixed interval.
     if (smooth) {
       let raf = 0;
-      const frame = () => {
-        setNowMin(istNowMinutes());
-        setSunday(isSunday());
+      let last = 0;
+      // ~25 updates/second is visually smooth for train movement but leaves the
+      // main thread free for map zoom/pan animations.
+      const MIN_GAP_MS = 40;
+      const frame = (time: number) => {
+        if (time - last >= MIN_GAP_MS) {
+          last = time;
+          setNowMin(istNowMinutes());
+          setSunday(isSunday());
+        }
         raf = window.requestAnimationFrame(frame);
       };
       raf = window.requestAnimationFrame(frame);
