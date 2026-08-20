@@ -108,15 +108,13 @@ function LiveMapPage() {
         userLocation={position}
       />
 
-      <FloatingTopBar />
-
-      <div className="pointer-events-none absolute inset-x-0 top-16 z-[650] flex flex-col items-start gap-2 px-3">
+      <FloatingTopBar>
         <button
           type="button"
           onClick={() => (nearest ? setSelected(nearest.station.id) : locate())}
-          className="pointer-events-auto flex max-w-[85%] items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-2 text-left text-[13px] shadow-lg backdrop-blur-xl"
+          className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-left text-[12px] shadow-lg backdrop-blur-xl"
         >
-          <LocateFixed className="size-4 shrink-0 text-line-blue" />
+          <LocateFixed className="size-3.5 shrink-0 text-line-blue" />
           <span className="truncate">
             {nearest ? (
               <>
@@ -133,22 +131,7 @@ function LiveMapPage() {
             )}
           </span>
         </button>
-
-        <span
-          suppressHydrationWarning
-          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-[12px] text-muted-foreground shadow-lg backdrop-blur-xl"
-        >
-          <Radio className={isLive ? "size-3.5 text-line-green" : "size-3.5"} />
-          {!mounted
-            ? "—"
-            : status.open
-            ? `${status.running} ${t("trainsRunning", lang)}`
-            : `${t("serviceClosed", lang)} · ${t("firstTrainAt", lang)} ${formatMinutes(
-                status.nextFirstMin ?? 0,
-                settings.use24h,
-              )}`}
-        </span>
-      </div>
+      </FloatingTopBar>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {highlight && fromStation && toStation && (
