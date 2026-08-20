@@ -247,7 +247,8 @@ export default function MetroMapClient({
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
-      {LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
+      {!zooming &&
+        LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
           <Polyline
             key={line.id}
             positions={linePath(line.id)}
@@ -262,7 +263,8 @@ export default function MetroMapClient({
           />
         ))}
 
-      {highlight?.paths.map((path, index) => (
+      {!zooming &&
+        highlight?.paths.map((path, index) => (
           <Polyline
             key={`highlight-${index}`}
             positions={path}
