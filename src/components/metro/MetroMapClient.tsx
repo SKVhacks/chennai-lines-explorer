@@ -265,8 +265,7 @@ export default function MetroMapClient({
           />
         ))}
 
-      {!zooming &&
-        highlight?.paths.map((path, index) => (
+      {highlight?.paths.map((path, index) => (
           <Polyline
             key={`highlight-${index}`}
             positions={path}
