@@ -13,10 +13,12 @@ import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    from: typeof search.from === "string" ? search.from : undefined,
-    to: typeof search.to === "string" ? search.to : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { from?: string; to?: string } => {
+    const out: { from?: string; to?: string } = {};
+    if (typeof search["from"] === "string") out.from = search["from"];
+    if (typeof search["to"] === "string") out.to = search["to"];
+    return out;
+  },
   head: () => ({
     meta: [
       { title: "Chennai Metro Live Map | Blue & Green Line Train Tracker" },
