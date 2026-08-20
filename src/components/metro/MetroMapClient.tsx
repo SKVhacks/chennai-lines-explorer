@@ -136,7 +136,11 @@ function FitBounds({ bounds }: { bounds: L.LatLngBounds }) {
   useEffect(() => {
     if (done.current) return;
     done.current = true;
-    map.fitBounds(bounds, { padding: [50, 50] });
+    const id = window.setTimeout(() => {
+      map.invalidateSize();
+      map.fitBounds(bounds, { padding: [50, 50] });
+    }, 100);
+    return () => window.clearTimeout(id);
   }, [bounds, map]);
   return null;
 }
