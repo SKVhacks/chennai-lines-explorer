@@ -13,7 +13,7 @@ import { StationPanel } from "@/components/metro/StationPanel";
 import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { LINE_BY_ID, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
+import { LINE_BY_ID, LINES, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
 import {
   formatMinutes,
   planJourney,
@@ -133,6 +133,14 @@ function LiveMapPage() {
   }, [from, to, nowMin, sunday]);
 
   const serviceOpen = useMemo(() => serviceStatus(nowMin, sunday).open, [nowMin, sunday]);
+
+  // Booking is pointless once service is closed or about to end, so the FAB
+  // disappears 10 minutes before the last departure of the day.
+  const showTicketButton = useMemo(() => {
+    if (!serviceOpen) return false;
+    const lastDeparture = Math.max(...LINES.map((line) => line.service.lastDepartureMin));
+    return nowMin <= lastDeparture - 10;
+  }, [serviceOpen, nowMin]);
 
 
   const fromStation = from ? STATION_BY_ID[from] : undefined;
@@ -303,7 +311,7 @@ function LiveMapPage() {
         />
       )}
 
-      <BookTicketButton />
+      <BookTicketButton visible={showTicketButton} />
       <BottomDock />
     </div>
   );
