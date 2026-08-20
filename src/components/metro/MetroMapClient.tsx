@@ -9,7 +9,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -410,7 +410,7 @@ function TrainCardAnchor({
 }: {
   lat: number;
   lng: number;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const map = useMap();
   const [, setTick] = useState(0);
