@@ -54,7 +54,7 @@ export function BottomDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <nav className="pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/60 bg-card/80 p-1.5 shadow-xl backdrop-blur-xl">
+      <nav className="ios-material pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/50 p-1.5 shadow-xl">
         <Link to="/" className={item(false)} activeProps={{ className: item(true) }}>
           <Map className="size-5" />
           {t("map", lang)}
