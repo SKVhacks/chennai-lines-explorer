@@ -134,10 +134,15 @@ export default function MetroMapClient({
   // at a platform; remember the tap so the station handler can ignore it.
   const trainTapAt = useRef(0);
 
-  const trains = useMemo(
-    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
-    [nowMin, sunday, settings.visibleLines],
-  );
+  // While a zoom animation runs, reuse the last computed positions so the map
+  // animation gets the whole frame budget instead of re-simulating every train.
+  const frozenTrains = useRef<ActiveTrain[]>([]);
+  const trains = useMemo(() => {
+    if (zooming) return frozenTrains.current;
+    const list = activeTrains({ nowMin, sunday, lines: settings.visibleLines });
+    frozenTrains.current = list;
+    return list;
+  }, [nowMin, sunday, settings.visibleLines, zooming]);
 
   const focusStation = selectedStation ?? pulseStation ?? null;
 
@@ -217,8 +222,11 @@ export default function MetroMapClient({
       maxZoom={17}
       zoomSnap={0}
       zoomDelta={0.4}
-      wheelDebounceTime={15}
-      wheelPxPerZoomLevel={140}
+      wheelDebounceTime={10}
+      wheelPxPerZoomLevel={120}
+      // Canvas keeps line + station geometry on one bitmap, so a zoom animation
+      // no longer re-lays-out hundreds of SVG nodes.
+      preferCanvas
       zoomAnimation
       scrollWheelZoom
       className="h-full w-full bg-muted"
@@ -242,8 +250,7 @@ export default function MetroMapClient({
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
-      {!zooming &&
-        LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
+      {LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
           <Polyline
             key={line.id}
             positions={linePath(line.id)}
@@ -258,8 +265,7 @@ export default function MetroMapClient({
           />
         ))}
 
-      {!zooming &&
-        highlight?.paths.map((path, index) => (
+      {highlight?.paths.map((path, index) => (
           <Polyline
             key={`highlight-${index}`}
             positions={path}

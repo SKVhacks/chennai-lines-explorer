@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, X } from "lucide-react";
 import {
@@ -55,6 +55,7 @@ function LiveMapPage() {
   const { settings } = useSettings();
   const lang = settings.lang;
   const navigate = useNavigate();
+  const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
   const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
@@ -68,6 +69,14 @@ function LiveMapPage() {
     if (typeof window === "undefined") return;
     if (window.localStorage.getItem("cmrl.locationAsked") === "1") setAskedLocation(true);
   }, []);
+
+  // Warm the planner chunk while the map is idle so the dock switch is instant.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void router.preloadRoute({ to: "/journey" });
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, [router]);
 
   const dismissLocation = () => {
     window.localStorage.setItem("cmrl.locationAsked", "1");
