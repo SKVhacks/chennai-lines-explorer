@@ -104,7 +104,7 @@
   --line-blue: oklch(0.53 0.17 258);
   --line-green: oklch(0.62 0.13 160);
   --brand-indigo: oklch(0.51 0.21 277);
-  --brand-pink: oklch(0.6 0.26 355);
+  --brand-pink: oklch(0.51 0.21 277);
 }
 
 .dark {
