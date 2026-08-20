@@ -4,13 +4,12 @@ import {
   MapContainer,
   Marker,
   Polyline,
-  Popup,
   TileLayer,
   Tooltip,
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
