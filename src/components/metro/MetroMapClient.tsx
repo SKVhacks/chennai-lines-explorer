@@ -133,6 +133,14 @@ export default function MetroMapClient({
     [nowMin, sunday, settings.visibleLines],
   );
 
+  // Keep one stable icon instance per selected station: rebuilding it on every
+  // animation frame replaced the DOM and restarted the pulse animation.
+  const focusMarkerIcon = useMemo(() => {
+    const station = selectedStation ? STATION_BY_ID[selectedStation] : undefined;
+    if (!station) return null;
+    return focusIcon(LINE_BY_ID[station.lines[0]!]?.hex ?? HIGHLIGHT_COLOR);
+  }, [selectedStation]);
+
   const selectedTrain = selectedTrainId
     ? trains.find((tr) => tr.id === selectedTrainId) ?? null
     : null;
