@@ -36,7 +36,7 @@ function SegmentGroup<T extends string>({
           className={cn(
             "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
             value === option.value
-              ? "bg-background text-foreground shadow-sm"
+              ? "bg-brand-pink text-brand-pink-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
