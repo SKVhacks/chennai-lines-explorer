@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Navigation, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   BookTicketButton,
   BottomDock,
@@ -231,9 +231,6 @@ function LiveMapPage() {
               ) : (
                 t("useMyLocation", lang)
               )}
-            </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-pink text-white">
-              <Navigation className="size-3.5 fill-current" />
             </span>
           </button>
         </div>
