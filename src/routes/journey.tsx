@@ -1,0 +1,177 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { AppHeader } from "@/components/metro/AppHeader";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useMetroClock } from "@/hooks/useMetroClock";
+import { LINE_BY_ID, STATIONS, STATION_BY_ID } from "@/lib/metro/data";
+import { formatMinutes, planJourney } from "@/lib/metro/engine";
+import { localized, t } from "@/lib/i18n";
+import { useSettings } from "@/lib/settings";
+
+export const Route = createFileRoute("/journey")({
+  head: () => ({
+    meta: [
+      { title: "Chennai Metro Journey Planner | Times & Interchanges" },
+      {
+        name: "description",
+        content:
+          "Plan a Chennai Metro trip: next departure, arrival time, stop count and interchange at Alandur or Chennai Central. Built from the CMRL timetable.",
+      },
+      { property: "og:title", content: "Chennai Metro Journey Planner" },
+      {
+        property: "og:description",
+        content:
+          "Next departure, arrival time and interchange details for any Chennai Metro trip.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: JourneyPage,
+});
+
+function JourneyPage() {
+  const { settings } = useSettings();
+  const lang = settings.lang;
+  const { nowMin, sunday } = useMetroClock(false, null);
+  const [from, setFrom] = useState<string>("chennai-central");
+  const [to, setTo] = useState<string>("airport");
+
+  const sorted = useMemo(
+    () =>
+      [...STATIONS].sort((a, b) => localized(a.name, lang).localeCompare(localized(b.name, lang))),
+    [lang],
+  );
+
+  const plan = useMemo(
+    () => (from && to ? planJourney(from, to, nowMin, sunday) : null),
+    [from, to, nowMin, sunday],
+  );
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <AppHeader />
+      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("journey", lang)}</h1>
+
+        <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>{t("from", lang)}</Label>
+            <Select value={from} onValueChange={setFrom}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {sorted.map((station) => (
+                  <SelectItem key={station.id} value={station.id}>
+                    {localized(station.name, lang)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>{t("to", lang)}</Label>
+            <Select value={to} onValueChange={setTo}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {sorted.map((station) => (
+                  <SelectItem key={station.id} value={station.id}>
+                    {localized(station.name, lang)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {from === to ? (
+          <p className="text-sm text-muted-foreground">{t("selectStations", lang)}</p>
+        ) : !plan ? (
+          <p className="text-sm text-muted-foreground">{t("noRoute", lang)}</p>
+        ) : (
+          <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("depart", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatMinutes(plan.departMin, settings.use24h)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("arrive", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {formatMinutes(plan.arriveMin, settings.use24h)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("duration", lang)}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {Math.max(1, Math.round(plan.arriveMin - plan.departMin))} {t("min", lang)}
+                </p>
+              </div>
+            </div>
+
+            <ol className="space-y-3">
+              {plan.legs.map((leg, index) => {
+                const line = LINE_BY_ID[leg.line]!;
+                return (
+                  <li key={index} className="flex gap-3">
+                    <span
+                      className="mt-1 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: line.hex }}
+                    />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">
+                        {localized(line.name, lang)} · {leg.stops} {t("stops", lang)}
+                      </p>
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                        {localized(STATION_BY_ID[leg.fromId]!.name, lang)}
+                        <ArrowRight className="size-3.5" />
+                        {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                      </p>
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        {formatMinutes(leg.boardMin, settings.use24h)} –{" "}
+                        {formatMinutes(leg.alightMin, settings.use24h)}
+                      </p>
+                      {index < plan.legs.length - 1 && (
+                        <p className="text-xs font-medium text-amber-500">
+                          {t("changeAt", lang)} {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <Button asChild variant="secondary" className="w-full">
+              <Link to="/">
+                <MapPin className="size-4" /> {t("openMap", lang)}
+              </Link>
+            </Button>
+          </div>
+        )}
+
+        <p className="text-xs leading-relaxed text-muted-foreground">{t("disclaimer", lang)}</p>
+      </main>
+    </div>
+  );
+}
