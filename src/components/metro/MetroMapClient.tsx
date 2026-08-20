@@ -134,10 +134,15 @@ export default function MetroMapClient({
   // at a platform; remember the tap so the station handler can ignore it.
   const trainTapAt = useRef(0);
 
-  const trains = useMemo(
-    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
-    [nowMin, sunday, settings.visibleLines],
-  );
+  // While a zoom animation runs, reuse the last computed positions so the map
+  // animation gets the whole frame budget instead of re-simulating every train.
+  const frozenTrains = useRef<ActiveTrain[]>([]);
+  const trains = useMemo(() => {
+    if (zooming) return frozenTrains.current;
+    const list = activeTrains({ nowMin, sunday, lines: settings.visibleLines });
+    frozenTrains.current = list;
+    return list;
+  }, [nowMin, sunday, settings.visibleLines, zooming]);
 
   const focusStation = selectedStation ?? pulseStation ?? null;
 
