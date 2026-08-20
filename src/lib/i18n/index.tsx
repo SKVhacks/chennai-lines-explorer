@@ -54,6 +54,10 @@ export const STRINGS = {
   close: { en: "Close", ta: "மூடு" },
   station: { en: "Station", ta: "நிலையம்" },
   openMap: { en: "Open live map", ta: "நேரடி வரைபடம்" },
+  nextStation: { en: "Next station", ta: "அடுத்த நிலையம்" },
+  atStation: { en: "At station", ta: "நிலையத்தில்" },
+  routeHighlighted: { en: "Route highlighted", ta: "வழி காட்டப்பட்டது" },
+  clearRoute: { en: "Clear", ta: "நீக்கு" },
 } satisfies Record<string, Localized>;
 
 export type StringKey = keyof typeof STRINGS;

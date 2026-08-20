@@ -68,6 +68,8 @@ export interface ActiveTrain {
   lng: number;
   bearing: number;
   destinationId: string;
+  /** Station the train is heading to next (or the one it is standing at). */
+  nextStationId: string;
 }
 
 export interface Arrival {
