@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, X } from "lucide-react";
 import {
@@ -55,6 +55,7 @@ function LiveMapPage() {
   const { settings } = useSettings();
   const lang = settings.lang;
   const navigate = useNavigate();
+  const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
   const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
