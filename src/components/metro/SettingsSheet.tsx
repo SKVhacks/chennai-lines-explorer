@@ -1,4 +1,5 @@
-import { Settings2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Info, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,6 +15,7 @@ import { t } from "@/lib/i18n";
 import { useSettings, type ThemeMode } from "@/lib/settings";
 import type { Lang, LineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
+import { AboutContent } from "./AboutContent";
 
 function SegmentGroup<T extends string>({
   value,
@@ -48,6 +50,7 @@ function SegmentGroup<T extends string>({
 export function SettingsSheet() {
   const { settings, update } = useSettings();
   const lang = settings.lang;
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const toggleLine = (line: LineId, on: boolean) => {
     const next = on
@@ -59,7 +62,12 @@ export function SettingsSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t("settings", lang)}>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={t("settings", lang)}
+          className="size-11 rounded-full border-border/60 bg-card/70 shadow-lg backdrop-blur-xl"
+        >
           <Settings2 className="size-4" />
         </Button>
       </SheetTrigger>
@@ -142,11 +150,43 @@ export function SettingsSheet() {
             </div>
           </div>
 
-          <p className="border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-            {t("disclaimer", lang)}
-          </p>
+          <div className="border-t border-border pt-4">
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              className="flex w-full items-center gap-3 rounded-2xl bg-muted/50 px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-muted"
+            >
+              <Info className="size-4 text-muted-foreground" />
+              {t("aboutUs", lang)}
+              <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+            </button>
+          </div>
+
+          <p className="text-center text-[10px] text-muted-foreground">{t("watermark", lang)}</p>
         </div>
       </SheetContent>
+
+      <AboutFullScreen open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </Sheet>
+  );
+}
+
+function AboutFullScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { settings } = useSettings();
+  const lang = settings.lang;
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[1400] flex flex-col bg-background/95 backdrop-blur-xl">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <Button variant="ghost" size="icon" aria-label={t("close", lang)} onClick={onClose}>
+          <ChevronLeft className="size-5" />
+        </Button>
+        <h1 className="text-lg font-semibold tracking-tight">{t("aboutUs", lang)}</h1>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 py-5 pb-16">
+        <AboutContent />
+      </div>
+    </div>
   );
 }
