@@ -13,8 +13,8 @@ import { StationPanel } from "@/components/metro/StationPanel";
 import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { planJourney } from "@/lib/metro/engine";
+import { LINE_BY_ID, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
+import { formatMinutes, planJourney, upcomingJourneyTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -113,6 +113,11 @@ function LiveMapPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, sunday]);
 
+  const upcomingTrains = useMemo(() => {
+    if (!from || !to || from === to) return [];
+    return upcomingJourneyTrains(from, to, nowMin, sunday, 2);
+  }, [from, to, nowMin, sunday]);
+
   const fromStation = from ? STATION_BY_ID[from] : undefined;
   const toStation = to ? STATION_BY_ID[to] : undefined;
 
@@ -210,6 +215,43 @@ function LiveMapPage() {
             >
               <X className="size-4" />
             </Button>
+          </div>
+        )}
+
+        {upcomingTrains.length > 0 && (
+          <div className="pointer-events-auto space-y-2 rounded-3xl border border-border/60 bg-card/90 p-3 shadow-xl backdrop-blur-xl">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("upcomingTrains", lang)}
+            </p>
+            <div className="space-y-2">
+              {upcomingTrains.map((train, index) => {
+                const line = LINE_BY_ID[train.line]!;
+                const destination = STATION_BY_ID[train.destinationId]!;
+                const minutes = Math.round(train.etaSeconds / 60);
+                return (
+                  <div
+                    key={`${train.line}-${train.direction}-${train.boardMin}-${index}`}
+                    className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/60 p-3"
+                  >
+                    <span
+                      className="h-8 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: line.hex }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {t("towards", lang)} {localized(destination.name, lang)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatMinutes(train.boardMin, settings.use24h)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold tabular-nums">
+                      {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

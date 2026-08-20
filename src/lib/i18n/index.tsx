@@ -26,6 +26,7 @@ export const STRINGS = {
   serviceClosed: { en: "Service closed", ta: "சேவை நிறுத்தம்" },
   firstTrainAt: { en: "First train at", ta: "முதல் ரயில்" },
   nextArrivals: { en: "Next arrivals", ta: "அடுத்த வருகைகள்" },
+  upcomingTrains: { en: "Upcoming trains", ta: "வரவிருக்கும் ரயில்கள்" },
   towards: { en: "Towards", ta: "நோக்கி" },
   min: { en: "min", ta: "நிமிடம்" },
   due: { en: "Due", ta: "இப்போது" },
