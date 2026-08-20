@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppHeader } from "@/components/metro/AppHeader";
-import { DATA_SOURCE_NOTE, LINES, STATIONS } from "@/lib/metro/data";
-import { formatMinutes } from "@/lib/metro/engine";
-import { localized, t } from "@/lib/i18n";
+import { BottomDock, FloatingTopBar, Watermark } from "@/components/metro/AppChrome";
+import { AboutContent } from "@/components/metro/AboutContent";
+import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/about")({
@@ -29,53 +28,16 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   const { settings } = useSettings();
-  const lang = settings.lang;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("about", lang)}</h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("disclaimer", lang)}</p>
-
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-sm">
-          <p>
-            <span className="text-muted-foreground">{t("dataSource", lang)}: </span>
-            {DATA_SOURCE_NOTE.source}
-          </p>
-          <p>
-            <span className="text-muted-foreground">{t("lastUpdated", lang)}: </span>
-            {DATA_SOURCE_NOTE.lastUpdated}
-          </p>
-          <p className="text-muted-foreground">
-            Map tiles by OpenStreetMap contributors (CARTO Voyager style). Everything runs in your
-            browser — no backend, no tracking, no API keys.
-          </p>
-          <p className="text-muted-foreground">
-            {STATIONS.length} stations across {LINES.length} lines.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          {LINES.map((line) => (
-            <div key={line.id} className="rounded-2xl border border-border bg-card p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span
-                  className="size-3 rounded-full"
-                  style={{ backgroundColor: line.hex }}
-                  aria-hidden
-                />
-                <h2 className="font-semibold">{localized(line.name, lang)}</h2>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {formatMinutes(line.service.firstDepartureMin, settings.use24h)} –{" "}
-                {formatMinutes(line.service.lastDepartureMin, settings.use24h)} ·{" "}
-                {line.stations.length} {t("stops", lang)}
-              </p>
-            </div>
-          ))}
-        </div>
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+      <FloatingTopBar />
+      <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 pb-40 pt-20">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("aboutUs", settings.lang)}</h1>
+        <AboutContent />
       </main>
+      <Watermark />
+      <BottomDock />
     </div>
   );
 }

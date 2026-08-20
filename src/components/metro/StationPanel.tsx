@@ -21,7 +21,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
 
   return (
-    <aside className="pointer-events-auto w-full overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl sm:w-80 sm:rounded-2xl">
+    <aside className="pointer-events-auto w-full overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-xl backdrop-blur-xl sm:w-80">
       <div className="flex items-start justify-between gap-2 border-b border-border p-4">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -36,7 +36,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
         </Button>
       </div>
 
-      <div className="max-h-[45vh] space-y-2 overflow-y-auto p-4">
+      <div className="max-h-[34vh] space-y-2 overflow-y-auto p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t("nextArrivals", lang)}
         </p>

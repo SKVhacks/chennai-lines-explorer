@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
-import { AppHeader } from "@/components/metro/AppHeader";
+import { BottomDock, FloatingTopBar, Watermark } from "@/components/metro/AppChrome";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useMetroClock } from "@/hooks/useMetroClock";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import { LINE_BY_ID, STATIONS, STATION_BY_ID } from "@/lib/metro/data";
 import { formatMinutes, planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -44,6 +45,14 @@ function JourneyPage() {
   const lang = settings.lang;
   const { nowMin, sunday, mounted } = useMetroClock(false, null);
   const [from, setFrom] = useState<string>("chennai-central");
+  const { nearest } = useUserLocation();
+  const [pinnedOrigin, setPinnedOrigin] = useState(false);
+
+  // Start from the station the visitor is closest to, until they pick another.
+  useEffect(() => {
+    if (!pinnedOrigin && nearest) setFrom(nearest.station.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearest?.station.id]);
   const [to, setTo] = useState<string>("airport");
 
   const sorted = useMemo(
@@ -58,15 +67,21 @@ function JourneyPage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+      <FloatingTopBar />
+      <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 pb-40 pt-20">
         <h1 className="text-2xl font-semibold tracking-tight">{t("journey", lang)}</h1>
 
-        <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded-3xl border border-border bg-card p-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>{t("from", lang)}</Label>
-            <Select value={from} onValueChange={setFrom}>
+            <Select
+              value={from}
+              onValueChange={(value) => {
+                setPinnedOrigin(true);
+                setFrom(value);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -103,7 +118,7 @@ function JourneyPage() {
             {mounted ? t("noRoute", lang) : t("selectStations", lang)}
           </p>
         ) : (
-          <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
+          <div className="space-y-4 rounded-3xl border border-border bg-card p-4">
             <div className="grid grid-cols-3 gap-3 text-center">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -174,6 +189,8 @@ function JourneyPage() {
 
         <p className="text-xs leading-relaxed text-muted-foreground">{t("disclaimer", lang)}</p>
       </main>
+      <Watermark />
+      <BottomDock />
     </div>
   );
 }
