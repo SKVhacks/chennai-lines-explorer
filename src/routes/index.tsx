@@ -14,7 +14,12 @@ import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { LINE_BY_ID, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, planJourney, upcomingJourneyTrains } from "@/lib/metro/engine";
+import {
+  formatMinutes,
+  planJourney,
+  serviceStatus,
+  upcomingJourneyTrains,
+} from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -115,8 +120,11 @@ function LiveMapPage() {
 
   const upcomingTrains = useMemo(() => {
     if (!from || !to || from === to) return [];
-    return upcomingJourneyTrains(from, to, nowMin, sunday, 2);
+    return upcomingJourneyTrains(from, to, nowMin, sunday, 1);
   }, [from, to, nowMin, sunday]);
+
+  const serviceOpen = useMemo(() => serviceStatus(nowMin, sunday).open, [nowMin, sunday]);
+
 
   const fromStation = from ? STATION_BY_ID[from] : undefined;
   const toStation = to ? STATION_BY_ID[to] : undefined;
@@ -223,7 +231,13 @@ function LiveMapPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t("upcomingTrains", lang)}
             </p>
+            {!serviceOpen && (
+              <p className="rounded-lg bg-destructive/10 py-1.5 text-center text-xs font-semibold text-destructive">
+                {t("serviceClosed", lang)}
+              </p>
+            )}
             <div className="space-y-2">
+
               {upcomingTrains.map((train, index) => {
                 const line = LINE_BY_ID[train.line]!;
                 const destination = STATION_BY_ID[train.destinationId]!;
