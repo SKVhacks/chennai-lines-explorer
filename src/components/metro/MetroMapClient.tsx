@@ -220,12 +220,14 @@ export default function MetroMapClient({
       zoomControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
+      <ZoomGate onChange={setZooming} />
       {focus ? (
         <FlyTo
           lat={focus.lat}
           lng={focus.lng}
           zoom={focus.zoom ?? 15}
           delayMs={focus.delayMs ?? 0}
+          nonce={focus.nonce ?? 0}
         />
       ) : null}
 
@@ -235,26 +237,29 @@ export default function MetroMapClient({
         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
-      {LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
-        <Polyline
-          key={line.id}
-          positions={linePath(line.id)}
-          pathOptions={{
-            color: line.hex,
-            weight: 6,
-            opacity: highlight ? 0.35 : 0.85,
-            lineCap: "round",
-          }}
-        />
-      ))}
+      {!zooming &&
+        LINES.filter((line) => settings.visibleLines.includes(line.id)).map((line) => (
+          <Polyline
+            key={line.id}
+            positions={linePath(line.id)}
+            pathOptions={{
+              color: line.hex,
+              weight: 6,
+              opacity: highlight ? 0.35 : 0.85,
+              lineCap: "round",
+            }}
+          />
+        ))}
 
-      {highlight?.paths.map((path, index) => (
-        <Polyline
-          key={`highlight-${index}`}
-          positions={path}
-          pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
-        />
-      ))}
+      {!zooming &&
+        highlight?.paths.map((path, index) => (
+          <Polyline
+            key={`highlight-${index}`}
+            positions={path}
+            pathOptions={{ color: HIGHLIGHT_COLOR, weight: 7, opacity: 0.95, lineCap: "round" }}
+          />
+        ))}
+
 
       {highlight?.fromId && STATION_BY_ID[highlight.fromId] ? (
         <Marker
