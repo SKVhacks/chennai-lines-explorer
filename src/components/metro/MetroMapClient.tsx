@@ -313,6 +313,8 @@ export default function MetroMapClient({
               }}
               eventHandlers={{
                 click: () => {
+                  // Ignore the click that bubbles from a train dwelling here.
+                  if (Date.now() - trainTapAt.current < 500) return;
                   setSelectedTrainId(null);
                   onSelectStation(station.id);
                 },
