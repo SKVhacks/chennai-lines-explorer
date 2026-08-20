@@ -62,10 +62,15 @@ export function BottomDock() {
   );
 }
 
-/** Circular indigo ticket button, right edge at 10% from the bottom. */
-export function BookTicketButton() {
+/**
+ * Circular deep-pink ticket button, right edge at 10% from the bottom.
+ * Hidden while service is closed and during the last 10 minutes of service.
+ */
+export function BookTicketButton({ visible = true }: { visible?: boolean }) {
   const { settings } = useSettings();
   const lang = settings.lang;
+
+  if (!visible) return null;
 
   return (
     <a
@@ -74,9 +79,22 @@ export function BookTicketButton() {
       rel="noreferrer noopener"
       aria-label={t("bookTicket", lang)}
       title={t("bookTicket", lang)}
-      className="fixed right-4 bottom-[10%] z-[760] grid size-14 place-items-center rounded-full bg-brand-indigo text-brand-indigo-foreground shadow-xl transition-transform active:scale-95"
+      className="fixed right-4 bottom-[10%] z-[760] grid size-14 animate-scale-in place-items-center rounded-full bg-brand-pink text-brand-pink-foreground shadow-xl transition-transform active:scale-95"
     >
-      <Ticket className="size-6" />
+      <span className="ticket-fab-halo pointer-events-none absolute inset-0 rounded-full bg-brand-pink" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="ticket-fab-icon relative size-6"
+        aria-hidden="true"
+      >
+        <path d="M3 9.5V7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5v2a2.5 2.5 0 0 0 0 5v2A1.5 1.5 0 0 1 19.5 18h-15A1.5 1.5 0 0 1 3 16.5v-2a2.5 2.5 0 0 0 0-5Z" />
+        <path className="ticket-fab-stub" d="M14.5 6.8v10.4" strokeDasharray="2 2.4" />
+      </svg>
     </a>
   );
 }
