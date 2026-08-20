@@ -78,7 +78,7 @@ export function SettingsSheet() {
 
         <div className="space-y-6 p-4">
           <div className="space-y-2">
-            <Label>{t("theme", lang)}</Label>
+            <p className="ios-group-title">{t("theme", lang)}</p>
             <SegmentGroup<ThemeMode>
               value={settings.theme}
               onChange={(theme) => update({ theme })}
@@ -91,7 +91,7 @@ export function SettingsSheet() {
           </div>
 
           <div className="space-y-2">
-            <Label>{t("language", lang)}</Label>
+            <p className="ios-group-title">{t("language", lang)}</p>
             <SegmentGroup<Lang>
               value={settings.lang}
               onChange={(value) => update({ lang: value })}
@@ -103,7 +103,7 @@ export function SettingsSheet() {
           </div>
 
           <div className="space-y-2">
-            <Label>{t("clockFormat", lang)}</Label>
+            <p className="ios-group-title">{t("clockFormat", lang)}</p>
             <SegmentGroup<"12" | "24">
               value={settings.use24h ? "24" : "12"}
               onChange={(value) => update({ use24h: value === "24" })}
@@ -114,33 +114,41 @@ export function SettingsSheet() {
             />
           </div>
 
-          <div className="space-y-4 border-t border-border pt-4">
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="labels">{t("stationLabels", lang)}</Label>
+          <div className="ios-list">
+            <div className="ios-row">
+              <Label htmlFor="labels" className="flex-1 text-[15px] font-normal">
+                {t("stationLabels", lang)}
+              </Label>
               <Switch
                 id="labels"
                 checked={settings.stationLabels}
                 onCheckedChange={(stationLabels) => update({ stationLabels })}
               />
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="smooth">{t("smoothAnimation", lang)}</Label>
+            <div className="ios-row">
+              <Label htmlFor="smooth" className="flex-1 text-[15px] font-normal">
+                {t("smoothAnimation", lang)}
+              </Label>
               <Switch
                 id="smooth"
                 checked={settings.smoothAnimation}
                 onCheckedChange={(smoothAnimation) => update({ smoothAnimation })}
               />
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="blue">{t("showBlue", lang)}</Label>
+            <div className="ios-row">
+              <Label htmlFor="blue" className="flex-1 text-[15px] font-normal">
+                {t("showBlue", lang)}
+              </Label>
               <Switch
                 id="blue"
                 checked={settings.visibleLines.includes("blue")}
                 onCheckedChange={(on) => toggleLine("blue", on)}
               />
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="green">{t("showGreen", lang)}</Label>
+            <div className="ios-row">
+              <Label htmlFor="green" className="flex-1 text-[15px] font-normal">
+                {t("showGreen", lang)}
+              </Label>
               <Switch
                 id="green"
                 checked={settings.visibleLines.includes("green")}
@@ -149,23 +157,24 @@ export function SettingsSheet() {
             </div>
           </div>
 
-          <div className="border-t border-border pt-4">
+          <div className="ios-list">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 setAboutOpen(true);
               }}
-              className="flex w-full items-center gap-3 rounded-2xl bg-muted/50 px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-muted"
+              className="ios-row w-full text-left"
             >
               <Info className="size-4 text-muted-foreground" />
-              {t("aboutUs", lang)}
-              <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+              <span className="flex-1 text-[15px]">{t("aboutUs", lang)}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
             </button>
           </div>
 
           <p className="text-center text-[10px] text-muted-foreground">{t("watermark", lang)}</p>
         </div>
+
       </SheetContent>
 
       <AboutFullScreen open={aboutOpen} onClose={() => setAboutOpen(false)} />
