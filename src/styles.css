@@ -149,11 +149,124 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* iOS system typography (SF Pro on Apple devices, graceful fallbacks). */
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
   }
 }
+
+/* ---------- iOS UI primitives ---------- */
+
+/* Translucent "material" used by bars, sheets and cards. */
+.ios-material {
+  background: oklch(from var(--color-card) l c h / 72%);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* UIAlertController-style dialog. */
+.ios-alert {
+  width: 270px;
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: center;
+  background: oklch(from var(--color-card) l c h / 88%);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 20px 60px oklch(0 0 0 / 35%);
+  animation: ios-alert-in 0.24s cubic-bezier(0.32, 1.4, 0.6, 1) both;
+}
+
+.ios-alert-actions {
+  display: grid;
+  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 18%);
+}
+
+.ios-alert-action {
+  padding: 0.7rem 1rem;
+  font-size: 17px;
+  color: var(--color-brand-pink);
+  transition: background-color 0.15s ease;
+}
+
+.ios-alert-action + .ios-alert-action {
+  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 18%);
+}
+
+.ios-alert-action:active {
+  background: oklch(from var(--color-foreground) l c h / 10%);
+}
+
+.ios-alert-action-primary {
+  font-weight: 600;
+}
+
+@keyframes ios-alert-in {
+  0% { transform: scale(1.14); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Inset grouped list (Settings.app style). */
+.ios-list {
+  border-radius: 12px;
+  overflow: hidden;
+  background: oklch(from var(--color-card) l c h / 65%);
+}
+
+.ios-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font-size: 17px;
+}
+
+.ios-row + .ios-row {
+  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 14%);
+}
+
+.ios-group-title {
+  padding: 0 1rem 0.35rem;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted-foreground);
+}
+
+/* UISegmentedControl. */
+.ios-segment {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: oklch(from var(--color-foreground) l c h / 10%);
+}
+
+.ios-segment-item {
+  flex: 1;
+  border-radius: 7px;
+  padding: 0.3rem 0.5rem;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ios-segment-item[data-active="true"] {
+  background: var(--color-brand-pink);
+  color: var(--color-brand-pink-foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 20%);
+}
+
 
 /* Leaflet overrides so the map inherits the app's design tokens. */
 .leaflet-container {
