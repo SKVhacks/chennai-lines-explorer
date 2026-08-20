@@ -145,7 +145,7 @@ function LiveMapPage() {
         </span>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[600] flex flex-col gap-3 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {highlight && fromStation && toStation && (
           <div className="pointer-events-auto flex items-center gap-2 rounded-3xl border border-border/60 bg-card/90 p-3 shadow-xl backdrop-blur-xl">
             <span className="size-2.5 shrink-0 rounded-full bg-[#e11d48]" />
