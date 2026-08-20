@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
-import { formatMinutes, planJourney, serviceStatus } from "@/lib/metro/engine";
+import { planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -52,8 +52,7 @@ function LiveMapPage() {
   const navigate = useNavigate();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
-  const { nowMin, sunday, isLive, mounted } = useMetroClock(settings.smoothAnimation, null);
-  const status = serviceStatus(nowMin, sunday);
+  const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
 
