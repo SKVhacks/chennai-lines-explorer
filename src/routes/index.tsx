@@ -122,8 +122,8 @@ function LiveMapPage() {
       : `${(nearest.distanceM / 1000).toFixed(1)} km`
     : null;
 
-  // The nearest station keeps its pulse on the live map (never in a journey).
-  const pulseStation = highlight ? null : nearest?.station.id ?? null;
+  // Only pulse the station whose detail card is currently open.
+  const pulseStation = null;
   // Only offer the shortcut when the visitor has drifted away from it.
   const showNearestButton =
     !highlight && (!nearest || selected !== nearest.station.id);
