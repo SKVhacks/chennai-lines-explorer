@@ -96,8 +96,8 @@ function endpointIcon(kind: "from" | "to") {
 function focusIcon(hex: string) {
   return L.divIcon({
     className: "metro-focus-icon",
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
+    iconSize: [72, 72],
+    iconAnchor: [36, 36],
     html: `<span style="--focus-color:${hex}" class="metro-focus"><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-wave"></span><span class="metro-focus-core"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></span></span>`,
   });
 }
@@ -124,6 +124,9 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
+  // A train tap can land on the station circle underneath when the train dwells
+  // at a platform; remember the tap so the station handler can ignore it.
+  const trainTapAt = useRef(0);
 
   const trains = useMemo(
     () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
@@ -138,6 +141,7 @@ export default function MetroMapClient({
     // The train marker moves every animation frame. Selecting on pointer-down
     // prevents the moving DOM icon from disappearing before a click completes.
     L.DomEvent.stopPropagation(event.originalEvent);
+    trainTapAt.current = Date.now();
     onSelectStation(null);
     setSelectedTrainId(trainId);
   };
@@ -309,6 +313,8 @@ export default function MetroMapClient({
               }}
               eventHandlers={{
                 click: () => {
+                  // Ignore the click that bubbles from a train dwelling here.
+                  if (Date.now() - trainTapAt.current < 500) return;
                   setSelectedTrainId(null);
                   onSelectStation(station.id);
                 },
@@ -442,14 +448,16 @@ function FlyTo({
 
   useEffect(() => {
     if (applied.current === signature) return;
-    applied.current = signature;
-    const run = () =>
+    const run = () => {
+      if (applied.current === signature) return;
+      applied.current = signature;
       map.whenReady(() => {
         const point = map.project([lat, lng], zoom);
         // Shift the centre down so the target lands at 35% of the viewport height.
         point.y += (0.5 - 0.35) * map.getSize().y;
         map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
       });
+    };
     if (!delayMs) {
       run();
       return;
