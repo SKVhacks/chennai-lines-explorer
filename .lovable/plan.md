@@ -18,6 +18,11 @@ An unofficial, community-built live map of Chennai Metro (CMRL) Blue Line and Gr
 **Journey planner**
 - Pick origin and destination stations; get departure time of the next suitable train, arrival time, total duration, stop count, and the interchange step at Alandur or Chennai Central when the trip crosses lines.
 
+**Settings**
+- A settings button in the header opens a panel with: theme (light / dark / system), language (English / Tamil), 12-hour or 24-hour clock, units for station distance, show/hide station labels on the map, and train animation speed smoothing on/off.
+- Choices persist in localStorage and apply instantly across the app.
+- Tamil support: every station name, line name, and UI string comes from a translation dictionary in the dataset, so switching language relabels the map, arrivals panel, and journey planner.
+
 **Design**
 - Dark mode by default with a light toggle, transit-dashboard aesthetic (CMRL blue/green as accents against a neutral dark surface), fully responsive: map-first on mobile with collapsible panels.
 - Footer disclaimer: unaffiliated with CMRL, timetable-based simulation, not official real-time data, open-source contribution.
