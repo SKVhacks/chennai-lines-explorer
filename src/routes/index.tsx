@@ -192,18 +192,19 @@ function LiveMapPage() {
 
       />
 
-      <FloatingTopBar>
-        {showNearestButton ? (
+      <FloatingTopBar />
+
+      {showNearestButton ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(11.5rem+env(safe-area-inset-bottom))] z-[650] flex justify-center px-4">
           <button
             type="button"
             onClick={goToNearest}
-            className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-left text-[12px] shadow-lg backdrop-blur-xl"
+            aria-label={t("nearbyStation", lang)}
+            className="pointer-events-auto flex max-w-[92%] items-center gap-2 rounded-full border border-border/60 bg-card/85 py-2 pl-4 pr-2 text-left text-[13px] shadow-xl backdrop-blur-xl active:scale-[0.97] transition-transform"
           >
-            <LocateFixed className="size-3.5 shrink-0 text-line-blue" />
             <span className="truncate">
               {nearest ? (
                 <>
-                  <span className="text-muted-foreground">{t("nearbyStation", lang)}: </span>
                   <span className="font-semibold">{localized(nearest.station.name, lang)}</span>
                   {distanceLabel ? (
                     <span className="text-muted-foreground"> · {distanceLabel}</span>
@@ -215,9 +216,13 @@ function LiveMapPage() {
                 t("useMyLocation", lang)
               )}
             </span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-pink text-white">
+              <Navigation className="size-3.5 fill-current" />
+            </span>
           </button>
-        ) : null}
-      </FloatingTopBar>
+        </div>
+      ) : null}
+
 
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
