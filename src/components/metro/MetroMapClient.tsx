@@ -398,24 +398,43 @@ export default function MetroMapClient({
 }
 
 /** Zooms the map so the point sits ~35% from the top, above the detail card. */
-function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
+function FlyTo({
+  lat,
+  lng,
+  zoom,
+  delayMs = 0,
+}: {
+  lat: number;
+  lng: number;
+  zoom: number;
+  delayMs?: number;
+}) {
   const map = useMap();
   const applied = useRef<string | null>(null);
-  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom}`;
+  const signature = `${lat.toFixed(5)},${lng.toFixed(5)},${zoom},${delayMs}`;
 
   useEffect(() => {
     if (applied.current === signature) return;
     applied.current = signature;
-    map.whenReady(() => {
-      const point = map.project([lat, lng], zoom);
-      // Shift the centre down so the target lands at 35% of the viewport height.
-      point.y += (0.5 - 0.35) * map.getSize().y;
-      map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
-    });
-  }, [lat, lng, zoom, map, signature]);
+    const run = () =>
+      map.whenReady(() => {
+        const point = map.project([lat, lng], zoom);
+        // Shift the centre down so the target lands at 35% of the viewport height.
+        point.y += (0.5 - 0.35) * map.getSize().y;
+        map.flyTo(map.unproject(point, zoom), zoom, { duration: 1.1 });
+      });
+    if (!delayMs) {
+      run();
+      return;
+    }
+    // Show the whole trip first, then zoom in and hand control back to the user.
+    const id = window.setTimeout(run, delayMs);
+    return () => window.clearTimeout(id);
+  }, [lat, lng, zoom, map, signature, delayMs]);
 
   return null;
 }
+
 
 /** Keeps the train detail card pinned above the moving train marker. */
 function TrainCardAnchor({
