@@ -212,8 +212,60 @@
 .metro-pin {
   display: block;
   color: var(--pin-color);
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4));
 }
+
+/* Selected station marker with expanding circular waves. */
+.metro-focus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.metro-focus-core {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--focus-color);
+  color: #fff;
+  border: 3px solid oklch(1 0 0 / 92%);
+  box-shadow: 0 2px 10px oklch(0 0 0 / 40%);
+}
+
+.metro-focus-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--focus-color);
+  background: oklch(from var(--focus-color) l c h / 22%);
+  animation: metro-wave 1.8s ease-out infinite;
+}
+
+.metro-focus-wave:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.metro-focus-wave:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes metro-wave {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
 
 /* Hide native scrollbars everywhere; scrolling still works. */
 * {
