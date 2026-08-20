@@ -36,7 +36,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
         </Button>
       </div>
 
-      <div className="max-h-[45vh] space-y-2 overflow-y-auto p-4">
+      <div className="max-h-[34vh] space-y-2 overflow-y-auto p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t("nextArrivals", lang)}
         </p>
