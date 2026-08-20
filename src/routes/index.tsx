@@ -117,7 +117,7 @@ function LiveMapPage() {
         onSelectStation={setSelected}
         highlight={highlight}
         userLocation={position}
-        focus={nearest ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 } : null}
+        focus={!highlight && nearest ? { lat: nearest.station.lat, lng: nearest.station.lng, zoom: 15 } : null}
       />
 
       <FloatingTopBar>
