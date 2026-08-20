@@ -8,6 +8,9 @@ import { istNowMinutes, isSunday } from "@/lib/metro/engine";
 export function useMetroClock(smooth: boolean, overrideMin: number | null) {
   const [nowMin, setNowMin] = useState(() => istNowMinutes());
   const [sunday, setSunday] = useState(() => isSunday());
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (overrideMin !== null) return;
@@ -20,5 +23,5 @@ export function useMetroClock(smooth: boolean, overrideMin: number | null) {
     return () => window.clearInterval(id);
   }, [smooth, overrideMin]);
 
-  return { nowMin: overrideMin ?? nowMin, sunday, isLive: overrideMin === null };
+  return { nowMin: overrideMin ?? nowMin, sunday, isLive: overrideMin === null, mounted };
 }
