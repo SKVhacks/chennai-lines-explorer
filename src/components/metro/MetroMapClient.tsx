@@ -108,6 +108,11 @@ export default function MetroMapClient({
     [highlight],
   );
 
+  const routeInterchanges = useMemo(
+    () => new Set(highlight?.interchangeIds ?? []),
+    [highlight],
+  );
+
   const bounds = useMemo(() => {
     if (highlight?.paths.length) {
       const pts = highlight.paths.flat();
