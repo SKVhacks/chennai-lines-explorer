@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Eye, EyeOff, LocateFixed, X } from "lucide-react";
+import { LocateFixed, X } from "lucide-react";
 import {
   BookTicketButton,
   BottomDock,
@@ -58,7 +58,6 @@ function LiveMapPage() {
   const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
-  const [showRouteLabels, setShowRouteLabels] = useState(true);
   const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
@@ -168,7 +167,6 @@ function LiveMapPage() {
         pulseStation={pulseStation}
         onSelectStation={setSelected}
         highlight={highlight}
-        showRouteLabels={showRouteLabels}
         userLocation={position}
         focus={
           selected && STATION_BY_ID[selected]
@@ -234,15 +232,6 @@ function LiveMapPage() {
                 {localized(fromStation.name, lang)} → {localized(toStation.name, lang)}
               </p>
             </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={showRouteLabels ? t("hideStations", lang) : t("showStations", lang)}
-              aria-pressed={showRouteLabels}
-              onClick={() => setShowRouteLabels((v) => !v)}
-            >
-              {showRouteLabels ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </Button>
             <Button
               size="icon"
               variant="ghost"
