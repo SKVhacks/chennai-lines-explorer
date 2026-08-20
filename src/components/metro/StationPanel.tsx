@@ -42,7 +42,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
           {t("nextArrivals", lang)}
         </p>
 
-        {arrivals.length === 0 && (
+        {!status.open && (
           <p className="text-sm text-muted-foreground">{t("serviceClosed", lang)}</p>
         )}
 
