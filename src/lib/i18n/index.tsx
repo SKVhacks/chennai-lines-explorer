@@ -84,6 +84,8 @@ export const STRINGS = {
   origin: { en: "Origin", ta: "தொடக்கம்" },
   destination: { en: "Destination", ta: "இலக்கு" },
   away: { en: "away", ta: "தூரம்" },
+  showStations: { en: "Show stations", ta: "நிலையங்களைக் காட்டு" },
+  hideStations: { en: "Hide stations", ta: "நிலையங்களை மறை" },
 } satisfies Record<string, Localized>;
 
 export type StringKey = keyof typeof STRINGS;
