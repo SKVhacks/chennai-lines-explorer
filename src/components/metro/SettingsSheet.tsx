@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { t } from "@/lib/i18n";
 import { useSettings, type ThemeMode } from "@/lib/settings";
+import { useAboutOverlay } from "@/lib/about";
 import type { Lang, LineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
