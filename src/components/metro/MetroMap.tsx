@@ -1,0 +1,29 @@
+import { lazy, Suspense } from "react";
+import { ClientOnly } from "@tanstack/react-router";
+
+const MetroMapClient = lazy(() => import("./MetroMapClient"));
+
+interface Props {
+  nowMin: number;
+  sunday: boolean;
+  onSelectStation: (id: string) => void;
+  selectedStation: string | null;
+}
+
+function MapSkeleton() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-muted">
+      <span className="text-sm text-muted-foreground">Loading map…</span>
+    </div>
+  );
+}
+
+export function MetroMap(props: Props) {
+  return (
+    <ClientOnly fallback={<MapSkeleton />}>
+      <Suspense fallback={<MapSkeleton />}>
+        <MetroMapClient {...props} />
+      </Suspense>
+    </ClientOnly>
+  );
+}
