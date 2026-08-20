@@ -22,13 +22,14 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-start justify-between p-3">
       <Link
         to="/"
-        className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1.5 pl-1.5 pr-3.5 shadow-lg backdrop-blur-xl"
+        className="ios-material pointer-events-auto flex items-center gap-2 rounded-full border border-border/50 py-1.5 pl-1.5 pr-3.5 shadow-lg"
       >
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white">
           <img src={logoAsset.url} alt="CMRL logo" className="size-6 object-contain" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight">{t("appName", lang)}</span>
       </Link>
+
 
       <div className="pointer-events-auto">
         <SettingsSheet />
@@ -53,7 +54,7 @@ export function BottomDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <nav className="pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/60 bg-card/80 p-1.5 shadow-xl backdrop-blur-xl">
+      <nav className="ios-material pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/50 p-1.5 shadow-xl">
         <Link to="/" className={item(false)} activeProps={{ className: item(true) }}>
           <Map className="size-5" />
           {t("map", lang)}
