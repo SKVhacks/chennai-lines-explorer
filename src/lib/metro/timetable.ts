@@ -83,10 +83,8 @@ interface PatternSpec {
   anchorStation: string;
   /** Observed departure at the anchor station, minutes from midnight (IST). */
   anchorMin: number;
-  /** Grid phase: 0 runs on the anchor slot, 1 runs on the alternate slot. */
-  slot: 0 | 1;
-  /** Slots per cycle on this corridor+direction (2 = alternating services). */
-  slots: 1 | 2;
+  /** Minutes between two consecutive trains of THIS pattern. */
+  cycleMin: number;
   /** First and last departure from the origin, minutes from midnight. */
   firstDepartMin: number;
   lastDepartMin: number;
