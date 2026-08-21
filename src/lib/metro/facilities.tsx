@@ -16,7 +16,8 @@ export const FACILITY_META: Record<string, FacilityMeta> = {
   restRoom: { icon: Toilet, label: { en: "Rest room", ta: "கழிவறை" } },
 };
 
-const ALLOWED_KEYS = new Set(Object.keys(FACILITY_META));
+const FACILITY_ORDER = Object.keys(FACILITY_META);
+const ALLOWED_KEYS = new Set(FACILITY_ORDER);
 
 export interface ResolvedFacility extends StationFacility {
   meta: FacilityMeta;
@@ -27,5 +28,6 @@ export function stationFacilities(stationId: string): ResolvedFacility[] {
   const list = STATION_FACILITIES[stationId] ?? [];
   return list
     .filter((f) => ALLOWED_KEYS.has(f.key))
-    .map((f) => ({ ...f, meta: FACILITY_META[f.key]! }));
+    .map((f) => ({ ...f, meta: FACILITY_META[f.key]! }))
+    .sort((a, b) => FACILITY_ORDER.indexOf(a.key) - FACILITY_ORDER.indexOf(b.key));
 }
