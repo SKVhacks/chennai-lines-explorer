@@ -73,18 +73,16 @@ const NETWORK_BOUNDS = (() => {
   );
 })();
 
-/** Metres, converted to degrees, used to split the two directions apart. */
-const TRACK_OFFSET_M = 7;
+/** Pixels off the centreline: half the 6px track weight, so trains ride the edge. */
+const TRACK_EDGE_PX = 4;
 
-/** Nudge a train sideways off the centreline so both directions stay visible. */
-function offsetForDirection(train: ActiveTrain): [number, number] {
+/** Screen-space nudge putting each direction on its own edge of the track line. */
+function edgeAnchor(train: ActiveTrain): [number, number] {
   const sign = train.direction === 0 ? 1 : -1;
-  // Perpendicular to the direction of travel.
-  const rad = ((train.bearing + 90 * sign) * Math.PI) / 180;
-  const dLat = (TRACK_OFFSET_M * Math.cos(rad)) / 111_320;
-  const dLng =
-    (TRACK_OFFSET_M * Math.sin(rad)) / (111_320 * Math.cos((train.lat * Math.PI) / 180));
-  return [train.lat + dLat, train.lng + dLng];
+  const theta = ((train.bearing + 90 * sign) * Math.PI) / 180;
+  const dx = TRACK_EDGE_PX * Math.sin(theta);
+  const dy = -TRACK_EDGE_PX * Math.cos(theta);
+  return [11 - dx, 11 - dy];
 }
 
 function endpointIcon(kind: "from" | "to") {
@@ -112,7 +110,7 @@ function trainIcon(train: ActiveTrain, hex: string) {
   return L.divIcon({
     className: "metro-train-icon",
     iconSize: [22, 22],
-    iconAnchor: [11, 11],
+    iconAnchor: edgeAnchor(train),
     html: `<span style="--train-color:${hex};transform:rotate(${train.bearing}deg)" class="metro-train-dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2 4 20l8-4 8 4z"/></svg></span>`,
   });
 }
@@ -428,7 +426,7 @@ export default function MetroMapClient({
         return (
           <Marker
             key={train.id}
-            position={offsetForDirection(train)}
+            position={[train.lat, train.lng]}
             icon={trainIcon(train, line.hex)}
             zIndexOffset={500}
             eventHandlers={{
