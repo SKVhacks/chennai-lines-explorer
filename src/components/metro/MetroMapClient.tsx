@@ -390,8 +390,8 @@ export default function MetroMapClient({
             filter={["==", ["get", "hideLabel"], 0]}
             layout={{
               "text-field": ["get", "label"],
-              "text-size": 11,
-              "text-offset": [0, -1.1],
+              "text-size": 13,
+              "text-offset": [0, -1.25],
               "text-anchor": "bottom",
               "text-allow-overlap": false,
               "text-padding": 3,
@@ -400,7 +400,7 @@ export default function MetroMapClient({
             paint={{
               "text-color": dark ? "#f4f4f5" : "#18181b",
               "text-halo-color": dark ? "rgba(0,0,0,0.85)" : "rgba(255,255,255,0.9)",
-              "text-halo-width": 1.6,
+              "text-halo-width": 1.8,
               "text-opacity": ["get", "opacity"],
             }}
           />
