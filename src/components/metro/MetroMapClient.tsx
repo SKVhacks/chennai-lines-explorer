@@ -422,7 +422,9 @@ export default function MetroMapClient({
       )}
 
       {trains.map((train) => {
-        const line = LINE_BY_ID[train.line]!;
+        // Inter-corridor trains must take the colour of the corridor they are
+        // physically running on, not of the corridor the service starts from.
+        const line = LINE_BY_ID[train.currentLine] ?? LINE_BY_ID[train.line]!;
         return (
           <Marker
             key={train.id}
