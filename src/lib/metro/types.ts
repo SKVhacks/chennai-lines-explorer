@@ -76,6 +76,8 @@ export interface Arrival {
   etaSeconds: number;
   /** Boarding platform at this station, when known. */
   platform: number | null;
+  /** True when the run switches corridor at the interchange. */
+  interCorridor: boolean;
 }
 
 export interface JourneyLeg {
