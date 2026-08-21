@@ -13,9 +13,10 @@ import { StationPanel } from "@/components/metro/StationPanel";
 import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { LINE_BY_ID, LINES, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
+import { LINE_BY_ID, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
 import {
   formatMinutes,
+  lastDepartureMin,
   planJourney,
   serviceStatus,
   upcomingJourneyTrains,
@@ -138,8 +139,7 @@ function LiveMapPage() {
   // disappears 10 minutes before the last departure of the day.
   const showTicketButton = useMemo(() => {
     if (!serviceOpen) return false;
-    const lastDeparture = Math.max(...LINES.map((line) => line.service.lastDepartureMin));
-    return nowMin <= lastDeparture - 10;
+    return nowMin <= lastDepartureMin() - 10;
   }, [serviceOpen, nowMin]);
 
 
@@ -292,6 +292,7 @@ function LiveMapPage() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatMinutes(train.boardMin, settings.use24h)}
+                        {train.platform ? ` · ${t("platform", lang)} ${train.platform}` : ""}
                       </p>
                     </div>
                     <span className="shrink-0 text-sm font-semibold tabular-nums">

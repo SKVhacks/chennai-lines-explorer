@@ -471,6 +471,11 @@ export default function MetroMapClient({
                 ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
                 : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
             </p>
+            {selectedTrain.platform ? (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("platform", lang)}: <strong>{selectedTrain.platform}</strong>
+              </p>
+            ) : null}
           </div>
         </TrainCardAnchor>
       ) : null}
