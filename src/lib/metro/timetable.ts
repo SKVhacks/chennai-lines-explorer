@@ -53,7 +53,7 @@ function build(): TrainRun[] {
         const fallbackMin = Math.max(0.5, scheduled[i + 1]! - scheduled[i]!);
         rideSec = google ?? Math.round(fallbackMin * 60 * 0.8);
       }
-      stops.push({ ...ids[i]!, timeMin, rideSec });
+      stops.push(rideSec == null ? { ...ids[i]! , timeMin } : { ...ids[i]!, timeMin, rideSec });
       if (rideSec != null) timeMin += (rideSec + (i === 0 ? 0 : DWELL_SECONDS)) / 60;
     }
 
