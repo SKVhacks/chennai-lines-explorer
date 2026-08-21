@@ -88,11 +88,6 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                {arrival.interCorridor && (
-                  <span className="rounded-full bg-[var(--line-blue)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    Inter
-                  </span>
-                )}
                 <span className="text-sm font-semibold tabular-nums">
                   {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
                 </span>
