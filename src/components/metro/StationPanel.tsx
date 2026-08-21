@@ -25,7 +25,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
-      <div className="flex items-start justify-between gap-2 p-4">
+      <div className="flex items-start justify-between gap-2 px-4 pt-4 pb-2">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-tight">
             {localized(station.name, lang)}
@@ -54,7 +54,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
         </Button>
       </div>
 
-      <div className="max-h-[34vh] space-y-2 overflow-y-auto p-4">
+      <div className="max-h-[34vh] space-y-2 overflow-y-auto px-4 pb-4 pt-2">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t("nextArrivals", lang)}
         </p>
