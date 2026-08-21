@@ -64,7 +64,14 @@ export function BottomDock() {
       </nav>
       <p className="text-center text-[10px] leading-tight">
         <span className="text-muted-foreground">{t("watermark", lang)}</span>
-        <span className="text-brand-pink">{t("watermarkHandle", lang)}</span>
+        <a
+          href="https://www.instagram.com/gadget_vishwa/"
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-brand-pink hover:underline"
+        >
+          {t("watermarkHandle", lang)}
+        </a>
         <span className="text-muted-foreground">{t("watermarkSuffix", lang)}</span>
       </p>
     </div>
