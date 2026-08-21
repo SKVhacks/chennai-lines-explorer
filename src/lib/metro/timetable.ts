@@ -200,8 +200,8 @@ function build(): TrainRun[] {
     const probe = stopsFrom(spec.seeds, 0);
     const anchor = probe.find((s) => s.stationId === spec.anchorStation);
     if (!anchor) continue;
-    const cycle = HEADWAY_MIN * spec.slots;
-    const baseDepart = spec.anchorMin - anchor.timeMin + spec.slot * HEADWAY_MIN;
+    const cycle = spec.cycleMin;
+    const baseDepart = spec.anchorMin - anchor.timeMin;
     // Walk the fixed grid across the pattern's service window.
     const firstK = Math.ceil((spec.firstDepartMin - baseDepart) / cycle);
     const lastK = Math.floor((spec.lastDepartMin - baseDepart) / cycle);
