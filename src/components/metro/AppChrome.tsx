@@ -3,8 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Map, Route as RouteIcon } from "lucide-react";
 import { SettingsSheet } from "./SettingsSheet";
 import { useMetroClock } from "@/hooks/useMetroClock";
-import { LINES } from "@/lib/metro/data";
-import { serviceStatus } from "@/lib/metro/engine";
+import { lastDepartureMin, serviceStatus } from "@/lib/metro/engine";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useAboutOverlay } from "@/lib/about";
@@ -82,8 +81,7 @@ export function BookTicketButton({ visible }: { visible?: boolean }) {
 
   const open = useMemo(() => {
     if (!serviceStatus(nowMin, sunday).open) return false;
-    const lastDeparture = Math.max(...LINES.map((line) => line.service.lastDepartureMin));
-    return nowMin <= lastDeparture - 10;
+    return nowMin <= lastDepartureMin() - 10;
   }, [nowMin, sunday]);
 
   if (visible === false || !open) return null;

@@ -183,6 +183,7 @@ function JourneyPage() {
                       <p className="text-xs tabular-nums text-muted-foreground">
                         {formatMinutes(leg.boardMin, settings.use24h)} –{" "}
                         {formatMinutes(leg.alightMin, settings.use24h)}
+                        {leg.platform ? ` · ${t("platform", lang)} ${leg.platform}` : ""}
                       </p>
                       {index < plan.legs.length - 1 && (
                         <p className="text-xs font-medium text-amber-500">

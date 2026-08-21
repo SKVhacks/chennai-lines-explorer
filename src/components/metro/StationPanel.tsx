@@ -67,6 +67,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatMinutes(arrival.timeMin, settings.use24h)}
+                  {arrival.platform ? ` · ${t("platform", lang)} ${arrival.platform}` : ""}
                 </p>
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums">

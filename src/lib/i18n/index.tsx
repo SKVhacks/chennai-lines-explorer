@@ -29,6 +29,7 @@ export const STRINGS = {
   upcomingTrains: { en: "Upcoming trains", ta: "வரவிருக்கும் ரயில்கள்" },
   towards: { en: "Towards", ta: "நோக்கி" },
   min: { en: "min", ta: "நிமிடம்" },
+  platform: { en: "Platform", ta: "நடைமேடை" },
   due: { en: "Due", ta: "இப்போது" },
   from: { en: "From", ta: "எங்கிருந்து" },
   to: { en: "To", ta: "எங்கு" },

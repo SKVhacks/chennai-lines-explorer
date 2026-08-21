@@ -28,28 +28,14 @@ export interface MetroLine {
   hex: string;
   /** Ordered station ids from terminus A to terminus B. */
   stations: string[];
-  /** Travel time in seconds for segment i -> i + 1 (length = stations.length - 1). */
-  segmentSeconds: number[];
-  /** Dwell time at each intermediate station, seconds. */
-  dwellSeconds: number;
   service: ServiceSpec;
 }
 
-export interface ServiceWindow {
-  /** Minutes from midnight. */
-  fromMin: number;
-  toMin: number;
-  /** Headway in minutes during this window. */
-  headwayMin: number;
-}
-
 export interface ServiceSpec {
-  /** First departure from each terminus, minutes from midnight. */
+  /** First departure of the day, minutes from midnight. */
   firstDepartureMin: number;
-  /** Last departure from each terminus, minutes from midnight. */
+  /** Last departure of the day, minutes from midnight. */
   lastDepartureMin: number;
-  weekday: ServiceWindow[];
-  sunday: ServiceWindow[];
 }
 
 export interface ActiveTrain {
@@ -72,6 +58,8 @@ export interface ActiveTrain {
   nextStationId: string;
   /** Station the train most recently left (or is standing at). */
   currentStationId: string;
+  /** Platform number at the current station, when known. */
+  platform: number | null;
 }
 
 export interface Arrival {
@@ -82,6 +70,8 @@ export interface Arrival {
   timeMin: number;
   /** Seconds from now. */
   etaSeconds: number;
+  /** Boarding platform at this station, when known. */
+  platform: number | null;
 }
 
 export interface JourneyLeg {
@@ -92,6 +82,10 @@ export interface JourneyLeg {
   alightMin: number;
   stops: number;
   direction: DirectionIndex;
+  /** Boarding platform at fromId, when known. */
+  platform: number | null;
+  /** Terminus of the boarded train (may be short of the corridor end). */
+  destinationId: string;
 }
 
 export interface JourneyPlan {

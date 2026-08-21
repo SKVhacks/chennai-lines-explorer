@@ -1,11 +1,6 @@
-import {
-  LINES,
-  LINE_BY_ID,
-  SERVICE_LINES,
-  STATION_BY_ID,
-  pathBetween,
-  pointAlongSegment,
-} from "./data";
+import { LINES, LINE_BY_ID, STATION_BY_ID, pathBetween, pointAlongSegment } from "./data";
+import { platformFor } from "./platforms";
+import { lineServiceSpan, runsCallingAt, trainRuns, type TrainRun } from "./timetable";
 import type {
   ActiveTrain,
   Arrival,
@@ -13,8 +8,6 @@ import type {
   JourneyLeg,
   JourneyPlan,
   LineId,
-  MetroLine,
-  ServiceWindow,
 } from "./types";
 
 export const MINUTES_IN_DAY = 24 * 60;
@@ -62,157 +55,77 @@ export function formatClock(min: number, use24h: boolean): string {
 
 /**
  * Fraction of each station-to-station interval the train spends actually
- * moving. The rest of the interval is spent standing at the station it just
- * left (20s scheduled dwell + slack), so trains visibly stop, hold, then run
- * quickly to the next platform, still arriving at the timetabled minute.
+ * moving. The rest is spent standing at the station it just left, so trains
+ * visibly stop, hold, then run to the next platform, still arriving at the
+ * timetabled minute.
  */
 const TRAVEL_FRACTION = 0.65;
 
-interface Schedule {
-  /** Arrival offset in seconds from the origin departure, per station. */
-  arrive: number[];
-  /** Departure offset in seconds from the origin departure, per station. */
-  depart: number[];
-}
-
-/** Arrival/departure offsets (seconds from origin departure) for every stop. */
-function buildSchedule(line: MetroLine, direction: DirectionIndex): Schedule {
-  const segs = direction === 0 ? line.segmentSeconds : [...line.segmentSeconds].reverse();
-  const arrive = [0];
-  const depart = [0];
-  for (let i = 0; i < segs.length; i++) {
-    const a = depart[i]! + segs[i]!;
-    arrive.push(a);
-    depart.push(i === segs.length - 1 ? a : a + line.dwellSeconds);
-  }
-  return { arrive, depart };
-}
-
-const scheduleCache = new Map<string, Schedule>();
-function schedule(line: MetroLine, direction: DirectionIndex) {
-  const key = `${line.id}-${direction}`;
-  let cached = scheduleCache.get(key);
-  if (!cached) {
-    cached = buildSchedule(line, direction);
-    scheduleCache.set(key, cached);
-  }
-  return cached;
-}
-
-/** Total run time of one end-to-end trip, in seconds. */
-export function runSeconds(line: MetroLine, direction: DirectionIndex = 0) {
-  const arr = schedule(line, direction).arrive;
-  return arr[arr.length - 1]!;
-}
-
-
-function windowsFor(line: MetroLine, sunday: boolean): ServiceWindow[] {
-  return sunday ? line.service.sunday : line.service.weekday;
-}
-
-/** All terminus departure times (minutes from midnight) for a line/day. */
-export function departureTimes(line: MetroLine, sunday: boolean): number[] {
-  const out: number[] = [];
-  const { firstDepartureMin, lastDepartureMin } = line.service;
-  let t = firstDepartureMin;
-  out.push(t);
-  const windows = windowsFor(line, sunday);
-  let guard = 0;
-  while (t < lastDepartureMin && guard++ < 500) {
-    const win = windows.find((w) => t >= w.fromMin && t < w.toMin) ?? windows[windows.length - 1]!;
-    t += win.headwayMin;
-    if (t <= lastDepartureMin) out.push(t);
-  }
-  return out;
-}
-
-const depCache = new Map<string, number[]>();
-function departures(line: MetroLine, sunday: boolean) {
-  const key = `${line.id}-${sunday ? "sun" : "wd"}`;
-  let cached = depCache.get(key);
-  if (!cached) {
-    cached = departureTimes(line, sunday);
-    depCache.set(key, cached);
-  }
-  return cached;
-}
-
-function orderedStations(line: MetroLine, direction: DirectionIndex) {
-  const ids = direction === 0 ? line.stations : [...line.stations].reverse();
-  return ids.map((id) => STATION_BY_ID[id]!);
-}
-
 export interface EngineOptions {
   nowMin: number;
+  /** Kept for API compatibility; the captured timetable is weekday-only. */
   sunday: boolean;
   lines?: LineId[];
 }
 
-export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTrain[] {
-  const result: ActiveTrain[] = [];
-  for (const line of SERVICE_LINES) {
-    // Inter-corridor trains run across both corridors, so they stay visible as
-    // long as either corridor is switched on.
-    const visible =
-      !lines ||
-      lines.includes(line.id) ||
-      (line.id === "inter" && (lines.includes("blue") || lines.includes("green")));
-    if (!visible) continue;
-    for (const direction of [0, 1] as DirectionIndex[]) {
-      const { arrive, depart } = schedule(line, direction);
-      const stations = orderedStations(line, direction);
-      const total = arrive[arrive.length - 1]!;
-      for (const dep of departures(line, sunday)) {
-        const elapsed = (nowMin - dep) * 60;
-        if (elapsed < 0 || elapsed > total) continue;
-        let index = stations.length - 1;
-        let atStation = true;
-        let progress = 0;
-        for (let i = 0; i < stations.length - 1; i++) {
-          const departFrom = depart[i]!;
-          const arriveNext = arrive[i + 1]!;
-          if (elapsed >= arriveNext) continue;
-          index = i;
-          // Hold at the platform, then run the segment in the last
-          // TRAVEL_FRACTION of the interval so movement looks brisk.
-          const window = Math.max(1, arriveNext - departFrom);
-          const runSpan = window * TRAVEL_FRACTION;
-          const runStart = arriveNext - runSpan;
-          if (elapsed <= runStart) {
-            atStation = true;
-          } else {
-            atStation = false;
-            progress = (elapsed - runStart) / runSpan;
-          }
-          break;
-        }
-        const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+/** Scheduled minutes shifted so a run spanning midnight still matches "now". */
+function elapsedWithin(run: TrainRun, nowMin: number): number | null {
+  for (const shift of [0, MINUTES_IN_DAY]) {
+    const now = nowMin + shift;
+    if (now >= run.departMin && now <= run.arriveMin) return now;
+  }
+  return null;
+}
 
-        // Map the direction-ordered segment back to a forward segment index so
-        // the train follows the real track geometry.
-        const segIndex =
-          direction === 0
-            ? Math.min(index, stations.length - 2)
-            : stations.length - 2 - Math.min(index, stations.length - 2);
-        const pos = pointAlongSegment(line.id, segIndex, direction === 0 ? p : 1 - p);
-        result.push({
-          id: `${line.id}-${direction}-${dep}`,
-          line: line.id,
-          direction,
-          departureMin: dep,
-          fromIndex: index,
-          toIndex: Math.min(index + 1, stations.length - 1),
-          progress: p,
-          atStation,
-          lat: pos.lat,
-          lng: pos.lng,
-          bearing: direction === 0 ? pos.bearing : pos.bearing + 180,
-          destinationId: stations[stations.length - 1]!.id,
-          nextStationId: stations[Math.min(index + 1, stations.length - 1)]!.id,
-          currentStationId: stations[index]!.id,
-        });
+export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
+  const result: ActiveTrain[] = [];
+  for (const run of trainRuns()) {
+    if (lines && !lines.includes(run.line)) continue;
+    const now = elapsedWithin(run, nowMin);
+    if (now === null) continue;
+
+    const stops = run.stops;
+    let index = stops.length - 1;
+    let atStation = true;
+    let progress = 0;
+    for (let i = 0; i < stops.length - 1; i++) {
+      const arriveNext = stops[i + 1]!.timeMin;
+      if (now >= arriveNext) continue;
+      index = i;
+      const window = Math.max(0.5, arriveNext - stops[i]!.timeMin);
+      const runSpan = window * TRAVEL_FRACTION;
+      const runStart = arriveNext - runSpan;
+      if (now <= runStart) {
+        atStation = true;
+      } else {
+        atStation = false;
+        progress = (now - runStart) / runSpan;
       }
+      break;
     }
+    const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+    const fromStop = stops[Math.min(index, stops.length - 2)]!;
+    const nextStop = stops[Math.min(index + 1, stops.length - 1)]!;
+    const segIndex = Math.min(fromStop.lineIndex, nextStop.lineIndex);
+    const pos = pointAlongSegment(run.line, segIndex, run.direction === 0 ? p : 1 - p);
+
+    result.push({
+      id: run.id,
+      line: run.line,
+      direction: run.direction,
+      departureMin: run.departMin,
+      fromIndex: index,
+      toIndex: Math.min(index + 1, stops.length - 1),
+      progress: p,
+      atStation,
+      lat: pos.lat,
+      lng: pos.lng,
+      bearing: run.direction === 0 ? pos.bearing : pos.bearing + 180,
+      destinationId: run.destinationId,
+      nextStationId: nextStop.stationId,
+      currentStationId: stops[index]!.stationId,
+      platform: platformFor(stops[index]!.stationId, run.destinationId),
+    });
   }
   return result;
 }
@@ -223,8 +136,10 @@ export interface JourneyTrain {
   destinationId: string;
   boardMin: number;
   etaSeconds: number;
+  platform: number | null;
 }
 
+/** Next trains that actually serve the fromId -> toId leg of a planned trip. */
 export function upcomingJourneyTrains(
   fromId: string,
   toId: string,
@@ -234,108 +149,100 @@ export function upcomingJourneyTrains(
 ): JourneyTrain[] {
   if (fromId === toId) return [];
   const plan = planJourney(fromId, toId, nowMin, sunday);
-  if (!plan) return [];
-  const firstLeg = plan.legs[0];
-  if (!firstLeg) return [];
-  const line = LINE_BY_ID[firstLeg.line]!;
-  const direction = firstLeg.direction;
-  const stations = orderedStations(line, direction);
-  const { depart } = schedule(line, direction);
-  const fromIdx = stations.findIndex((st) => st.id === firstLeg.fromId);
-  if (fromIdx < 0) return [];
-  const boardOffset = depart[fromIdx]! / 60;
-  const destinationId = stations[stations.length - 1]!.id;
+  const leg = plan?.legs[0];
+  if (!leg) return [];
 
-  return departures(line, sunday)
-    .map((dep) => ({
-      line: line.id,
-      direction,
-      destinationId,
-      boardMin: dep + boardOffset,
-      etaSeconds: Math.max(0, Math.round((dep + boardOffset - nowMin) * 60)),
-    }))
-    .filter((t) => t.boardMin >= nowMin - 0.2)
-    .slice(0, limit);
+  const out: JourneyTrain[] = [];
+  for (const run of runsCallingAt(leg.fromId)) {
+    if (run.line !== leg.line) continue;
+    const board = run.stops.find((s) => s.stationId === leg.fromId);
+    const alight = run.stops.find((s) => s.stationId === leg.toId);
+    if (!board || !alight || alight.timeMin <= board.timeMin) continue;
+    if (board.timeMin < nowMin - 0.2) continue;
+    out.push({
+      line: run.line,
+      direction: run.direction,
+      destinationId: run.destinationId,
+      boardMin: board.timeMin,
+      etaSeconds: Math.max(0, Math.round((board.timeMin - nowMin) * 60)),
+      platform: platformFor(leg.fromId, run.destinationId),
+    });
+  }
+  return out.sort((a, b) => a.boardMin - b.boardMin).slice(0, limit);
 }
 
 export function nextArrivals(
   stationId: string,
   nowMin: number,
-  sunday: boolean,
+  _sunday: boolean,
   limit = 3,
 ): Arrival[] {
-  const station = STATION_BY_ID[stationId];
-  if (!station) return [];
-  const out: Arrival[] = [];
-  for (const line of SERVICE_LINES.filter((l) => l.stations.includes(stationId))) {
-    for (const direction of [0, 1] as DirectionIndex[]) {
-      const stations = orderedStations(line, direction);
-      const idx = stations.findIndex((st) => st.id === stationId);
-      if (idx < 0 || idx === stations.length - 1) continue;
-      const { arrive } = schedule(line, direction);
-      const offsetMin = arrive[idx]! / 60;
+  if (!STATION_BY_ID[stationId]) return [];
+  const perDirection = new Map<string, Arrival[]>();
 
-      const upcoming = departures(line, sunday)
-        .map((dep) => dep + offsetMin)
-        .filter((time) => time >= nowMin - 0.2)
-        .slice(0, limit);
-      for (const time of upcoming) {
-        out.push({
-          line: line.id,
-          direction,
-          destinationId: stations[stations.length - 1]!.id,
-          timeMin: time,
-          etaSeconds: Math.max(0, Math.round((time - nowMin) * 60)),
-        });
-      }
-    }
+  for (const run of runsCallingAt(stationId)) {
+    const stop = run.stops.find((s) => s.stationId === stationId);
+    if (!stop) continue;
+    // A train terminating here carries nobody onward.
+    if (stop.stationId === run.destinationId) continue;
+    if (stop.timeMin < nowMin - 0.2) continue;
+    const key = `${run.line}-${run.direction}-${run.destinationId}`;
+    const list = perDirection.get(key) ?? [];
+    if (list.length >= limit) continue;
+    list.push({
+      line: run.line,
+      direction: run.direction,
+      destinationId: run.destinationId,
+      timeMin: stop.timeMin,
+      etaSeconds: Math.max(0, Math.round((stop.timeMin - nowMin) * 60)),
+      platform: platformFor(stationId, run.destinationId),
+    });
+    perDirection.set(key, list);
   }
-  return out.sort((a, b) => a.timeMin - b.timeMin);
+
+  return [...perDirection.values()].flat().sort((a, b) => a.timeMin - b.timeMin);
 }
 
 export function serviceStatus(nowMin: number, sunday: boolean) {
   const running = activeTrains({ nowMin, sunday }).length;
   if (running > 0) return { open: true as const, running, nextFirstMin: null };
-  const firsts = LINES.map((line) => line.service.firstDepartureMin);
-  const nextFirst = Math.min(...firsts);
+  const nextFirst = Math.min(...LINES.map((line) => line.service.firstDepartureMin));
   return { open: false as const, running: 0, nextFirstMin: nextFirst };
 }
 
-/** Direction on `line` needed to travel fromId -> toId, or null if impossible. */
-function directionFor(line: MetroLine, fromId: string, toId: string): DirectionIndex | null {
-  const a = line.stations.indexOf(fromId);
-  const b = line.stations.indexOf(toId);
-  if (a < 0 || b < 0 || a === b) return null;
-  return a < b ? 0 : 1;
+/** Last terminus departure of the service day, minutes from midnight. */
+export function lastDepartureMin(): number {
+  return Math.max(...LINES.map((line) => lineServiceSpan(line.id).lastDepartureMin));
 }
 
+/** Earliest real train on `line` that runs fromId -> toId after `earliestMin`. */
 function legOnLine(
-  line: MetroLine,
+  lineId: LineId,
   fromId: string,
   toId: string,
   earliestMin: number,
-  sunday: boolean,
 ): JourneyLeg | null {
-  const direction = directionFor(line, fromId, toId);
-  if (direction === null) return null;
-  const stations = orderedStations(line, direction);
-  const fromIdx = stations.findIndex((st) => st.id === fromId);
-  const toIdx = stations.findIndex((st) => st.id === toId);
-  const { arrive, depart } = schedule(line, direction);
-  const boardOffset = depart[fromIdx]! / 60;
-  const alightOffset = arrive[toIdx]! / 60;
-
-  const dep = departures(line, sunday).find((d) => d + boardOffset >= earliestMin);
-  if (dep === undefined) return null;
-  return {
-    line: line.id,
-    fromId,
-    toId,
-    boardMin: dep + boardOffset,
-    alightMin: dep + alightOffset,
-    stops: toIdx - fromIdx,
-    direction,
-  };
+  let best: JourneyLeg | null = null;
+  for (const run of runsCallingAt(fromId)) {
+    if (run.line !== lineId) continue;
+    const board = run.stops.find((s) => s.stationId === fromId);
+    const alight = run.stops.find((s) => s.stationId === toId);
+    if (!board || !alight || alight.timeMin <= board.timeMin) continue;
+    if (board.timeMin < earliestMin) continue;
+    if (best && board.timeMin >= best.boardMin) continue;
+    best = {
+      line: run.line,
+      fromId,
+      toId,
+      boardMin: board.timeMin,
+      alightMin: alight.timeMin,
+      stops: Math.abs(alight.lineIndex - board.lineIndex),
+      direction: run.direction,
+      platform: platformFor(fromId, run.destinationId),
+      destinationId: run.destinationId,
+    };
+  }
+  return best;
 }
 
 const INTERCHANGE_IDS = ["chennai-central", "alandur"];
@@ -344,7 +251,7 @@ export function planJourney(
   fromId: string,
   toId: string,
   nowMin: number,
-  sunday: boolean,
+  _sunday: boolean,
 ): JourneyPlan | null {
   if (fromId === toId) return null;
   const from = STATION_BY_ID[fromId];
@@ -352,16 +259,14 @@ export function planJourney(
   if (!from || !to) return null;
 
   const candidates: JourneyPlan[] = [];
+  const linesAt = (id: string) => LINES.filter((l) => l.stations.includes(id));
+  const fromLines = linesAt(fromId);
+  const toLines = linesAt(toId);
 
-  // Every service that stops at a station, including inter-corridor through trains.
-  const servingLines = (id: string) => SERVICE_LINES.filter((l) => l.stations.includes(id));
-  const fromLines = servingLines(fromId);
-  const toLines = servingLines(toId);
-
-  // Direct trips on a shared service (a through train counts as direct).
+  // Direct trips on a shared corridor.
   for (const line of fromLines) {
     if (!line.stations.includes(toId)) continue;
-    const leg = legOnLine(line, fromId, toId, nowMin, sunday);
+    const leg = legOnLine(line.id, fromId, toId, nowMin);
     if (leg) {
       candidates.push({
         legs: [leg],
@@ -377,12 +282,12 @@ export function planJourney(
     if (hub === fromId || hub === toId) continue;
     for (const firstLine of fromLines) {
       if (!firstLine.stations.includes(hub)) continue;
-      const legA = legOnLine(firstLine, fromId, hub, nowMin, sunday);
+      const legA = legOnLine(firstLine.id, fromId, hub, nowMin);
       if (!legA) continue;
       for (const secondLine of toLines) {
         if (secondLine.id === firstLine.id) continue;
         if (!secondLine.stations.includes(hub)) continue;
-        const legB = legOnLine(secondLine, hub, toId, legA.alightMin + 3, sunday);
+        const legB = legOnLine(secondLine.id, hub, toId, legA.alightMin + 3);
         if (!legB) continue;
         candidates.push({
           legs: [legA, legB],
@@ -394,11 +299,8 @@ export function planJourney(
     }
   }
 
-
   if (!candidates.length) return null;
-  return candidates.sort(
-    (a, b) => a.arriveMin - b.arriveMin || a.legs.length - b.legs.length,
-  )[0]!;
+  return candidates.sort((a, b) => a.arriveMin - b.arriveMin || a.legs.length - b.legs.length)[0]!;
 }
 
 /** Great-circle distance in kilometres. */
@@ -440,3 +342,5 @@ export function journeyFare(legs: JourneyLeg[]): number {
   for (const [maxKm, fare] of FARE_SLABS) if (km <= maxKm) return fare;
   return 80;
 }
+
+export { LINE_BY_ID };

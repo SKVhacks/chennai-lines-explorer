@@ -13,9 +13,10 @@ import { StationPanel } from "@/components/metro/StationPanel";
 import { Button } from "@/components/ui/button";
 import { useMetroClock } from "@/hooks/useMetroClock";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { LINE_BY_ID, LINES, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
+import { LINE_BY_ID, pathBetween, stationsBetween, STATION_BY_ID } from "@/lib/metro/data";
 import {
   formatMinutes,
+  lastDepartureMin,
   planJourney,
   serviceStatus,
   upcomingJourneyTrains,
@@ -58,7 +59,7 @@ function LiveMapPage() {
   const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
-  const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
+  const { nowMin, sunday, mounted } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
   // Once the visitor closes the card the map stays where they left it.
@@ -128,9 +129,9 @@ function LiveMapPage() {
   }, [from, to, sunday]);
 
   const upcomingTrains = useMemo(() => {
-    if (!from || !to || from === to) return [];
+    if (!mounted || !from || !to || from === to) return [];
     return upcomingJourneyTrains(from, to, nowMin, sunday, 1);
-  }, [from, to, nowMin, sunday]);
+  }, [mounted, from, to, nowMin, sunday]);
 
   const serviceOpen = useMemo(() => serviceStatus(nowMin, sunday).open, [nowMin, sunday]);
 
@@ -138,8 +139,7 @@ function LiveMapPage() {
   // disappears 10 minutes before the last departure of the day.
   const showTicketButton = useMemo(() => {
     if (!serviceOpen) return false;
-    const lastDeparture = Math.max(...LINES.map((line) => line.service.lastDepartureMin));
-    return nowMin <= lastDeparture - 10;
+    return nowMin <= lastDepartureMin() - 10;
   }, [serviceOpen, nowMin]);
 
 
@@ -292,6 +292,7 @@ function LiveMapPage() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatMinutes(train.boardMin, settings.use24h)}
+                        {train.platform ? ` · ${t("platform", lang)} ${train.platform}` : ""}
                       </p>
                     </div>
                     <span className="shrink-0 text-sm font-semibold tabular-nums">
