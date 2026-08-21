@@ -473,9 +473,15 @@
   background: var(--color-muted);
 }
 
-.maplibregl-ctrl-attrib,
-.maplibregl-ctrl-logo {
-  display: none !important;
+.maplibregl-ctrl-attrib {
+  padding: 2px 6px;
+  border-radius: 4px 0 0 0;
+  background: oklch(from var(--color-card) l c h / 80%);
+  color: var(--color-muted-foreground);
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-foreground);
 }
 
 .maplibregl-marker {
