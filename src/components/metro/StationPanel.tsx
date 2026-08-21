@@ -69,9 +69,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
           const destination = STATION_BY_ID[arrival.destinationId]!;
           // On through (inter-corridor) runs the train ends up on the
           // destination's own corridor, so colour the bar by that.
-          const barLineId = arrival.interCorridor
-            ? (destination.lines.find((l) => l !== "inter") ?? arrival.line)
-            : arrival.line;
+          const barLineId = arrival.destinationLine ?? arrival.line;
           const line = LINE_BY_ID[barLineId] ?? LINE_BY_ID[arrival.line]!;
           const minutes = Math.round(arrival.etaSeconds / 60);
           return (
