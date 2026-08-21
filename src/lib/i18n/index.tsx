@@ -1,7 +1,7 @@
 import type { Lang, Localized } from "../metro/types";
 
 export const STRINGS = {
-  appName: { en: "Chennai Metro Live", ta: "சென்னை மெட்ரோ லைவ்" },
+  appName: { en: "CMRL Live", ta: "CMRL லைவ்" },
   tagline: {
     en: "Timetable-based live train tracker for CMRL",
     ta: "நேர அட்டவணை அடிப்படையிலான CMRL ரயில் கண்காணிப்பு",
