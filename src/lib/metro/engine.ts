@@ -93,7 +93,8 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
       if (now >= arriveNext) continue;
       index = i;
       const window = Math.max(0.5, arriveNext - stops[i]!.timeMin);
-      const runSpan = window * TRAVEL_FRACTION;
+      const ride = stops[i]!.rideSec;
+      const runSpan = ride != null ? Math.min(window, ride / 60) : window * TRAVEL_FRACTION;
       const runStart = arriveNext - runSpan;
       if (now <= runStart) {
         atStation = true;
@@ -103,6 +104,7 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
       }
       break;
     }
+
     const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
     const fromStop = stops[Math.min(index, stops.length - 2)]!;
     const nextStop = stops[Math.min(index + 1, stops.length - 1)]!;
