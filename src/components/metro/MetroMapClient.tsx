@@ -1,8 +1,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-// maplibre-gl bundles its own web worker (inlined as a blob URL by the bundler).
-// Do NOT override it with setWorkerUrl: an emitted .mjs file is loaded as a
-// classic worker in production and fails, which silently kills tiles + layers.
+import { setWorkerUrl } from "maplibre-gl";
+// maplibre resolves its worker relative to its own module URL, which breaks in a
+// bundled build. `?worker&url` makes Vite bundle the worker *with its shared
+// chunk* into one emitted asset, so tiles/layers load on any domain.
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+setWorkerUrl(maplibreWorkerUrl);
 import MapGL, {
+
 
   Layer as MapLayer,
   Marker,
