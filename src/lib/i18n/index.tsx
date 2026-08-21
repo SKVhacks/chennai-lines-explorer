@@ -62,11 +62,15 @@ export const STRINGS = {
   clearRoute: { en: "Clear", ta: "நீக்கு" },
   watermark: {
     en: "Developed by ",
-    ta: "மூலம் உருவாக்கப்பட்டது ",
+    ta: "",
   },
   watermarkHandle: {
     en: "{gadget_vishwa}",
     ta: "{gadget_vishwa}",
+  },
+  watermarkSuffix: {
+    en: "",
+    ta: " மூலம் உருவாக்கப்பட்டது",
   },
   aboutUs: { en: "About us", ta: "எங்களைப் பற்றி" },
   fare: { en: "Fare", ta: "கட்டணம்" },
