@@ -99,11 +99,14 @@ const BLUE_S = BLUE[BLUE.length - 1]!; // airport
 
 /**
  * Service patterns calibrated against Google transit departures observed on a
- * weekday afternoon at Vadapalani (Green) and Saidapet (Blue):
- *   Green southbound  15:26 St. Thomas Mount, 15:33 Airport (inter-corridor)
- *   Green northbound  15:22 from St. Thomas Mount, 15:29 from Airport
- *   Blue  southbound  15:38 Airport, every 7 min
- *   Blue  northbound  15:22 Wimco Nagar Depot, every 7 min
+ * weekday evening (2026-08-21) at Vadapalani (Green) and Saidapet (Blue).
+ * Base headway is 6 min per direction on each corridor; on Green the slots
+ * alternate between the St. Thomas Mount service and the Airport through
+ * service, so each pattern itself repeats every 12 min.
+ *   Green SB @ Vadapalani  18:13:35 Airport (through), 18:19:35 St. Thomas Mount
+ *   Green NB @ Vadapalani  18:25:08 from Airport (through), 18:31:38 from STM
+ *   Blue  SB @ Saidapet    18:12:55 Airport, every 6 min
+ *   Blue  NB @ Saidapet    18:07:58 Wimco Nagar Depot, every 6 min
  */
 const PATTERNS: PatternSpec[] = [
   {
@@ -112,9 +115,8 @@ const PATTERNS: PatternSpec[] = [
     direction: 0,
     seeds: segment("green", GREEN_N, GREEN_S),
     anchorStation: "vadapalani",
-    anchorMin: 15 * 60 + 26 + 15 / 60,
-    slot: 0,
-    slots: 2,
+    anchorMin: 18 * 60 + 19 + 35 / 60,
+    cycleMin: 12,
     firstDepartMin: 291,
     lastDepartMin: 1371,
   },
@@ -125,9 +127,8 @@ const PATTERNS: PatternSpec[] = [
     seeds: join(segment("green", GREEN_N, INTERCHANGE), segment("blue", INTERCHANGE, BLUE_S)),
     interCorridor: true,
     anchorStation: "vadapalani",
-    anchorMin: 15 * 60 + 26 + 15 / 60,
-    slot: 1,
-    slots: 2,
+    anchorMin: 18 * 60 + 13 + 35 / 60,
+    cycleMin: 12,
     firstDepartMin: 298,
     lastDepartMin: 1364,
   },
@@ -137,9 +138,8 @@ const PATTERNS: PatternSpec[] = [
     direction: 1,
     seeds: segment("green", GREEN_S, GREEN_N),
     anchorStation: "vadapalani",
-    anchorMin: 15 * 60 + 22 + 38 / 60,
-    slot: 0,
-    slots: 2,
+    anchorMin: 18 * 60 + 31 + 38 / 60,
+    cycleMin: 12,
     firstDepartMin: 301,
     lastDepartMin: 1377,
   },
@@ -150,9 +150,8 @@ const PATTERNS: PatternSpec[] = [
     seeds: join(segment("blue", BLUE_S, INTERCHANGE), segment("green", INTERCHANGE, GREEN_N)),
     interCorridor: true,
     anchorStation: "vadapalani",
-    anchorMin: 15 * 60 + 22 + 38 / 60,
-    slot: 1,
-    slots: 2,
+    anchorMin: 18 * 60 + 25 + 8 / 60,
+    cycleMin: 12,
     firstDepartMin: 308,
     lastDepartMin: 1370,
   },
@@ -162,9 +161,8 @@ const PATTERNS: PatternSpec[] = [
     direction: 0,
     seeds: segment("blue", BLUE_N, BLUE_S),
     anchorStation: "saidapet",
-    anchorMin: 15 * 60 + 38 + 35 / 60,
-    slot: 0,
-    slots: 1,
+    anchorMin: 18 * 60 + 12 + 55 / 60,
+    cycleMin: 6,
     firstDepartMin: 296,
     lastDepartMin: 1367,
   },
@@ -174,9 +172,8 @@ const PATTERNS: PatternSpec[] = [
     direction: 1,
     seeds: segment("blue", BLUE_S, BLUE_N),
     anchorStation: "saidapet",
-    anchorMin: 15 * 60 + 22 + 58 / 60,
-    slot: 0,
-    slots: 1,
+    anchorMin: 18 * 60 + 7 + 58 / 60,
+    cycleMin: 6,
     firstDepartMin: 291,
     lastDepartMin: 1367,
   },
