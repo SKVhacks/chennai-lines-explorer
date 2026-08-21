@@ -533,50 +533,7 @@ export default function MetroMapClient({
   );
 }
 
-function MapAttribution() {
-  const [expanded, setExpanded] = useState(true);
-  useEffect(() => {
-    if (!expanded) return;
-    const id = window.setTimeout(() => setExpanded(false), 10000);
-    return () => window.clearTimeout(id);
-  }, [expanded]);
 
-  if (!expanded) {
-    return (
-      <button
-        type="button"
-        onClick={() => setExpanded(true)}
-        className="absolute bottom-2 right-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-card/85 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-md"
-        aria-label="Map attribution"
-      >
-        i
-      </button>
-    );
-  }
-
-  return (
-    <div className="absolute bottom-2 right-2 z-10 max-w-[calc(100%-1rem)] rounded-md border border-border/50 bg-card/85 px-2.5 py-1.5 text-[10px] text-muted-foreground shadow-sm backdrop-blur-md">
-      ©{" "}
-      <a
-        href="https://carto.com/"
-        target="_blank"
-        rel="noreferrer"
-        className="text-foreground hover:underline"
-      >
-        CARTO
-      </a>
-      , ©{" "}
-      <a
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noreferrer"
-        className="text-foreground hover:underline"
-      >
-        OpenStreetMap contributors
-      </a>
-    </div>
-  );
-}
 
 function EndpointPin({
   kind,
