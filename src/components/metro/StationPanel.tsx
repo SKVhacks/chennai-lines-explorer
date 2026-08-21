@@ -24,7 +24,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   const facilities = stationFacilities(stationId);
 
   return (
-    <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden ios-material rounded-[18px] border border-border/50 shadow-xl sm:w-80">
+    <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
       <div className="flex items-start justify-between gap-2 border-b border-border p-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-tight">
@@ -40,7 +40,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                     key={key}
                     title={note ? `${label} · ${note}` : label}
                     aria-label={label}
-                    className="flex size-7 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground/80"
+                    className="flex size-7 items-center justify-center rounded-full border border-border bg-background text-foreground"
                   >
                     <Icon className="size-3.5" aria-hidden />
                   </li>
@@ -72,7 +72,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
           return (
             <div
               key={`${arrival.line}-${arrival.direction}-${arrival.timeMin}-${index}`}
-              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/60 p-3"
+              className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
             >
               <span
                 className="h-8 w-1.5 shrink-0 rounded-full"
