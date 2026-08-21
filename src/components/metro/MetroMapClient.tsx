@@ -300,6 +300,8 @@ export default function MetroMapClient({
       map.flyTo({
         center: [focus.lng, focus.lat],
         zoom: focus.zoom ?? 15,
+        bearing: 0,
+        pitch: 0,
         offset: [0, -(0.5 - 0.35) * height],
         duration: 1100,
         essential: true,
