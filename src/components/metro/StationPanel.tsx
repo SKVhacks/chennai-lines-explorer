@@ -21,17 +21,33 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
 
   const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
   const status = serviceStatus(nowMin, sunday);
+  const facilities = stationFacilities(stationId);
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden ios-material rounded-[18px] border border-border/50 shadow-xl sm:w-80">
       <div className="flex items-start justify-between gap-2 border-b border-border p-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            {station.interchange ? t("interchange", lang) : t("station", lang)} · {station.code}
-          </p>
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-tight">
             {localized(station.name, lang)}
           </h2>
+          {facilities.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {facilities.map(({ key, note, meta }) => {
+                const Icon = meta.icon;
+                const label = localized(meta.label, lang);
+                return (
+                  <li
+                    key={key}
+                    title={note ? `${label} · ${note}` : label}
+                    aria-label={label}
+                    className="flex size-7 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground/80"
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("close", lang)}>
           <X className="size-4" />
