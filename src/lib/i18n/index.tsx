@@ -61,8 +61,8 @@ export const STRINGS = {
   routeHighlighted: { en: "Route highlighted", ta: "வழி காட்டப்பட்டது" },
   clearRoute: { en: "Clear", ta: "நீக்கு" },
   watermark: {
-    en: "Not by CMRL · Built by Vishwa",
-    ta: "CMRL அல்ல · விஷ்வா உருவாக்கியது",
+    en: "Developed by {gadget_vishwa}",
+    ta: "{gadget_vishwa} மூலம் உருவாக்கப்பட்டது",
   },
   aboutUs: { en: "About us", ta: "எங்களைப் பற்றி" },
   fare: { en: "Fare", ta: "கட்டணம்" },

@@ -62,7 +62,7 @@ export function BottomDock() {
           {t("planner", lang)}
         </Link>
       </nav>
-      <p className="text-center text-[10px] leading-tight text-muted-foreground">
+      <p className="text-center text-[10px] leading-tight text-brand-pink">
         {t("watermark", lang)}
       </p>
     </div>
