@@ -4,7 +4,7 @@ import { setWorkerUrl } from "maplibre-gl";
 // bundler emit it as a real asset so production builds don't 404 on the worker.
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
-maplibregl.setWorkerUrl(maplibreWorkerUrl);
+setWorkerUrl(maplibreWorkerUrl);
 import MapGL, {
   Layer as MapLayer,
   Marker,
