@@ -220,9 +220,27 @@ function JourneyPage() {
                         </>
                       )}
                       {index < plan.legs.length - 1 && (
-                        <p className="text-xs font-medium text-amber-500">
-                          {t("changeAt", lang)} {localized(STATION_BY_ID[leg.toId]!.name, lang)}
-                        </p>
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-background/50 px-2.5 py-2">
+                          <div className="flex items-center gap-1">
+                            <span
+                              className="h-4 w-1 rounded-full"
+                              style={{ backgroundColor: line.hex }}
+                              aria-hidden
+                            />
+                            <span className="text-[10px] text-muted-foreground">→</span>
+                            <span
+                              className="h-4 w-1 rounded-full"
+                              style={{
+                                backgroundColor: LINE_BY_ID[plan.legs[index + 1]!.line]!.hex,
+                              }}
+                              aria-hidden
+                            />
+                          </div>
+                          <p className="text-xs font-medium text-foreground">
+                            {t("changeAt", lang)}{" "}
+                            {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                          </p>
+                        </div>
                       )}
                     </div>
                   </li>
