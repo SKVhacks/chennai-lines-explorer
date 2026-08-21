@@ -80,7 +80,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
-                  {t("towards", lang)} {localized(destination.name, lang)}
+                  {localized(destination.name, lang)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatMinutes(arrival.timeMin, settings.use24h)}
