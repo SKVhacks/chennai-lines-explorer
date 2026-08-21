@@ -23,7 +23,7 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white shadow-sm">
           <img src={logoAsset.url} alt="CMRL logo" className="size-6 object-contain" />
         </span>
-        <span className="text-lg font-bold tracking-tight">{t("appName", lang)}</span>
+        <span className="text-lg font-semibold tracking-tight">{t("appName", lang)}</span>
       </Link>
 
 
