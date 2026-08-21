@@ -17,6 +17,8 @@ import { useAboutOverlay } from "@/lib/about";
 import type { Lang, LineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
+import { ReportFullScreen } from "./ReportSheet";
+
 
 function SegmentGroup<T extends string>({
   value,
