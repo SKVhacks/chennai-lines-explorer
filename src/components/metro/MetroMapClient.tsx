@@ -458,9 +458,20 @@ export default function MetroMapClient({
             <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
               <span
                 className="inline-block size-2.5 rounded-full"
-                style={{ backgroundColor: LINE_BY_ID[selectedTrain.line]!.hex }}
+                style={{
+                  backgroundColor: (LINE_BY_ID[selectedTrain.currentLine] ??
+                    LINE_BY_ID[selectedTrain.line]!).hex,
+                }}
               />
-              {localized(LINE_BY_ID[selectedTrain.line]!.name, lang)}
+              {localized(
+                (LINE_BY_ID[selectedTrain.currentLine] ?? LINE_BY_ID[selectedTrain.line]!).name,
+                lang,
+              )}
+              {selectedTrain.interCorridor ? (
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  Inter-corridor
+                </span>
+              ) : null}
             </p>
             <p className="mt-1 text-sm">
               {t("towards", lang)}:{" "}
