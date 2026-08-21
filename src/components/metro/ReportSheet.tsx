@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { REPORT_FORM_URL } from "@/lib/report";
 
-/** Full-screen report page with an embedded Airtable form (no backend required). */
+/** Full-screen report page linking to a public Google Form (no backend required). */
 export function ReportFullScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { settings } = useSettings();
   const lang = settings.lang;
