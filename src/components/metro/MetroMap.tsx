@@ -13,6 +13,8 @@ interface Props {
   highlight?: RouteHighlight | null;
   userLocation?: { lat: number; lng: number } | null;
   focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
+  /** Increment to reset the map bearing/pitch so north is at the top. */
+  resetNorthNonce?: number;
 }
 
 
