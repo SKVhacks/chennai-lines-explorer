@@ -137,6 +137,7 @@ export default function MetroMapClient({
   highlight,
   userLocation,
   focus,
+  resetNorthNonce,
 }: Props) {
   const { settings } = useSettings();
   const lang = settings.lang;
