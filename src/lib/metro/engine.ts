@@ -119,6 +119,7 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
     // Inter-corridor trains switch line mid-run, so the segment is described by
     // the stop the train just left, not by the run's originating corridor.
     const segLine = fromStop.nextLine ?? fromStop.line;
+    if (lines && !lines.includes(segLine)) continue;
     const fromIdx = fromStop.nextLineIndex ?? fromStop.lineIndex;
     const toIdx = nextStop.lineIndex;
     const forward = toIdx > fromIdx;
