@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { LINE_BY_ID, STATION_BY_ID } from "@/lib/metro/data";
 import { formatMinutes, nextArrivals, serviceStatus } from "@/lib/metro/engine";
+import { stationFacilities } from "@/lib/metro/facilities";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/button";
