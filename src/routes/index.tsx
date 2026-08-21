@@ -59,7 +59,7 @@ function LiveMapPage() {
   const router = useRouter();
   const { from, to } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(null);
-  const { nowMin, sunday } = useMetroClock(settings.smoothAnimation, null);
+  const { nowMin, sunday, mounted } = useMetroClock(settings.smoothAnimation, null);
   const { position, status: locStatus, nearest, locate, permission } = useUserLocation();
   const [askedLocation, setAskedLocation] = useState(false);
   // Once the visitor closes the card the map stays where they left it.
@@ -129,9 +129,9 @@ function LiveMapPage() {
   }, [from, to, sunday]);
 
   const upcomingTrains = useMemo(() => {
-    if (!from || !to || from === to) return [];
+    if (!mounted || !from || !to || from === to) return [];
     return upcomingJourneyTrains(from, to, nowMin, sunday, 1);
-  }, [from, to, nowMin, sunday]);
+  }, [mounted, from, to, nowMin, sunday]);
 
   const serviceOpen = useMemo(() => serviceStatus(nowMin, sunday).open, [nowMin, sunday]);
 
