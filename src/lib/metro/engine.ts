@@ -221,6 +221,7 @@ export function nextArrivals(
       timeMin: stop.timeMin,
       etaSeconds: Math.max(0, Math.round((stop.timeMin - nowMin) * 60)),
       platform: platformFor(stationId, run.destinationId),
+      interCorridor: run.interCorridor === true,
     });
     perDirection.set(key, list);
   }
