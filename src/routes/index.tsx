@@ -65,6 +65,7 @@ function LiveMapPage() {
   // Once the visitor closes the card the map stays where they left it.
   const [followNearest, setFollowNearest] = useState(true);
   const [focusNonce, setFocusNonce] = useState(0);
+  const [resetNorthNonce, setResetNorthNonce] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
