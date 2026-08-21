@@ -156,6 +156,8 @@ export interface JourneyTrain {
   boardMin: number;
   etaSeconds: number;
   platform: number | null;
+  /** True when the run switches corridor at the interchange. */
+  interCorridor: boolean;
 }
 
 /** Next trains that actually serve the fromId -> toId leg of a planned trip. */
