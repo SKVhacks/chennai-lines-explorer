@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STATIONS } from "@/lib/metro/data";
 
 export interface UserPosition {
@@ -31,6 +31,17 @@ export function useUserLocation() {
   const [position, setPosition] = useState<UserPosition | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [permission, setPermission] = useState<Permission>("unknown");
+  /** Set once we have consent, so a continuous watch can start. */
+  const [tracking, setTracking] = useState(false);
+  const lastRef = useRef<UserPosition | null>(null);
+
+  /** Ignore GPS jitter: only commit a move of >= 20 m. */
+  const commit = useCallback((next: UserPosition) => {
+    const last = lastRef.current;
+    if (last && distanceM(last, next) < 20) return;
+    lastRef.current = next;
+    setPosition(next);
+  }, []);
 
   const locate = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -40,17 +51,42 @@ export function useUserLocation() {
     setStatus("locating");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        commit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setStatus("ready");
         setPermission("granted");
+        setTracking(true);
       },
       () => {
         setStatus("denied");
         setPermission("denied");
+        setTracking(false);
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 },
     );
-  }, []);
+  }, [commit]);
+
+  // Continuous GPS: keeps the nearest station and its arrivals in sync as the
+  // visitor moves. Only runs after permission is granted.
+  useEffect(() => {
+    if (!tracking) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        commit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setStatus("ready");
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setStatus("denied");
+          setPermission("denied");
+          setTracking(false);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 5_000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [tracking, commit]);
+
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
