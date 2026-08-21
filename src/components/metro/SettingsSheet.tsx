@@ -170,7 +170,20 @@ export function SettingsSheet() {
               <span className="flex-1 text-[15px]">{t("aboutUs", lang)}</span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setReportOpen(true);
+              }}
+              className="ios-row w-full text-left"
+            >
+              <Flag className="size-4 text-muted-foreground" />
+              <span className="flex-1 text-[15px]">{t("report", lang)}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </button>
           </div>
+
 
           <p className="text-center text-[10px] text-muted-foreground">{t("watermark", lang)}</p>
         </div>
