@@ -68,6 +68,8 @@ export const STRINGS = {
   fare: { en: "Fare", ta: "கட்டணம்" },
   fareNote: { en: "Indicative single-journey token fare", ta: "ஒரு பயண டோக்கன் கட்டணம் (தோராயம்)" },
   bookTicket: { en: "Book ticket", ta: "டிக்கெட் வாங்க" },
+  showDetails: { en: "Show details", ta: "விவரங்களைக் காட்டு" },
+  hideDetails: { en: "Hide details", ta: "விவரங்களை மறை" },
   planner: { en: "Planner", ta: "திட்டம்" },
   nearbyStation: { en: "Nearest station", ta: "அருகிலுள்ள நிலையம்" },
   nearest: { en: "Nearest", ta: "அருகில்" },
