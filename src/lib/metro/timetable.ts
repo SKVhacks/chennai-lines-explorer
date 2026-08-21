@@ -164,7 +164,6 @@ function dedupeAtInterchange(runs: TrainRun[]): TrainRun[] {
       delete last.rideSec;
       r.arriveMin = last.timeMin;
       r.destinationId = last.stationId;
-      break;
     }
   }
   return runs;
