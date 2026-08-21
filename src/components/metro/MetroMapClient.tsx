@@ -300,6 +300,8 @@ export default function MetroMapClient({
       map.flyTo({
         center: [focus.lng, focus.lat],
         zoom: focus.zoom ?? 15,
+        bearing: 0,
+        pitch: 0,
         offset: [0, -(0.5 - 0.35) * height],
         duration: 1100,
         essential: true,
@@ -320,9 +322,13 @@ export default function MetroMapClient({
     const map = mapRef.current;
     if (!map) return;
     appliedNorth.current = resetNorthNonce;
+    // A pending fly-to already includes bearing/pitch 0; jumping here would
+    // cancel that animation, so leave a moving map alone.
+    if (map.isMoving()) return;
     map.setBearing(0);
     map.setPitch(0);
   }, [resetNorthNonce]);
+
 
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
