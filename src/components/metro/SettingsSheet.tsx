@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Info, Settings } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Info, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -17,6 +17,8 @@ import { useAboutOverlay } from "@/lib/about";
 import type { Lang, LineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
+import { ReportFullScreen } from "./ReportSheet";
+
 
 function SegmentGroup<T extends string>({
   value,
@@ -50,6 +52,8 @@ export function SettingsSheet() {
   const lang = settings.lang;
   const { open: aboutOpen, setOpen: setAboutOpen } = useAboutOverlay();
   const [open, setOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+
 
   const toggleLine = (line: LineId, on: boolean) => {
     const next = on
@@ -170,7 +174,20 @@ export function SettingsSheet() {
               <span className="flex-1 text-[15px]">{t("aboutUs", lang)}</span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setReportOpen(true);
+              }}
+              className="ios-row w-full text-left"
+            >
+              <Flag className="size-4 text-muted-foreground" />
+              <span className="flex-1 text-[15px]">{t("report", lang)}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </button>
           </div>
+
 
           <p className="text-center text-[10px] text-muted-foreground">{t("watermark", lang)}</p>
         </div>
@@ -178,6 +195,8 @@ export function SettingsSheet() {
       </SheetContent>
 
       <AboutFullScreen open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <ReportFullScreen open={reportOpen} onClose={() => setReportOpen(false)} />
+
     </Sheet>
   );
 }
