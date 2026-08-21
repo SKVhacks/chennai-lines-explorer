@@ -10,7 +10,7 @@ import { useAboutOverlay } from "@/lib/about";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/cmrl-logo.png.asset.json";
 
-const CMRL_TICKETS = "https://chennaimetrorail.org/tickets/";
+const CMRL_TICKETS = "https://tickets.chennaimetrorail.org/onlineticket";
 
 /** Floating iOS-style top bar: logo on the left, settings on the right. */
 export function FloatingTopBar({ children }: { children?: React.ReactNode }) {

@@ -10,10 +10,10 @@ interface FacilityMeta {
 /** Facilities shown in the station card, in display order. */
 export const FACILITY_META: Record<string, FacilityMeta> = {
   feedingRoom: { icon: Baby, label: { en: "Feeding room", ta: "பாலூட்டும் அறை" } },
-  restRoom: { icon: Toilet, label: { en: "Rest room", ta: "கழிவறை" } },
+  wheelChair: { icon: Accessibility, label: { en: "Wheel chair", ta: "சக்கர நாற்காலி" } },
   drinkingWater: { icon: Droplet, label: { en: "Drinking water", ta: "குடிநீர்" } },
   atm: { icon: Banknote, label: { en: "ATM", ta: "ஏடிஎம்" } },
-  wheelChair: { icon: Accessibility, label: { en: "Wheel chair", ta: "சக்கர நாற்காலி" } },
+  restRoom: { icon: Toilet, label: { en: "Rest room", ta: "கழிவறை" } },
 };
 
 const ALLOWED_KEYS = new Set(Object.keys(FACILITY_META));
