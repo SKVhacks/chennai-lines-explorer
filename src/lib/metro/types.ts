@@ -41,6 +41,10 @@ export interface ServiceSpec {
 export interface ActiveTrain {
   id: string;
   line: LineId;
+  /** Corridor the train is physically on right now (differs on inter-corridor runs). */
+  currentLine: LineId;
+  /** True when the run switches corridor at the interchange. */
+  interCorridor: boolean;
   direction: DirectionIndex;
   /** Departure time from the origin terminus, minutes from midnight. */
   departureMin: number;
