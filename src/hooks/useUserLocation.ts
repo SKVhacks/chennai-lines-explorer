@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STATIONS } from "@/lib/metro/data";
 
 export interface UserPosition {
@@ -31,6 +31,16 @@ export function useUserLocation() {
   const [position, setPosition] = useState<UserPosition | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [permission, setPermission] = useState<Permission>("unknown");
+  const [watching, setWatching] = useState(false);
+  const lastRef = useRef<UserPosition | null>(null);
+
+  /** Ignore GPS jitter: only commit a move of 15 m or more. */
+  const commit = useCallback((next: UserPosition) => {
+    const prev = lastRef.current;
+    if (prev && distanceM(prev, next) < 15) return;
+    lastRef.current = next;
+    setPosition(next);
+  }, []);
 
   const locate = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -40,9 +50,10 @@ export function useUserLocation() {
     setStatus("locating");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        commit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setStatus("ready");
         setPermission("granted");
+        setWatching(true);
       },
       () => {
         setStatus("denied");
@@ -50,7 +61,29 @@ export function useUserLocation() {
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 },
     );
-  }, []);
+  }, [commit]);
+
+  // Continuous tracking: keeps the nearest station and its arrivals in sync as the user moves.
+  useEffect(() => {
+    if (!watching) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        commit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setStatus("ready");
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setStatus("denied");
+          setPermission("denied");
+          setWatching(false);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 5_000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [watching, commit]);
+
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
