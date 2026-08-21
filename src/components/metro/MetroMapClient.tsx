@@ -1,12 +1,11 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import Map, {
+import MapGL, {
   Layer,
   Marker,
   Source,
   type MapLayerMouseEvent,
   type MapRef,
 } from "react-map-gl/maplibre";
-import type { LngLatBoundsLike } from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
@@ -61,16 +60,24 @@ const STYLE_LIGHT = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.js
 const STYLE_DARK = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
 /** Pan limit: the metro corridors themselves, so the map stays on the network. */
-const NETWORK_BOUNDS: LngLatBoundsLike = (() => {
+const NETWORK_BOUNDS: [number, number, number, number] = (() => {
   const pts = LINES.flatMap((line) => linePath(line.id));
   const lats = pts.map((p) => p[0]);
   const lngs = pts.map((p) => p[1]);
   const pad = 0.2;
   return [
-    [Math.min(...lngs) - pad, Math.min(...lats) - pad],
-    [Math.max(...lngs) + pad, Math.max(...lats) + pad],
+    Math.min(...lngs) - pad,
+    Math.min(...lats) - pad,
+    Math.max(...lngs) + pad,
+    Math.max(...lats) + pad,
   ];
 })();
+
+type StationFeature = {
+  type: "Feature";
+  properties: Record<string, string | number>;
+  geometry: { type: "Point"; coordinates: [number, number] };
+};
 
 const STATION_LAYER = "metro-stations";
 const STATION_LABEL_LAYER = "metro-station-labels";
@@ -142,7 +149,7 @@ export default function MetroMapClient({
   );
 
   const routeInterchanges = useMemo(() => {
-    const map = new Map<string, RouteInterchange>();
+    const map = new global.Map<string, RouteInterchange>();
     for (const ic of highlight?.interchanges ?? []) map.set(ic.stationId, ic);
     return map;
   }, [highlight]);
@@ -180,7 +187,7 @@ export default function MetroMapClient({
 
   const stationGeo = useMemo(() => {
     const seen = new Set<string>();
-    const features: GeoJSON.Feature[] = [];
+    const features: StationFeature[] = [];
     for (const line of visibleLines) {
       for (const station of lineStations(line.id)) {
         if (seen.has(station.id)) continue;
@@ -287,7 +294,7 @@ export default function MetroMapClient({
 
   return (
     <div className="relative h-full w-full">
-      <Map
+      <MapGL
         ref={mapRef}
         mapStyle={dark ? STYLE_DARK : STYLE_LIGHT}
         initialViewState={{ longitude: 80.24, latitude: 13.06, zoom: 11 }}
@@ -499,7 +506,7 @@ export default function MetroMapClient({
             </div>
           </Marker>
         ) : null}
-      </Map>
+      </MapGL>
     </div>
   );
 }
