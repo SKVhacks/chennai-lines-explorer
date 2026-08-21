@@ -529,6 +529,7 @@ export default function MetroMapClient({
           </Marker>
         ) : null}
       </MapGL>
+      <MapAttribution />
     </div>
   );
 }
