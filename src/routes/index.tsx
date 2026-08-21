@@ -220,10 +220,7 @@ function LiveMapPage() {
 
             <span className="truncate">
               {nearest ? (
-                <>
-                  <span className="text-muted-foreground">{t("nearest", lang)}</span>
-                  <span className="font-semibold"> {localized(nearest.station.name, lang)}</span>
-                </>
+                <span className="font-semibold">{localized(nearest.station.name, lang)}</span>
               ) : locStatus === "locating" ? (
                 t("locating", lang)
               ) : (
