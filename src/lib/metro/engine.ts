@@ -108,8 +108,14 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
     const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
     const fromStop = stops[Math.min(index, stops.length - 2)]!;
     const nextStop = stops[Math.min(index + 1, stops.length - 1)]!;
-    const segIndex = Math.min(fromStop.lineIndex, nextStop.lineIndex);
-    const pos = pointAlongSegment(run.line, segIndex, run.direction === 0 ? p : 1 - p);
+    // Inter-corridor trains switch line mid-run, so the segment is described by
+    // the stop the train just left, not by the run's originating corridor.
+    const segLine = fromStop.nextLine ?? fromStop.line;
+    const fromIdx = fromStop.nextLineIndex ?? fromStop.lineIndex;
+    const toIdx = nextStop.lineIndex;
+    const forward = toIdx > fromIdx;
+    const segIndex = Math.min(fromIdx, toIdx);
+    const pos = pointAlongSegment(segLine, segIndex, forward ? p : 1 - p);
 
     result.push({
       id: run.id,
@@ -122,7 +128,7 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
       atStation,
       lat: pos.lat,
       lng: pos.lng,
-      bearing: run.direction === 0 ? pos.bearing : pos.bearing + 180,
+      bearing: forward ? pos.bearing : pos.bearing + 180,
       destinationId: run.destinationId,
       nextStationId: nextStop.stationId,
       currentStationId: stops[index]!.stationId,
