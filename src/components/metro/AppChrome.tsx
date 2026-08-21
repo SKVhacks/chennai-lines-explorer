@@ -14,9 +14,6 @@ const CMRL_TICKETS = "https://tickets.chennaimetrorail.org/onlineticket";
 
 /** Floating iOS-style top bar: logo on the left, settings on the right. */
 export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
-  const { settings } = useSettings();
-  const lang = settings.lang;
-
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-center justify-between p-3">
       <Link to="/" className="pointer-events-auto flex h-11 items-center gap-1">
