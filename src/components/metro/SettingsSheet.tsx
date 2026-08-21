@@ -195,6 +195,8 @@ export function SettingsSheet() {
       </SheetContent>
 
       <AboutFullScreen open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <ReportFullScreen open={reportOpen} onClose={() => setReportOpen(false)} />
+
     </Sheet>
   );
 }
