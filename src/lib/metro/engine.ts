@@ -190,6 +190,7 @@ export function upcomingJourneyTrains(
       boardMin: board.timeMin,
       etaSeconds: Math.max(0, Math.round((board.timeMin - nowMin) * 60)),
       platform: platformFor(leg.fromId, run.destinationId),
+      interCorridor: run.interCorridor === true,
     });
   }
   return out.sort((a, b) => a.boardMin - b.boardMin).slice(0, limit);
