@@ -1,4 +1,4 @@
-export type LineId = "blue" | "green";
+export type LineId = "blue" | "green" | "inter";
 
 export type Lang = "en" | "ta";
 
