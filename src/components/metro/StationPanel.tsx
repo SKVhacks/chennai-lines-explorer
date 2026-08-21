@@ -66,8 +66,13 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
         )}
 
         {arrivals.map((arrival, index) => {
-          const line = LINE_BY_ID[arrival.line]!;
           const destination = STATION_BY_ID[arrival.destinationId]!;
+          // On through (inter-corridor) runs the train ends up on the
+          // destination's own corridor, so colour the bar by that.
+          const barLineId = arrival.interCorridor
+            ? (destination.lines.find((l) => l !== "inter") ?? arrival.line)
+            : arrival.line;
+          const line = LINE_BY_ID[barLineId] ?? LINE_BY_ID[arrival.line]!;
           const minutes = Math.round(arrival.etaSeconds / 60);
           return (
             <div
@@ -76,8 +81,9 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
             >
               <span
                 className="h-8 w-1.5 shrink-0 rounded-full"
-                style={{ backgroundColor: arrival.interCorridor ? "var(--line-blue)" : line.hex }}
+                style={{ backgroundColor: line.hex }}
               />
+
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
                   {localized(destination.name, lang)}
