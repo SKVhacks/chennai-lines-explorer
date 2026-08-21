@@ -313,6 +313,17 @@ export default function MetroMapClient({
     return () => window.clearTimeout(id);
   }, [focus, focusSignature]);
 
+  // Reset bearing/pitch so north stays at the top of the display.
+  const appliedNorth = useRef<number | null>(null);
+  useEffect(() => {
+    if (resetNorthNonce == null || appliedNorth.current === resetNorthNonce) return;
+    const map = mapRef.current;
+    if (!map) return;
+    appliedNorth.current = resetNorthNonce;
+    map.setBearing(0);
+    map.setPitch(0);
+  }, [resetNorthNonce]);
+
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
       // Ignore the click that bubbles from a train dwelling here.
