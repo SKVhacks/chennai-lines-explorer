@@ -1,6 +1,12 @@
 import { LINES, LINE_BY_ID, STATION_BY_ID, pathBetween, pointAlongSegment } from "./data";
 import { platformFor } from "./platforms";
-import { lineServiceSpan, runsCallingAt, trainRuns, type TrainRun } from "./timetable";
+import {
+  lineServiceSpan,
+  runsCallingAt,
+  sameCorridorSpan,
+  trainRuns,
+  type TrainRun,
+} from "./timetable";
 import type {
   ActiveTrain,
   Arrival,
@@ -108,8 +114,14 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
     const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
     const fromStop = stops[Math.min(index, stops.length - 2)]!;
     const nextStop = stops[Math.min(index + 1, stops.length - 1)]!;
-    const segIndex = Math.min(fromStop.lineIndex, nextStop.lineIndex);
-    const pos = pointAlongSegment(run.line, segIndex, run.direction === 0 ? p : 1 - p);
+    // Inter-corridor trains switch line mid-run, so the segment is described by
+    // the stop the train just left, not by the run's originating corridor.
+    const segLine = fromStop.nextLine ?? fromStop.line;
+    const fromIdx = fromStop.nextLineIndex ?? fromStop.lineIndex;
+    const toIdx = nextStop.lineIndex;
+    const forward = toIdx > fromIdx;
+    const segIndex = Math.min(fromIdx, toIdx);
+    const pos = pointAlongSegment(segLine, segIndex, forward ? p : 1 - p);
 
     result.push({
       id: run.id,
@@ -122,7 +134,7 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
       atStation,
       lat: pos.lat,
       lng: pos.lng,
-      bearing: run.direction === 0 ? pos.bearing : pos.bearing + 180,
+      bearing: forward ? pos.bearing : pos.bearing + 180,
       destinationId: run.destinationId,
       nextStationId: nextStop.stationId,
       currentStationId: stops[index]!.stationId,
@@ -157,9 +169,12 @@ export function upcomingJourneyTrains(
   const out: JourneyTrain[] = [];
   for (const run of runsCallingAt(leg.fromId)) {
     if (run.line !== leg.line) continue;
-    const board = run.stops.find((s) => s.stationId === leg.fromId);
-    const alight = run.stops.find((s) => s.stationId === leg.toId);
-    if (!board || !alight || alight.timeMin <= board.timeMin) continue;
+    const bi = run.stops.findIndex((s) => s.stationId === leg.fromId);
+    const ai = run.stops.findIndex((s) => s.stationId === leg.toId);
+    if (bi < 0 || ai < 0 || !sameCorridorSpan(run, bi, ai)) continue;
+    const board = run.stops[bi]!;
+    const alight = run.stops[ai]!;
+    if (alight.timeMin <= board.timeMin) continue;
     if (board.timeMin < nowMin - 0.2) continue;
     out.push({
       line: run.line,
@@ -227,9 +242,12 @@ function legOnLine(
   let best: JourneyLeg | null = null;
   for (const run of runsCallingAt(fromId)) {
     if (run.line !== lineId) continue;
-    const board = run.stops.find((s) => s.stationId === fromId);
-    const alight = run.stops.find((s) => s.stationId === toId);
-    if (!board || !alight || alight.timeMin <= board.timeMin) continue;
+    const bi = run.stops.findIndex((s) => s.stationId === fromId);
+    const ai = run.stops.findIndex((s) => s.stationId === toId);
+    if (bi < 0 || ai < 0 || !sameCorridorSpan(run, bi, ai)) continue;
+    const board = run.stops[bi]!;
+    const alight = run.stops[ai]!;
+    if (alight.timeMin <= board.timeMin) continue;
     if (board.timeMin < earliestMin) continue;
     if (best && board.timeMin >= best.boardMin) continue;
     best = {
