@@ -86,7 +86,9 @@ function elapsedWithin(run: TrainRun, nowMin: number): number | null {
 export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
   const result: ActiveTrain[] = [];
   for (const run of trainRuns()) {
-    if (lines && !lines.includes(run.line)) continue;
+    // Inter-corridor runs travel on both corridors, so keep them when either
+    // corridor is visible; the segment check below decides the drawn colour.
+    if (lines && !run.stops.some((s) => lines.includes(s.line))) continue;
     const now = elapsedWithin(run, nowMin);
     if (now === null) continue;
 
