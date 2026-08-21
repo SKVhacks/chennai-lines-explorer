@@ -440,52 +440,29 @@ export default function MetroMapClient({
 
       {selectedTrain ? (
         <TrainCardAnchor lat={selectedTrain.lat} lng={selectedTrain.lng}>
-          <div className="relative rounded-3xl border border-border/60 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="relative rounded-2xl border border-border/60 bg-card/95 p-3 shadow-2xl backdrop-blur-xl">
             <button
               type="button"
               aria-label={t("close", lang)}
               onClick={() => setSelectedTrainId(null)}
-              className="absolute right-3 top-3 rounded-full p-1 text-muted-foreground hover:bg-muted"
+              className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-muted"
             >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              {t("trainDetails", lang)}
+            <p className="pr-5 text-xs font-semibold">
+              {t("towards", lang)}: {" "}
+              {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
             </p>
-            <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
-              <span
-                className="inline-block size-2.5 rounded-full"
-                style={{
-                  backgroundColor: (LINE_BY_ID[selectedTrain.currentLine] ??
-                    LINE_BY_ID[selectedTrain.line]!).hex,
-                }}
-              />
-              {localized(
-                (LINE_BY_ID[selectedTrain.currentLine] ?? LINE_BY_ID[selectedTrain.line]!).name,
-                lang,
-              )}
-              {selectedTrain.interCorridor ? (
-                <span className="rounded-full bg-[var(--line-blue)] px-2 py-0.5 text-[10px] font-semibold text-white">
-                  Inter-corridor
-                </span>
-              ) : null}
-            </p>
-            <p className="mt-1 text-sm">
-              {t("towards", lang)}:{" "}
-              <strong>
-                {localized(STATION_BY_ID[selectedTrain.destinationId]!.name, lang)}
-              </strong>
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {selectedTrain.atStation
                 ? `${t("atStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.currentStationId]!.name, lang)}`
                 : `${t("nextStation", lang)}: ${localized(STATION_BY_ID[selectedTrain.nextStationId]!.name, lang)}`}
             </p>
             {selectedTrain.platform ? (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("platform", lang)}: <strong>{selectedTrain.platform}</strong>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t("platform", lang)}: <span className="font-medium">{selectedTrain.platform}</span>
               </p>
             ) : null}
           </div>
