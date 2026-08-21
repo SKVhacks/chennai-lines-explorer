@@ -348,22 +348,22 @@ export function journeyDistanceKm(legs: JourneyLeg[]): number {
   return km;
 }
 
-/** CMRL single-journey token fare slabs (indicative, in rupees). */
+/**
+ * CMRL single-journey token fare slabs (published chart): 0-2 km ₹10,
+ * 2-5 km ₹20, 5-12 km ₹30, 12-21 km ₹40, above 21 km ₹50 (network maximum).
+ */
 const FARE_SLABS: [number, number][] = [
   [2, 10],
   [5, 20],
-  [8, 30],
-  [12, 40],
-  [16, 50],
-  [21, 60],
-  [26, 70],
+  [12, 30],
+  [21, 40],
 ];
 
 /** Estimated single-journey fare for a planned trip, in rupees. */
 export function journeyFare(legs: JourneyLeg[]): number {
   const km = journeyDistanceKm(legs);
   for (const [maxKm, fare] of FARE_SLABS) if (km <= maxKm) return fare;
-  return 80;
+  return 50;
 }
 
 export { LINE_BY_ID };
