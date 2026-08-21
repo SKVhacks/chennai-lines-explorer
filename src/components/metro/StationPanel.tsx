@@ -40,7 +40,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                     key={key}
                     title={note ? `${label} · ${note}` : label}
                     aria-label={label}
-                    className="flex size-7 items-center justify-center rounded-full border border-border bg-background text-foreground"
+                    className="flex size-7 items-center justify-center rounded-full border border-border bg-background text-primary"
                   >
                     <Icon className="size-3.5" aria-hidden />
                   </li>
