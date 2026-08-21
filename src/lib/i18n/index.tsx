@@ -96,7 +96,17 @@ export const STRINGS = {
   origin: { en: "Origin", ta: "தொடக்கம்" },
   destination: { en: "Destination", ta: "இலக்கு" },
   away: { en: "away", ta: "தூரம்" },
+  report: { en: "Report an issue", ta: "பிரச்சனையை தெரிவிக்க" },
+  reportIntro: {
+    en: "Found a wrong timing, platform or station detail? Send it here and it will be reviewed.",
+    ta: "தவறான நேரம், நடைமேடை அல்லது நிலைய விவரம் கண்டீர்களா? இங்கே தெரிவிக்கவும்.",
+  },
+  reportUnavailable: {
+    en: "The report form is not configured yet. Please try again later.",
+    ta: "புகார் படிவம் இன்னும் அமைக்கப்படவில்லை. பிறகு முயற்சிக்கவும்.",
+  },
 } satisfies Record<string, Localized>;
+
 
 export type StringKey = keyof typeof STRINGS;
 
