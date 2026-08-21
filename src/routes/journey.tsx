@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
 import { BookTicketButton, BottomDock, FloatingTopBar } from "@/components/metro/AppChrome";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -54,6 +54,7 @@ function JourneyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearest?.station.id]);
   const [to, setTo] = useState<string>("airport");
+  const [openLeg, setOpenLeg] = useState<number | null>(null);
 
   const sorted = useMemo(
     () =>
@@ -162,22 +163,24 @@ function JourneyPage() {
 
 
 
-            <ol className="space-y-3">
+            <ol className="space-y-4">
               {plan.legs.map((leg, index) => {
                 const line = LINE_BY_ID[leg.line]!;
+                const stops = leg.path ?? [];
                 return (
                   <li key={index} className="flex gap-3">
                     <span
-                      className="mt-1 w-1.5 shrink-0 rounded-full"
+                      className="w-1.5 shrink-0 self-stretch rounded-full"
                       style={{ backgroundColor: line.hex }}
+                      aria-hidden
                     />
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-sm font-medium" style={{ color: line.hex }}>
                         {localized(line.name, lang)} · {leg.stops} {t("stops", lang)}
                       </p>
                       <p className="flex items-center gap-2 text-sm text-muted-foreground">
                         {localized(STATION_BY_ID[leg.fromId]!.name, lang)}
-                        <ArrowRight className="size-3.5" />
+                        <ArrowRight className="size-3.5 shrink-0" />
                         {localized(STATION_BY_ID[leg.toId]!.name, lang)}
                       </p>
                       <p className="text-xs tabular-nums text-muted-foreground">
@@ -185,6 +188,37 @@ function JourneyPage() {
                         {formatMinutes(leg.alightMin, settings.use24h)}
                         {leg.platform ? ` · ${t("platform", lang)} ${leg.platform}` : ""}
                       </p>
+                      {stops.length > 0 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setOpenLeg(openLeg === index ? null : index)}
+                            className="flex items-center gap-1 text-xs font-medium text-primary"
+                          >
+                            {openLeg === index ? t("hideDetails", lang) : t("showDetails", lang)}
+                            <ChevronDown
+                              className={`size-3.5 transition-transform ${openLeg === index ? "rotate-180" : ""}`}
+                            />
+                          </button>
+                          {openLeg === index && (
+                            <ul className="mt-2 space-y-1 border-l border-border pl-3">
+                              {stops.map((stop) => (
+                                <li
+                                  key={stop.stationId}
+                                  className="flex items-center justify-between gap-3 text-xs"
+                                >
+                                  <span className="truncate">
+                                    {localized(STATION_BY_ID[stop.stationId]!.name, lang)}
+                                  </span>
+                                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                                    {formatMinutes(stop.timeMin, settings.use24h)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </>
+                      )}
                       {index < plan.legs.length - 1 && (
                         <p className="text-xs font-medium text-amber-500">
                           {t("changeAt", lang)} {localized(STATION_BY_ID[leg.toId]!.name, lang)}

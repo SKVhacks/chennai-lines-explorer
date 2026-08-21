@@ -86,6 +86,8 @@ export interface JourneyLeg {
   platform: number | null;
   /** Terminus of the boarded train (may be short of the corridor end). */
   destinationId: string;
+  /** Every stop this leg calls at, in travel order, with scheduled times. */
+  path?: { stationId: string; timeMin: number }[];
 }
 
 export interface JourneyPlan {
