@@ -214,8 +214,10 @@ export function nextArrivals(
     const key = `${run.line}-${run.direction}-${run.destinationId}`;
     const list = perDirection.get(key) ?? [];
     if (list.length >= limit) continue;
+    const lastStop = run.stops[run.stops.length - 1]!;
     list.push({
       line: run.line,
+      destinationLine: lastStop.nextLine ?? lastStop.line,
       direction: run.direction,
       destinationId: run.destinationId,
       timeMin: stop.timeMin,

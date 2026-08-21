@@ -68,6 +68,8 @@ export interface ActiveTrain {
 
 export interface Arrival {
   line: LineId;
+  /** Corridor the train is on when it reaches its destination. */
+  destinationLine: Exclude<LineId, "inter">;
   direction: DirectionIndex;
   destinationId: string;
   /** Minutes from midnight when the train reaches this station. */
