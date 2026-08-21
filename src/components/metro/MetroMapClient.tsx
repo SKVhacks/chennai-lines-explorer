@@ -323,7 +323,7 @@ export default function MetroMapClient({
         maxBounds={NETWORK_BOUNDS}
         minZoom={10}
         maxZoom={17}
-        attributionControl={{ compact: true }}
+        attributionControl={false}
         dragRotate={false}
         pitchWithRotate={false}
         touchZoomRotate
