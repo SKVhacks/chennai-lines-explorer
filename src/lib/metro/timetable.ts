@@ -1,6 +1,6 @@
 import { OSM_LINE_ORDER } from "./network.generated";
 import { DWELL_SECONDS, HOP_SOURCE, hopSeconds } from "./hoptimes.generated";
-import { TIMETABLE, TIMETABLE_SOURCE } from "./timetable.generated";
+import { TIMETABLE_SOURCE } from "./timetable.generated";
 import type { DirectionIndex, LineId } from "./types";
 
 export { TIMETABLE_SOURCE, HOP_SOURCE };
@@ -36,9 +36,9 @@ export interface TrainRun {
 }
 
 const INTERCHANGE = "alandur";
-/** Every Nth eligible train through Alandur runs as an inter-corridor service. */
-const INTER_EVERY = 4;
 const FALLBACK_RIDE_SEC = 120;
+/** Off-peak/base headway in minutes, as published by Google transit for CMRL. */
+const HEADWAY_MIN = 7;
 
 interface StopSeed {
   stationId: string;
@@ -48,127 +48,187 @@ interface StopSeed {
   nextLineIndex?: number;
 }
 
-/**
- * Continue a run onto the other corridor at Alandur, so it keeps travelling in
- * the same geographic direction (both orders run north -> south).
- */
-function divertAtAlandur(seeds: StopSeed[]): StopSeed[] | null {
-  const k = seeds.findIndex((s) => s.stationId === INTERCHANGE);
-  if (k <= 0 || k >= seeds.length - 1) return null;
-  const line = seeds[k]!.line;
-  const other: CorridorId = line === "blue" ? "green" : "blue";
-  const forward = seeds[k]!.lineIndex > seeds[k - 1]!.lineIndex;
-  const order = OSM_LINE_ORDER[other];
-  const start = order.indexOf(INTERCHANGE);
-  if (start < 0) return null;
-
-  const head = seeds.slice(0, k + 1).map((s) => ({ ...s }));
-  const tail: StopSeed[] = [];
-  for (let i = start + (forward ? 1 : -1); i >= 0 && i < order.length; i += forward ? 1 : -1) {
-    tail.push({ stationId: order[i]!, line: other, lineIndex: i });
+/** Seeds for a stretch of one corridor, inclusive, following the line order. */
+function segment(line: CorridorId, fromId: string, toId: string): StopSeed[] {
+  const order = OSM_LINE_ORDER[line];
+  const a = order.indexOf(fromId);
+  const b = order.indexOf(toId);
+  if (a < 0 || b < 0) return [];
+  const step = b > a ? 1 : -1;
+  const seeds: StopSeed[] = [];
+  for (let i = a; ; i += step) {
+    seeds.push({ stationId: order[i]!, line, lineIndex: i });
+    if (i === b) break;
   }
-  if (!tail.length) return null;
-  head[k] = { ...head[k]!, nextLine: other, nextLineIndex: start };
-  return [...head, ...tail];
+  return seeds;
+}
+
+/** Join two corridor stretches at Alandur (shared stop kept once). */
+function join(head: StopSeed[], tail: StopSeed[]): StopSeed[] {
+  if (!head.length || !tail.length) return head.length ? head : tail;
+  const last = head[head.length - 1]!;
+  const next = tail[0]!.stationId === last.stationId ? tail.slice(1) : tail;
+  if (!next.length) return head;
+  const link: StopSeed = { ...last, nextLine: next[0]!.line, nextLineIndex: next[0]!.lineIndex };
+  return [...head.slice(0, -1), link, ...next];
+}
+
+interface PatternSpec {
+  key: string;
+  /** Corridor the service is listed under. */
+  line: CorridorId;
+  direction: DirectionIndex;
+  seeds: StopSeed[];
+  interCorridor?: boolean;
+  /** Station used to align the pattern with Google's observed departures. */
+  anchorStation: string;
+  /** Observed departure at the anchor station, minutes from midnight (IST). */
+  anchorMin: number;
+  /** Grid phase: 0 runs on the anchor slot, 1 runs on the alternate slot. */
+  slot: 0 | 1;
+  /** Slots per cycle on this corridor+direction (2 = alternating services). */
+  slots: 1 | 2;
+  /** First and last departure from the origin, minutes from midnight. */
+  firstDepartMin: number;
+  lastDepartMin: number;
+}
+
+const GREEN = OSM_LINE_ORDER.green;
+const BLUE = OSM_LINE_ORDER.blue;
+const GREEN_N = GREEN[0]!; // chennai-central
+const GREEN_S = GREEN[GREEN.length - 1]!; // st-thomas-mount
+const BLUE_N = BLUE[0]!; // wimco-depot
+const BLUE_S = BLUE[BLUE.length - 1]!; // airport
+
+/**
+ * Service patterns calibrated against Google transit departures observed on a
+ * weekday afternoon at Vadapalani (Green) and Saidapet (Blue):
+ *   Green southbound  15:26 St. Thomas Mount, 15:33 Airport (inter-corridor)
+ *   Green northbound  15:22 from St. Thomas Mount, 15:29 from Airport
+ *   Blue  southbound  15:38 Airport, every 7 min
+ *   Blue  northbound  15:22 Wimco Nagar Depot, every 7 min
+ */
+const PATTERNS: PatternSpec[] = [
+  {
+    key: "g0",
+    line: "green",
+    direction: 0,
+    seeds: segment("green", GREEN_N, GREEN_S),
+    anchorStation: "vadapalani",
+    anchorMin: 15 * 60 + 26 + 15 / 60,
+    slot: 0,
+    slots: 2,
+    firstDepartMin: 291,
+    lastDepartMin: 1371,
+  },
+  {
+    key: "g0i",
+    line: "green",
+    direction: 0,
+    seeds: join(segment("green", GREEN_N, INTERCHANGE), segment("blue", INTERCHANGE, BLUE_S)),
+    interCorridor: true,
+    anchorStation: "vadapalani",
+    anchorMin: 15 * 60 + 26 + 15 / 60,
+    slot: 1,
+    slots: 2,
+    firstDepartMin: 298,
+    lastDepartMin: 1364,
+  },
+  {
+    key: "g1",
+    line: "green",
+    direction: 1,
+    seeds: segment("green", GREEN_S, GREEN_N),
+    anchorStation: "vadapalani",
+    anchorMin: 15 * 60 + 22 + 38 / 60,
+    slot: 0,
+    slots: 2,
+    firstDepartMin: 301,
+    lastDepartMin: 1377,
+  },
+  {
+    key: "g1i",
+    line: "green",
+    direction: 1,
+    seeds: join(segment("blue", BLUE_S, INTERCHANGE), segment("green", INTERCHANGE, GREEN_N)),
+    interCorridor: true,
+    anchorStation: "vadapalani",
+    anchorMin: 15 * 60 + 22 + 38 / 60,
+    slot: 1,
+    slots: 2,
+    firstDepartMin: 308,
+    lastDepartMin: 1370,
+  },
+  {
+    key: "b0",
+    line: "blue",
+    direction: 0,
+    seeds: segment("blue", BLUE_N, BLUE_S),
+    anchorStation: "saidapet",
+    anchorMin: 15 * 60 + 38 + 35 / 60,
+    slot: 0,
+    slots: 1,
+    firstDepartMin: 296,
+    lastDepartMin: 1367,
+  },
+  {
+    key: "b1",
+    line: "blue",
+    direction: 1,
+    seeds: segment("blue", BLUE_S, BLUE_N),
+    anchorStation: "saidapet",
+    anchorMin: 15 * 60 + 22 + 58 / 60,
+    slot: 0,
+    slots: 1,
+    firstDepartMin: 291,
+    lastDepartMin: 1367,
+  },
+];
+
+/** Stop times from a departure minute, using Google ride seconds + dwell. */
+function stopsFrom(seeds: StopSeed[], departMin: number): TrainStop[] {
+  const stops: TrainStop[] = [];
+  let timeMin = departMin;
+  for (let i = 0; i < seeds.length; i++) {
+    const next = seeds[i + 1];
+    const rideSec = next ? hopSeconds(seeds[i]!.stationId, next.stationId) ?? FALLBACK_RIDE_SEC : undefined;
+    stops.push(rideSec == null ? { ...seeds[i]!, timeMin } : { ...seeds[i]!, timeMin, rideSec });
+    if (rideSec != null) timeMin += (rideSec + (i === 0 ? 0 : DWELL_SECONDS)) / 60;
+  }
+  return stops;
 }
 
 function build(): TrainRun[] {
   const runs: TrainRun[] = [];
-  let interSeq = 0;
-  TIMETABLE.forEach((row, rowIndex) => {
-    const [code, direction, startIndex, departMin, offsets] = row;
-    const line: CorridorId = code === "b" ? "blue" : "green";
-    const order = OSM_LINE_ORDER[line];
-    const len = order.length;
-    const scheduled = [departMin, ...offsets.map((o) => departMin + o)];
-    let ids: StopSeed[] = scheduled.map((_, i) => {
-      const dirIndex = startIndex + i;
-      const lineIndex = direction === 0 ? dirIndex : len - 1 - dirIndex;
-      return { stationId: order[lineIndex]!, line, lineIndex };
-    });
-
-    let interCorridor = false;
-    if (ids.some((s) => s.stationId === INTERCHANGE)) {
-      if (interSeq++ % INTER_EVERY === 0) {
-        const diverted = divertAtAlandur(ids);
-        if (diverted) {
-          ids = diverted;
-          interCorridor = true;
-        }
-      }
-    }
-
-    // Departure from the origin stays exactly on the published timetable; every
-    // following stop time is rebuilt from the Google-captured ride seconds plus
-    // the station dwell, falling back to the timetable offset per hop.
-    const stops: TrainStop[] = [];
-    let timeMin = departMin;
-    for (let i = 0; i < ids.length; i++) {
-      const next = ids[i + 1];
-      let rideSec: number | undefined;
-      if (next) {
-        const google = hopSeconds(ids[i]!.stationId, next.stationId);
-        const fallbackMin = scheduled[i + 1] != null && scheduled[i] != null
-          ? Math.max(0.5, scheduled[i + 1]! - scheduled[i]!)
-          : null;
-        rideSec =
-          google ?? (fallbackMin != null ? Math.round(fallbackMin * 60 * 0.8) : FALLBACK_RIDE_SEC);
-      }
-      stops.push(rideSec == null ? { ...ids[i]!, timeMin } : { ...ids[i]!, timeMin, rideSec });
-      if (rideSec != null) timeMin += (rideSec + (i === 0 ? 0 : DWELL_SECONDS)) / 60;
-    }
-
-    runs.push({
-      id: `${line}-${direction}-${departMin}-${rowIndex}`,
-      line,
-      direction,
-      stops,
-      departMin,
-      arriveMin: stops[stops.length - 1]!.timeMin,
-      originId: stops[0]!.stationId,
-      destinationId: stops[stops.length - 1]!.stationId,
-      ...(interCorridor ? { interCorridor: true } : {}),
-    });
-  });
-  return dedupeAtInterchange(runs);
-}
-
-/** Minimum spacing (minutes) allowed between two trains on the same track. */
-const MIN_HEADWAY_MIN = 2.5;
-
-/**
- * An inter-corridor train takes over the onward path of the corridor it joins,
- * so the corridor's own train for that slot must not run the same stretch a few
- * seconds behind it. Any such train is short-turned at Alandur instead.
- */
-function dedupeAtInterchange(runs: TrainRun[]): TrainRun[] {
-  const through = runs.filter((r) => r.interCorridor);
-  for (const t of through) {
-    const k = t.stops.findIndex((s) => s.stationId === INTERCHANGE);
-    if (k < 0 || !t.stops[k]!.nextLine) continue;
-    const onward = t.stops[k]!.nextLine!;
-    const onwardIndex = t.stops[k + 1]?.lineIndex;
-    if (onwardIndex == null) continue;
-    const at = t.stops[k]!.timeMin;
-
-    for (const r of runs) {
-      if (r === t || r.interCorridor) continue;
-      const j = r.stops.findIndex((s) => s.stationId === INTERCHANGE);
-      if (j < 0 || j >= r.stops.length - 1) continue;
-      const nextStop = r.stops[j + 1]!;
-      // Same track, same way out of Alandur, and running within one headway.
-      if (nextStop.line !== onward || nextStop.lineIndex !== onwardIndex) continue;
-      if (Math.abs(r.stops[j]!.timeMin - at) > MIN_HEADWAY_MIN) continue;
-      r.stops = r.stops.slice(0, j + 1);
-      const last = r.stops[r.stops.length - 1]!;
-      delete last.rideSec;
-      r.arriveMin = last.timeMin;
-      r.destinationId = last.stationId;
+  for (const spec of PATTERNS) {
+    if (spec.seeds.length < 2) continue;
+    // Offset from origin departure to the anchor station on this pattern.
+    const probe = stopsFrom(spec.seeds, 0);
+    const anchor = probe.find((s) => s.stationId === spec.anchorStation);
+    if (!anchor) continue;
+    const cycle = HEADWAY_MIN * spec.slots;
+    const baseDepart = spec.anchorMin - anchor.timeMin + spec.slot * HEADWAY_MIN;
+    // Walk the fixed grid across the pattern's service window.
+    const firstK = Math.ceil((spec.firstDepartMin - baseDepart) / cycle);
+    const lastK = Math.floor((spec.lastDepartMin - baseDepart) / cycle);
+    for (let k = firstK; k <= lastK; k++) {
+      const departMin = baseDepart + k * cycle;
+      const stops = stopsFrom(spec.seeds, departMin);
+      runs.push({
+        id: `${spec.key}-${Math.round(departMin * 60)}`,
+        line: spec.line,
+        direction: spec.direction,
+        stops,
+        departMin,
+        arriveMin: stops[stops.length - 1]!.timeMin,
+        originId: stops[0]!.stationId,
+        destinationId: stops[stops.length - 1]!.stationId,
+        ...(spec.interCorridor ? { interCorridor: true } : {}),
+      });
     }
   }
   return runs;
 }
-
 
 /** True when no corridor switch happens between two stop indices of a run. */
 export function sameCorridorSpan(run: TrainRun, i: number, j: number): boolean {
@@ -176,7 +236,6 @@ export function sameCorridorSpan(run: TrainRun, i: number, j: number): boolean {
   for (let k = lo; k < hi; k++) if (run.stops[k]!.nextLine) return false;
   return true;
 }
-
 
 let cache: TrainRun[] | null = null;
 
