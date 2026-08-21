@@ -468,7 +468,12 @@ export default function MetroMapClient({
 
         {trains.map((train) => {
           // Inter-corridor trains take the colour of the corridor they run on.
-          const line = LINE_BY_ID[train.currentLine] ?? LINE_BY_ID[train.line]!;
+          // Inter-corridor runs stay blue even while on the green corridor, so
+          // riders can spot the through service.
+          const line =
+            train.interCorridor && train.currentLine === "green"
+              ? LINE_BY_ID["blue"]!
+              : LINE_BY_ID[train.currentLine] ?? LINE_BY_ID[train.line]!;
           const sign = train.direction === 0 ? 1 : -1;
           const theta = ((train.bearing + 90 * sign) * Math.PI) / 180;
           return (
