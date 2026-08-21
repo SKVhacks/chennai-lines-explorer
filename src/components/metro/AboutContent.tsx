@@ -1,5 +1,6 @@
 import { DATA_SOURCE_NOTE, LINES, STATIONS } from "@/lib/metro/data";
 import { formatMinutes } from "@/lib/metro/engine";
+import { TIMETABLE_SOURCE } from "@/lib/metro/timetable";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
