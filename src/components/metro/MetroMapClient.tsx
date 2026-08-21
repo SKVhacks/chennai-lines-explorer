@@ -149,7 +149,7 @@ export default function MetroMapClient({
   );
 
   const routeInterchanges = useMemo(() => {
-    const map = new global.Map<string, RouteInterchange>();
+    const map = new Map<string, RouteInterchange>();
     for (const ic of highlight?.interchanges ?? []) map.set(ic.stationId, ic);
     return map;
   }, [highlight]);
