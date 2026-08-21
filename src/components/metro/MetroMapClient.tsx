@@ -54,6 +54,8 @@ interface Props {
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
   focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
+  /** Increment to reset the map bearing/pitch so north is at the top. */
+  resetNorthNonce?: number;
 }
 
 /** Colour used for a planned journey drawn on top of the network. */
@@ -135,6 +137,7 @@ export default function MetroMapClient({
   highlight,
   userLocation,
   focus,
+  resetNorthNonce,
 }: Props) {
   const { settings } = useSettings();
   const lang = settings.lang;
@@ -309,6 +312,17 @@ export default function MetroMapClient({
     const id = window.setTimeout(run, focus.delayMs);
     return () => window.clearTimeout(id);
   }, [focus, focusSignature]);
+
+  // Reset bearing/pitch so north stays at the top of the display.
+  const appliedNorth = useRef<number | null>(null);
+  useEffect(() => {
+    if (resetNorthNonce == null || appliedNorth.current === resetNorthNonce) return;
+    const map = mapRef.current;
+    if (!map) return;
+    appliedNorth.current = resetNorthNonce;
+    map.setBearing(0);
+    map.setPitch(0);
+  }, [resetNorthNonce]);
 
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
