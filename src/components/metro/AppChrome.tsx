@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useAboutOverlay } from "@/lib/about";
 import { cn } from "@/lib/utils";
-import logoAsset from "@/assets/cmrl-logo.png.asset.json";
+import logoUrl from "@/assets/cmrl-logo.png";
 
 const CMRL_TICKETS = "https://tickets.chennaimetrorail.org/onlineticket";
 
