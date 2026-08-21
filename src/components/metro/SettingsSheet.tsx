@@ -50,6 +50,8 @@ export function SettingsSheet() {
   const lang = settings.lang;
   const { open: aboutOpen, setOpen: setAboutOpen } = useAboutOverlay();
   const [open, setOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+
 
   const toggleLine = (line: LineId, on: boolean) => {
     const next = on
