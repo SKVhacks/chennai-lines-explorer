@@ -26,6 +26,6 @@ export interface ResolvedFacility extends StationFacility {
 export function stationFacilities(stationId: string): ResolvedFacility[] {
   const list = STATION_FACILITIES[stationId] ?? [];
   return list
-    .map((f) => (FACILITY_META[f.key] ? { ...f, meta: FACILITY_META[f.key]! } : null))
-    .filter((f): f is ResolvedFacility => f !== null);
+    .filter((f) => ALLOWED_KEYS.has(f.key))
+    .map((f) => ({ ...f, meta: FACILITY_META[f.key]! }));
 }
