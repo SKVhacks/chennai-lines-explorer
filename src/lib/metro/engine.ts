@@ -1,4 +1,11 @@
-import { LINES, LINE_BY_ID, STATION_BY_ID, pathBetween, pointAlongSegment } from "./data";
+import {
+  LINES,
+  LINE_BY_ID,
+  SERVICE_LINES,
+  STATION_BY_ID,
+  pathBetween,
+  pointAlongSegment,
+} from "./data";
 import type {
   ActiveTrain,
   Arrival,
@@ -143,8 +150,14 @@ export interface EngineOptions {
 
 export function activeTrains({ nowMin, sunday, lines }: EngineOptions): ActiveTrain[] {
   const result: ActiveTrain[] = [];
-  for (const line of LINES) {
-    if (lines && !lines.includes(line.id)) continue;
+  for (const line of SERVICE_LINES) {
+    // Inter-corridor trains run across both corridors, so they stay visible as
+    // long as either corridor is switched on.
+    const visible =
+      !lines ||
+      lines.includes(line.id) ||
+      (line.id === "inter" && (lines.includes("blue") || lines.includes("green")));
+    if (!visible) continue;
     for (const direction of [0, 1] as DirectionIndex[]) {
       const { arrive, depart } = schedule(line, direction);
       const stations = orderedStations(line, direction);
@@ -254,8 +267,7 @@ export function nextArrivals(
   const station = STATION_BY_ID[stationId];
   if (!station) return [];
   const out: Arrival[] = [];
-  for (const lineId of station.lines) {
-    const line = LINE_BY_ID[lineId]!;
+  for (const line of SERVICE_LINES.filter((l) => l.stations.includes(stationId))) {
     for (const direction of [0, 1] as DirectionIndex[]) {
       const stations = orderedStations(line, direction);
       const idx = stations.findIndex((st) => st.id === stationId);

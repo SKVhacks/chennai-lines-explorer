@@ -316,7 +316,9 @@ export default function MetroMapClient({
             STATION_BY_ID[focusStation]!.lng,
           ]}
           icon={focusMarkerIcon}
-          zIndexOffset={650}
+          // Sit below the train markers so a train dwelling at the selected
+          // station stays visible on top of the pulse animation.
+          zIndexOffset={100}
           interactive={false}
         />
       ) : null}
