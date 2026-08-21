@@ -353,10 +353,15 @@ export function planJourney(
 
   const candidates: JourneyPlan[] = [];
 
-  // Direct trips on a shared line.
-  for (const lineId of from.lines) {
-    if (!to.lines.includes(lineId)) continue;
-    const leg = legOnLine(LINE_BY_ID[lineId]!, fromId, toId, nowMin, sunday);
+  // Every service that stops at a station, including inter-corridor through trains.
+  const servingLines = (id: string) => SERVICE_LINES.filter((l) => l.stations.includes(id));
+  const fromLines = servingLines(fromId);
+  const toLines = servingLines(toId);
+
+  // Direct trips on a shared service (a through train counts as direct).
+  for (const line of fromLines) {
+    if (!line.stations.includes(toId)) continue;
+    const leg = legOnLine(line, fromId, toId, nowMin, sunday);
     if (leg) {
       candidates.push({
         legs: [leg],
@@ -370,14 +375,12 @@ export function planJourney(
   // One interchange.
   for (const hub of INTERCHANGE_IDS) {
     if (hub === fromId || hub === toId) continue;
-    for (const firstLineId of from.lines) {
-      const firstLine = LINE_BY_ID[firstLineId]!;
+    for (const firstLine of fromLines) {
       if (!firstLine.stations.includes(hub)) continue;
       const legA = legOnLine(firstLine, fromId, hub, nowMin, sunday);
       if (!legA) continue;
-      for (const secondLineId of to.lines) {
-        if (secondLineId === firstLineId) continue;
-        const secondLine = LINE_BY_ID[secondLineId]!;
+      for (const secondLine of toLines) {
+        if (secondLine.id === firstLine.id) continue;
         if (!secondLine.stations.includes(hub)) continue;
         const legB = legOnLine(secondLine, hub, toId, legA.alightMin + 3, sunday);
         if (!legB) continue;
@@ -390,6 +393,7 @@ export function planJourney(
       }
     }
   }
+
 
   if (!candidates.length) return null;
   return candidates.sort(
