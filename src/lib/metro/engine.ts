@@ -250,6 +250,8 @@ function legOnLine(
     if (alight.timeMin <= board.timeMin) continue;
     if (board.timeMin < earliestMin) continue;
     if (best && board.timeMin >= best.boardMin) continue;
+    const span = run.stops.slice(Math.min(bi, ai), Math.max(bi, ai) + 1);
+    const ordered = bi <= ai ? span : [...span].reverse();
     best = {
       line: run.line,
       fromId,
@@ -260,6 +262,7 @@ function legOnLine(
       direction: run.direction,
       platform: platformFor(fromId, run.destinationId),
       destinationId: run.destinationId,
+      path: ordered.map((s) => ({ stationId: s.stationId, timeMin: s.timeMin })),
     };
   }
   return best;
