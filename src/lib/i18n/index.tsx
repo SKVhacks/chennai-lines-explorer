@@ -65,8 +65,8 @@ export const STRINGS = {
     ta: "",
   },
   watermarkHandle: {
-    en: "{gadget_vishwa}",
-    ta: "{gadget_vishwa}",
+    en: "gadget_vishwa",
+    ta: "gadget_vishwa",
   },
   watermarkSuffix: {
     en: "",
