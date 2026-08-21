@@ -30,7 +30,7 @@ export const STRINGS = {
   towards: { en: "Towards", ta: "நோக்கி" },
   min: { en: "min", ta: "நிமிடம்" },
   platform: { en: "Platform", ta: "நடைமேடை" },
-  due: { en: "Due", ta: "இப்போது" },
+  due: { en: "Now", ta: "இப்போது" },
   from: { en: "From", ta: "எங்கிருந்து" },
   to: { en: "To", ta: "எங்கு" },
   plan: { en: "Plan journey", ta: "திட்டமிடு" },
