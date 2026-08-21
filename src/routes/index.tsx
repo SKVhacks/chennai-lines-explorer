@@ -109,8 +109,23 @@ function LiveMapPage() {
     const plan = planJourney(from, to, nowMin, sunday);
     const legs = plan?.legs.length ? plan.legs : null;
     if (!legs) return null;
-    const paths = legs.map((leg) => pathBetween(leg.line, leg.fromId, leg.toId));
-    const stationIds = legs.flatMap((leg) => stationsBetween(leg.line, leg.fromId, leg.toId));
+    // A through inter-corridor leg spans two corridors, so trace it in two parts.
+    const paths = legs.flatMap((leg) =>
+      leg.switchAt && leg.throughLine
+        ? [
+            pathBetween(leg.line, leg.fromId, leg.switchAt),
+            pathBetween(leg.throughLine, leg.switchAt, leg.toId),
+          ]
+        : [pathBetween(leg.line, leg.fromId, leg.toId)],
+    );
+    const stationIds = legs.flatMap((leg) =>
+      leg.switchAt && leg.throughLine
+        ? [
+            ...stationsBetween(leg.line, leg.fromId, leg.switchAt),
+            ...stationsBetween(leg.throughLine, leg.switchAt, leg.toId),
+          ]
+        : stationsBetween(leg.line, leg.fromId, leg.toId),
+    );
     // Stations where the trip changes line, with the arriving and continuing lines.
     const interchanges = legs.slice(0, -1).map((leg, index) => ({
       stationId: leg.toId,
