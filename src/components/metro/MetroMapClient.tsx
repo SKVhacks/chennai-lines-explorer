@@ -322,9 +322,13 @@ export default function MetroMapClient({
     const map = mapRef.current;
     if (!map) return;
     appliedNorth.current = resetNorthNonce;
+    // A pending fly-to already includes bearing/pitch 0; jumping here would
+    // cancel that animation, so leave a moving map alone.
+    if (map.isMoving() || map.isEasing()) return;
     map.setBearing(0);
     map.setPitch(0);
   }, [resetNorthNonce]);
+
 
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
