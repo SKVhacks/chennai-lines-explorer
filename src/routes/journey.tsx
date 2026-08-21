@@ -54,6 +54,7 @@ function JourneyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearest?.station.id]);
   const [to, setTo] = useState<string>("airport");
+  const [openLeg, setOpenLeg] = useState<number | null>(null);
 
   const sorted = useMemo(
     () =>
