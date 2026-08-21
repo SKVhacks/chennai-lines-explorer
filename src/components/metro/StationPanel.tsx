@@ -25,7 +25,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
-      <div className="flex items-start justify-between gap-2 border-b border-border p-4">
+      <div className="flex items-start justify-between gap-2 p-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-tight">
             {localized(station.name, lang)}
@@ -40,7 +40,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                     key={key}
                     title={note ? `${label} · ${note}` : label}
                     aria-label={label}
-                    className="flex size-7 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary"
+                    className="flex size-7 items-center justify-center rounded-full border border-border bg-background text-foreground"
                   >
                     <Icon className="size-3.5" aria-hidden />
                   </li>
