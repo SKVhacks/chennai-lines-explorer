@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Info, Settings } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Info, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
