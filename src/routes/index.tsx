@@ -170,6 +170,7 @@ function LiveMapPage() {
         onSelectStation={setSelected}
         highlight={highlight}
         userLocation={position}
+        resetNorthNonce={resetNorthNonce}
         focus={
           selected && STATION_BY_ID[selected]
             ? {
