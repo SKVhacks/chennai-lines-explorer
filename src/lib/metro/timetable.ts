@@ -37,8 +37,7 @@ export interface TrainRun {
 
 const INTERCHANGE = "alandur";
 const FALLBACK_RIDE_SEC = 120;
-/** Off-peak/base headway in minutes, as published by Google transit for CMRL. */
-const HEADWAY_MIN = 7;
+
 
 interface StopSeed {
   stationId: string;
