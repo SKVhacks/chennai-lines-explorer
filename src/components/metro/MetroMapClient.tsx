@@ -228,6 +228,7 @@ export default function MetroMapClient({
       scrollWheelZoom
       className="h-full w-full bg-muted"
       zoomControl={false}
+      attributionControl={false}
     >
       {bounds ? <FitBounds bounds={bounds} /> : null}
       <ZoomGate onChange={setZooming} />
