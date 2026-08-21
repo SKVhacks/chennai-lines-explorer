@@ -1,11 +1,9 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { setWorkerUrl } from "maplibre-gl";
-// maplibre's web worker is a separate ESM chunk; importing it with ?url makes the
-// bundler emit it as a real asset so production builds don't 404 on the worker.
-import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-
-setWorkerUrl(maplibreWorkerUrl);
+// maplibre-gl bundles its own web worker (inlined as a blob URL by the bundler).
+// Do NOT override it with setWorkerUrl: an emitted .mjs file is loaded as a
+// classic worker in production and fails, which silently kills tiles + layers.
 import MapGL, {
+
   Layer as MapLayer,
   Marker,
   Source as MapSource,
