@@ -210,16 +210,14 @@ function LiveMapPage() {
               stroke="currentColor"
               strokeWidth={1.8}
               strokeLinecap="round"
-              strokeLinejoin="round"
               className="size-4 shrink-0 text-brand-pink"
               aria-hidden="true"
             >
-              <path d="M4 16v-7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7" />
-              <path d="M2 16h20" />
-              <path d="M9 20l-2 2" />
-              <path d="M15 20l2 2" />
-              <path d="M8 11h8" />
+              <circle cx="12" cy="12" r="7.2" />
+              <circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" />
+              <path d="M12 1.2v3.6M12 19.2v3.6M1.2 12h3.6M19.2 12h3.6" />
             </svg>
+
             <span className="truncate">
               {nearest ? (
                 <>
