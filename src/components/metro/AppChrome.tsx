@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useAboutOverlay } from "@/lib/about";
 import { cn } from "@/lib/utils";
-import logoAsset from "@/assets/cmrl-logo.png.asset.json";
+import logoUrl from "@/assets/cmrl-logo.png";
 
 const CMRL_TICKETS = "https://tickets.chennaimetrorail.org/onlineticket";
 
@@ -21,7 +21,7 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-start justify-between p-3">
       <Link to="/" className="pointer-events-auto flex items-center gap-1">
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white shadow-sm">
-          <img src={logoAsset.url} alt="CMRL logo" className="size-6 object-contain" />
+          <img src={logoUrl} alt="CMRL logo" className="size-6 object-contain" />
         </span>
         <span className="text-lg font-semibold tracking-tight">{t("appName", lang)}</span>
       </Link>

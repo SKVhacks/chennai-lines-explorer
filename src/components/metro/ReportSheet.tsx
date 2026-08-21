@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -23,12 +23,15 @@ export function ReportFullScreen({ open, onClose }: { open: boolean; onClose: ()
           {t("reportIntro", lang)}
         </p>
         {REPORT_FORM_URL ? (
-          <iframe
-            title={t("report", lang)}
-            src={REPORT_FORM_URL}
-            className="h-[70vh] w-full rounded-3xl border border-border bg-card"
-            loading="lazy"
-          />
+          <a
+            href={REPORT_FORM_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-card px-4 py-3 text-[15px] font-medium transition-colors hover:bg-accent"
+          >
+            <span>{t("report", lang)}</span>
+            <ExternalLink className="size-4 text-brand-pink" />
+          </a>
         ) : (
           <div className="rounded-3xl border border-border bg-card p-4 text-[14px] text-muted-foreground">
             {t("reportUnavailable", lang)}
