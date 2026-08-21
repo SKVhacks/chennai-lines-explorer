@@ -1,12 +1,12 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import MapGL, {
-  Layer,
+  Layer as MapLayer,
   Marker,
-  Source,
+  Source as MapSource,
   type MapLayerMouseEvent,
   type MapRef,
 } from "react-map-gl/maplibre";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -72,6 +72,19 @@ const NETWORK_BOUNDS: [number, number, number, number] = (() => {
     Math.max(...lats) + pad,
   ];
 })();
+
+/**
+ * The dev JSX transform injects a `data-tsd-source` attribute on every JSX
+ * element, and MapLibre rejects unknown source/layer properties. Creating the
+ * elements imperatively keeps the props clean.
+ */
+function Source(props: React.ComponentProps<typeof MapSource>) {
+  return createElement(MapSource, props);
+}
+
+function Layer(props: React.ComponentProps<typeof MapLayer>) {
+  return createElement(MapLayer, props);
+}
 
 type StationFeature = {
   type: "Feature";
