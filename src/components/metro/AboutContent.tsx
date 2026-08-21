@@ -26,7 +26,13 @@ export function AboutContent() {
           browser — no backend, no tracking, no API keys. Your location never leaves your device.
         </p>
         <p className="text-muted-foreground">
-          {STATIONS.length} stations across {LINES.length} lines.
+          {STATIONS.length} stations across {LINES.length} lines ·{" "}
+          {TIMETABLE_SOURCE.trains} scheduled trains a day.
+        </p>
+        <p className="text-muted-foreground">
+          Train times come from a community-captured weekday timetable, so the weekday schedule is
+          also shown on Sundays and public holidays until Sunday timings are captured. Platform
+          numbers follow CMRL station signage.
         </p>
       </div>
 
