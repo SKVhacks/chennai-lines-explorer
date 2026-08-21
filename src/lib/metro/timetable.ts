@@ -130,8 +130,45 @@ function build(): TrainRun[] {
       ...(interCorridor ? { interCorridor: true } : {}),
     });
   });
+  return dedupeAtInterchange(runs);
+}
+
+/** Minimum spacing (minutes) allowed between two trains on the same track. */
+const MIN_HEADWAY_MIN = 2.5;
+
+/**
+ * An inter-corridor train takes over the onward path of the corridor it joins,
+ * so the corridor's own train for that slot must not run the same stretch a few
+ * seconds behind it. Any such train is short-turned at Alandur instead.
+ */
+function dedupeAtInterchange(runs: TrainRun[]): TrainRun[] {
+  const through = runs.filter((r) => r.interCorridor);
+  for (const t of through) {
+    const k = t.stops.findIndex((s) => s.stationId === INTERCHANGE);
+    if (k < 0 || !t.stops[k]!.nextLine) continue;
+    const onward = t.stops[k]!.nextLine!;
+    const onwardIndex = t.stops[k + 1]?.lineIndex;
+    if (onwardIndex == null) continue;
+    const at = t.stops[k]!.timeMin;
+
+    for (const r of runs) {
+      if (r === t || r.interCorridor) continue;
+      const j = r.stops.findIndex((s) => s.stationId === INTERCHANGE);
+      if (j < 0 || j >= r.stops.length - 1) continue;
+      const nextStop = r.stops[j + 1]!;
+      // Same track, same way out of Alandur, and running within one headway.
+      if (nextStop.line !== onward || nextStop.lineIndex !== onwardIndex) continue;
+      if (Math.abs(r.stops[j]!.timeMin - at) > MIN_HEADWAY_MIN) continue;
+      r.stops = r.stops.slice(0, j + 1);
+      const last = r.stops[r.stops.length - 1]!;
+      delete last.rideSec;
+      r.arriveMin = last.timeMin;
+      r.destinationId = last.stationId;
+    }
+  }
   return runs;
 }
+
 
 /** True when no corridor switch happens between two stop indices of a run. */
 export function sameCorridorSpan(run: TrainRun, i: number, j: number): boolean {
