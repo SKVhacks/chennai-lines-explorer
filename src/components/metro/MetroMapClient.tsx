@@ -1,11 +1,14 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
-// maplibre's web worker is a separate ESM chunk; importing it with ?url makes the
-// bundler emit it as a real asset so production builds don't 404 on the worker.
-import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+// maplibre resolves its worker relative to its own module URL, which breaks in a
+// bundled build. `?worker&url` makes Vite bundle the worker *with its shared
+// chunk* into one emitted asset, so tiles/layers load on any domain.
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 setWorkerUrl(maplibreWorkerUrl);
 import MapGL, {
+
+
   Layer as MapLayer,
   Marker,
   Source as MapSource,
