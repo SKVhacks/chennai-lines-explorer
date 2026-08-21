@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
 import { BookTicketButton, BottomDock, FloatingTopBar } from "@/components/metro/AppChrome";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
