@@ -277,6 +277,43 @@ function legOnLine(
   return best;
 }
 
+/**
+ * Earliest single inter-corridor train covering fromId -> toId across corridors,
+ * so a through service is never presented as a change of line.
+ */
+function throughLeg(fromId: string, toId: string, earliestMin: number): JourneyLeg | null {
+  let best: JourneyLeg | null = null;
+  for (const run of runsCallingAt(fromId)) {
+    if (!run.interCorridor) continue;
+    const bi = run.stops.findIndex((s) => s.stationId === fromId);
+    const ai = run.stops.findIndex((s) => s.stationId === toId);
+    if (bi < 0 || ai < 0 || bi >= ai) continue;
+    const board = run.stops[bi]!;
+    const alight = run.stops[ai]!;
+    if (alight.timeMin <= board.timeMin || board.timeMin < earliestMin) continue;
+    if (best && board.timeMin >= best.boardMin) continue;
+    const span = run.stops.slice(bi, ai + 1);
+    const swap = span.find((s) => s.nextLine && s.nextLine !== s.line);
+    if (!swap) continue;
+    best = {
+      line: swap.line,
+      fromId,
+      toId,
+      boardMin: board.timeMin,
+      alightMin: alight.timeMin,
+      stops: span.length - 1,
+      direction: run.direction,
+      platform: platformFor(fromId, run.destinationId),
+      destinationId: run.destinationId,
+      path: span.map((s) => ({ stationId: s.stationId, timeMin: s.timeMin })),
+      interCorridor: true,
+      switchAt: swap.stationId,
+      throughLine: swap.nextLine!,
+    };
+  }
+  return best;
+}
+
 const INTERCHANGE_IDS = ["chennai-central", "alandur"];
 
 export function planJourney(
@@ -307,6 +344,17 @@ export function planJourney(
         totalMinutes: Math.round(leg.alightMin - nowMin),
       });
     }
+  }
+
+  // A single inter-corridor train covering both corridors: no change required.
+  const through = throughLeg(fromId, toId, nowMin);
+  if (through) {
+    candidates.push({
+      legs: [through],
+      departMin: through.boardMin,
+      arriveMin: through.alightMin,
+      totalMinutes: Math.round(through.alightMin - nowMin),
+    });
   }
 
   // One interchange.

@@ -94,6 +94,12 @@ export interface JourneyLeg {
   destinationId: string;
   /** Every stop this leg calls at, in travel order, with scheduled times. */
   path?: { stationId: string; timeMin: number }[];
+  /** True when a single inter-corridor train covers the whole leg. */
+  interCorridor?: boolean;
+  /** Station where the through train swaps corridor (no change needed). */
+  switchAt?: string;
+  /** Corridor the through train continues on after `switchAt`. */
+  throughLine?: LineId;
 }
 
 export interface JourneyPlan {
