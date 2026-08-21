@@ -99,7 +99,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
               </div>
             </div>
           );
-        })
+        })}
       </div>
     </aside>
   );
