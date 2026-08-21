@@ -100,6 +100,7 @@ function LiveMapPage() {
     }
     setFollowNearest(true);
     setFocusNonce((n) => n + 1);
+    setResetNorthNonce((n) => n + 1);
     setSelected(nearest.station.id);
   };
 
