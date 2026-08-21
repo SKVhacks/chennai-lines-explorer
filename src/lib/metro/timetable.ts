@@ -5,14 +5,21 @@ import type { DirectionIndex, LineId } from "./types";
 
 export { TIMETABLE_SOURCE, HOP_SOURCE };
 
+export type CorridorId = Exclude<LineId, "inter">;
+
 export interface TrainStop {
   stationId: string;
+  /** Corridor this stop belongs to. */
+  line: CorridorId;
   /** Index of this stop in the full line order (forward). */
   lineIndex: number;
   /** Scheduled minute from midnight (IST). May exceed 1440 for post-midnight. */
   timeMin: number;
   /** Running seconds from this stop to the next one (dwell excluded). */
   rideSec?: number;
+  /** Set at an interchange where the train switches corridor for the next hop. */
+  nextLine?: CorridorId;
+  nextLineIndex?: number;
 }
 
 export interface TrainRun {
@@ -24,21 +31,72 @@ export interface TrainRun {
   arriveMin: number;
   originId: string;
   destinationId: string;
+  /** True when the train switches corridor mid-run (inter-corridor service). */
+  interCorridor?: boolean;
+}
+
+const INTERCHANGE = "alandur";
+/** Every Nth eligible train through Alandur runs as an inter-corridor service. */
+const INTER_EVERY = 4;
+const FALLBACK_RIDE_SEC = 120;
+
+interface StopSeed {
+  stationId: string;
+  line: CorridorId;
+  lineIndex: number;
+  nextLine?: CorridorId;
+  nextLineIndex?: number;
+}
+
+/**
+ * Continue a run onto the other corridor at Alandur, so it keeps travelling in
+ * the same geographic direction (both orders run north -> south).
+ */
+function divertAtAlandur(seeds: StopSeed[]): StopSeed[] | null {
+  const k = seeds.findIndex((s) => s.stationId === INTERCHANGE);
+  if (k <= 0 || k >= seeds.length - 1) return null;
+  const line = seeds[k]!.line;
+  const other: CorridorId = line === "blue" ? "green" : "blue";
+  const forward = seeds[k]!.lineIndex > seeds[k - 1]!.lineIndex;
+  const order = OSM_LINE_ORDER[other];
+  const start = order.indexOf(INTERCHANGE);
+  if (start < 0) return null;
+
+  const head = seeds.slice(0, k + 1).map((s) => ({ ...s }));
+  const tail: StopSeed[] = [];
+  for (let i = start + (forward ? 1 : -1); i >= 0 && i < order.length; i += forward ? 1 : -1) {
+    tail.push({ stationId: order[i]!, line: other, lineIndex: i });
+  }
+  if (!tail.length) return null;
+  head[k] = { ...head[k]!, nextLine: other, nextLineIndex: start };
+  return [...head, ...tail];
 }
 
 function build(): TrainRun[] {
   const runs: TrainRun[] = [];
+  let interSeq = 0;
   TIMETABLE.forEach((row, rowIndex) => {
     const [code, direction, startIndex, departMin, offsets] = row;
-    const line: Exclude<LineId, "inter"> = code === "b" ? "blue" : "green";
+    const line: CorridorId = code === "b" ? "blue" : "green";
     const order = OSM_LINE_ORDER[line];
     const len = order.length;
     const scheduled = [departMin, ...offsets.map((o) => departMin + o)];
-    const ids = scheduled.map((_, i) => {
+    let ids: StopSeed[] = scheduled.map((_, i) => {
       const dirIndex = startIndex + i;
       const lineIndex = direction === 0 ? dirIndex : len - 1 - dirIndex;
-      return { stationId: order[lineIndex]!, lineIndex };
+      return { stationId: order[lineIndex]!, line, lineIndex };
     });
+
+    let interCorridor = false;
+    if (ids.some((s) => s.stationId === INTERCHANGE)) {
+      if (interSeq++ % INTER_EVERY === 0) {
+        const diverted = divertAtAlandur(ids);
+        if (diverted) {
+          ids = diverted;
+          interCorridor = true;
+        }
+      }
+    }
 
     // Departure from the origin stays exactly on the published timetable; every
     // following stop time is rebuilt from the Google-captured ride seconds plus
@@ -50,10 +108,13 @@ function build(): TrainRun[] {
       let rideSec: number | undefined;
       if (next) {
         const google = hopSeconds(ids[i]!.stationId, next.stationId);
-        const fallbackMin = Math.max(0.5, scheduled[i + 1]! - scheduled[i]!);
-        rideSec = google ?? Math.round(fallbackMin * 60 * 0.8);
+        const fallbackMin = scheduled[i + 1] != null && scheduled[i] != null
+          ? Math.max(0.5, scheduled[i + 1]! - scheduled[i]!)
+          : null;
+        rideSec =
+          google ?? (fallbackMin != null ? Math.round(fallbackMin * 60 * 0.8) : FALLBACK_RIDE_SEC);
       }
-      stops.push(rideSec == null ? { ...ids[i]! , timeMin } : { ...ids[i]!, timeMin, rideSec });
+      stops.push(rideSec == null ? { ...ids[i]!, timeMin } : { ...ids[i]!, timeMin, rideSec });
       if (rideSec != null) timeMin += (rideSec + (i === 0 ? 0 : DWELL_SECONDS)) / 60;
     }
 
@@ -66,9 +127,17 @@ function build(): TrainRun[] {
       arriveMin: stops[stops.length - 1]!.timeMin,
       originId: stops[0]!.stationId,
       destinationId: stops[stops.length - 1]!.stationId,
+      ...(interCorridor ? { interCorridor: true } : {}),
     });
   });
   return runs;
+}
+
+/** True when no corridor switch happens between two stop indices of a run. */
+export function sameCorridorSpan(run: TrainRun, i: number, j: number): boolean {
+  const [lo, hi] = i <= j ? [i, j] : [j, i];
+  for (let k = lo; k < hi; k++) if (run.stops[k]!.nextLine) return false;
+  return true;
 }
 
 
