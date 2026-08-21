@@ -156,6 +156,8 @@ export interface JourneyTrain {
   boardMin: number;
   etaSeconds: number;
   platform: number | null;
+  /** True when the run switches corridor at the interchange. */
+  interCorridor: boolean;
 }
 
 /** Next trains that actually serve the fromId -> toId leg of a planned trip. */
@@ -188,6 +190,7 @@ export function upcomingJourneyTrains(
       boardMin: board.timeMin,
       etaSeconds: Math.max(0, Math.round((board.timeMin - nowMin) * 60)),
       platform: platformFor(leg.fromId, run.destinationId),
+      interCorridor: run.interCorridor === true,
     });
   }
   return out.sort((a, b) => a.boardMin - b.boardMin).slice(0, limit);
@@ -218,6 +221,7 @@ export function nextArrivals(
       timeMin: stop.timeMin,
       etaSeconds: Math.max(0, Math.round((stop.timeMin - nowMin) * 60)),
       platform: platformFor(stationId, run.destinationId),
+      interCorridor: run.interCorridor === true,
     });
     perDirection.set(key, list);
   }

@@ -76,7 +76,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
             >
               <span
                 className="h-8 w-1.5 shrink-0 rounded-full"
-                style={{ backgroundColor: line.hex }}
+                style={{ backgroundColor: arrival.interCorridor ? "var(--line-blue)" : line.hex }}
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
@@ -87,9 +87,16 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                   {arrival.platform ? ` · ${t("platform", lang)} ${arrival.platform}` : ""}
                 </p>
               </div>
-              <span className="shrink-0 text-sm font-semibold tabular-nums">
-                {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
-              </span>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                {arrival.interCorridor && (
+                  <span className="rounded-full bg-[var(--line-blue)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                    Inter
+                  </span>
+                )}
+                <span className="text-sm font-semibold tabular-nums">
+                  {minutes <= 0 ? t("due", lang) : `${minutes} ${t("min", lang)}`}
+                </span>
+              </div>
             </div>
           );
         })}
