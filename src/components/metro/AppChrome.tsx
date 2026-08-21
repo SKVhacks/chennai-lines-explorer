@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Map, Route as RouteIcon } from "lucide-react";
 import { SettingsSheet } from "./SettingsSheet";
 import { useMetroClock } from "@/hooks/useMetroClock";
-import { LINES } from "@/lib/metro/data";
 import { lastDepartureMin, serviceStatus } from "@/lib/metro/engine";
 import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
