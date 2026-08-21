@@ -126,6 +126,8 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
     result.push({
       id: run.id,
       line: run.line,
+      currentLine: segLine,
+      interCorridor: run.interCorridor === true,
       direction: run.direction,
       departureMin: run.departMin,
       fromIndex: index,
