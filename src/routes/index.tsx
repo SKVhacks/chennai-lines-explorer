@@ -202,7 +202,7 @@ function LiveMapPage() {
             type="button"
             onClick={goToNearest}
             aria-label={t("nearbyStation", lang)}
-            className="pointer-events-auto mt-[3px] flex max-w-[92%] items-center gap-2 rounded-full border border-border/60 bg-card/85 py-2 pl-3 pr-2 text-left text-[13px] shadow-xl backdrop-blur-xl transition-transform active:scale-[0.97]"
+            className="pointer-events-auto mt-[3px] flex max-w-[92%] items-center gap-1.5 rounded-full border border-border/60 bg-card/85 py-1.5 pl-2.5 pr-2 text-left text-sm shadow-xl backdrop-blur-xl transition-transform active:scale-[0.97]"
           >
             <svg
               viewBox="0 0 24 24"
