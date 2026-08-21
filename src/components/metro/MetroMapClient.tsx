@@ -78,12 +78,21 @@ const NETWORK_BOUNDS: [number, number, number, number] = (() => {
  * element, and MapLibre rejects unknown source/layer properties. Creating the
  * elements imperatively keeps the props clean.
  */
+function stripDevProps<T extends object>(props: T): T {
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("data-")) continue;
+    clean[key] = value;
+  }
+  return clean as T;
+}
+
 function Source(props: React.ComponentProps<typeof MapSource>) {
-  return createElement(MapSource, props);
+  return createElement(MapSource, stripDevProps(props));
 }
 
 function Layer(props: React.ComponentProps<typeof MapLayer>) {
-  return createElement(MapLayer, props);
+  return createElement(MapLayer, stripDevProps(props));
 }
 
 type StationFeature = {
