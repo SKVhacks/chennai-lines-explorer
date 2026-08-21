@@ -54,6 +54,8 @@ interface Props {
   userLocation?: { lat: number; lng: number } | null;
   /** When set, the map zooms in on this point (e.g. the nearest station). */
   focus?: { lat: number; lng: number; zoom?: number; delayMs?: number; nonce?: number } | null;
+  /** Increment to reset the map bearing/pitch so north is at the top. */
+  resetNorthNonce?: number;
 }
 
 /** Colour used for a planned journey drawn on top of the network. */
