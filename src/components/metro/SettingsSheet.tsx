@@ -235,7 +235,20 @@ function AboutFullScreen({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-const UPI_URL = "upi://pay?pa=vishwaukt03@okhdfcbank&tn=Contribution%20towards%20CMRL.Live%20domain%20purchase&cu=INR";
+const UPI_URL = "upi://pay?pa=vishwaukt03@okhdfcbank&tn=Contribution%20towards%20cmrl.live%20domain%20purchase&cu=INR";
+
+function highlightDomain(text: string) {
+  const parts = text.split(/(cmrl\.live)/i);
+  return parts.map((part, i) =>
+    part.toLowerCase() === "cmrl.live" ? (
+      <span key={i} className="text-primary font-semibold">
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
 
 function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { settings } = useSettings();
@@ -252,7 +265,7 @@ function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () =>
       </div>
       <div className="mx-auto w-full max-w-md flex-1 space-y-6 overflow-y-auto px-6 py-8 pb-16">
         <p className="text-center text-[15px] leading-relaxed text-foreground">
-          {t("contributeLine", lang)}
+          {highlightDomain(t("contributeLine", lang))}
         </p>
 
         <div className="flex flex-col items-center gap-4">
