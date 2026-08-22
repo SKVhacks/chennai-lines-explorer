@@ -53,6 +53,7 @@ export function SettingsSheet() {
   const { open: aboutOpen, setOpen: setAboutOpen } = useAboutOverlay();
   const [open, setOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [contributeOpen, setContributeOpen] = useState(false);
 
 
   const toggleLine = (line: LineId, on: boolean) => {
