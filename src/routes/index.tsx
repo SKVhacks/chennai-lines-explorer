@@ -239,24 +239,76 @@ function LiveMapPage() {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {highlight && fromStation && toStation && (
-          <div className="pointer-events-auto flex items-center gap-2 rounded-3xl border border-border/60 bg-card/90 p-3 shadow-xl backdrop-blur-xl">
-            <span className="size-2.5 shrink-0 rounded-full bg-[#e11d48]" />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                {t("routeHighlighted", lang)}
-              </p>
-              <p className="truncate text-sm font-medium">
-                {localized(fromStation.name, lang)} → {localized(toStation.name, lang)}
-              </p>
+          <div className="pointer-events-auto space-y-2 rounded-3xl border border-border bg-card p-3 shadow-xl">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-full bg-[#e11d48]" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("routeHighlighted", lang)}
+                </p>
+                <p className="truncate text-sm font-medium">
+                  {localized(fromStation.name, lang)} → {localized(toStation.name, lang)}
+                </p>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={t("clearRoute", lang)}
+                onClick={() => navigate({ to: "/", search: () => ({}) })}
+              >
+                <X className="size-4" />
+              </Button>
             </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={t("clearRoute", lang)}
-              onClick={() => navigate({ to: "/", search: () => ({}) })}
-            >
-              <X className="size-4" />
-            </Button>
+
+            {highlight.legs && highlight.legs.length > 0 && (
+              <div className="space-y-2 border-t border-border pt-2">
+                {highlight.legs.map((leg, index) => {
+                  const line = LINE_BY_ID[leg.line]!;
+                  const isLast = index === highlight.legs!.length - 1;
+                  return (
+                    <div key={index} className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: line.hex }}
+                        />
+                        <span className="text-xs font-medium" style={{ color: line.hex }}>
+                          {localized(line.name, lang)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                          {localized(STATION_BY_ID[leg.fromId]!.name, lang)} →{" "}
+                          {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                        </span>
+                        {leg.platform ? (
+                          <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                            {t("platform", lang)} {leg.platform}
+                          </span>
+                        ) : null}
+                      </div>
+                      {!isLast && (
+                        <div className="flex items-center gap-1.5 pl-4 text-xs text-muted-foreground">
+                          <span
+                            className="size-2 rounded-full"
+                            style={{ backgroundColor: line.hex }}
+                          />
+                          <span>→</span>
+                          <span
+                            className="size-2 rounded-full"
+                            style={{
+                              backgroundColor: LINE_BY_ID[highlight.legs![index + 1]!.line]!.hex,
+                            }}
+                          />
+                          <span>
+                            {t("changeAt", lang)}{" "}
+                            {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
