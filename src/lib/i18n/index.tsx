@@ -81,7 +81,7 @@ export const STRINGS = {
   planner: { en: "Planner", ta: "திட்டம்" },
   nearbyStation: { en: "Nearest station", ta: "அருகிலுள்ள நிலையம்" },
   nearest: { en: "Nearest", ta: "அருகில்" },
-  locating: { en: "Finding your location…", ta: "இருப்பிடம் தேடுகிறது…" },
+  locating: { en: "Fetching…", ta: "இருப்பிடம் தேடுகிறது…" },
   locationDenied: { en: "Location unavailable", ta: "இருப்பிடம் கிடைக்கவில்லை" },
   useMyLocation: { en: "Use my location", ta: "என் இருப்பிடம்" },
   youAreHere: { en: "You are here", ta: "நீங்கள் இங்கே" },

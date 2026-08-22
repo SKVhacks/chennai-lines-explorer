@@ -66,12 +66,12 @@ export function SettingsSheet() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
-          variant="outline"
+          variant="secondary"
           size="icon"
           aria-label={t("settings", lang)}
-          className="ios-material size-11 rounded-full border-border/50 shadow-lg"
+          className="size-12 rounded-full border border-border bg-card shadow-lg"
         >
-          <Settings className="size-5" />
+          <Settings className="size-7" />
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-sm">
