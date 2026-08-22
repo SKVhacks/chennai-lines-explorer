@@ -167,6 +167,18 @@ export function SettingsSheet() {
               type="button"
               onClick={() => {
                 setOpen(false);
+                setContributeOpen(true);
+              }}
+              className="ios-row w-full text-left"
+            >
+              <Heart className="size-4 text-brand-pink" />
+              <span className="flex-1 text-[15px]">{t("contribute", lang)}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
                 setAboutOpen(true);
               }}
               className="ios-row w-full text-left"
