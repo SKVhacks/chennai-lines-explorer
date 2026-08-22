@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Flag, Info, Settings } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, Heart, Info, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -53,6 +53,7 @@ export function SettingsSheet() {
   const { open: aboutOpen, setOpen: setAboutOpen } = useAboutOverlay();
   const [open, setOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [contributeOpen, setContributeOpen] = useState(false);
 
 
   const toggleLine = (line: LineId, on: boolean) => {
@@ -166,6 +167,18 @@ export function SettingsSheet() {
               type="button"
               onClick={() => {
                 setOpen(false);
+                setContributeOpen(true);
+              }}
+              className="ios-row w-full text-left"
+            >
+              <Heart className="size-4 text-brand-pink" />
+              <span className="flex-1 text-[15px]">{t("contribute", lang)}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
                 setAboutOpen(true);
               }}
               className="ios-row w-full text-left"
@@ -196,6 +209,7 @@ export function SettingsSheet() {
 
       <AboutFullScreen open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <ReportFullScreen open={reportOpen} onClose={() => setReportOpen(false)} />
+      <ContributeFullScreen open={contributeOpen} onClose={() => setContributeOpen(false)} />
 
     </Sheet>
   );
@@ -216,6 +230,49 @@ function AboutFullScreen({ open, onClose }: { open: boolean; onClose: () => void
       </div>
       <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-5 pb-16">
         <AboutContent />
+      </div>
+    </div>
+  );
+}
+
+const UPI_URL = "upi://pay?pa=vishwaukt03@okhdfcbank&tn=Contribution%20towards%20CMRL.Live%20domain%20purchase&cu=INR";
+
+function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { settings } = useSettings();
+  const lang = settings.lang;
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[1500] flex flex-col overflow-hidden bg-background">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <Button variant="ghost" size="icon" aria-label={t("close", lang)} onClick={onClose}>
+          <ChevronLeft className="size-5" />
+        </Button>
+        <h1 className="text-lg font-semibold tracking-tight">{t("contribute", lang)}</h1>
+      </div>
+      <div className="mx-auto w-full max-w-md flex-1 space-y-6 overflow-y-auto px-6 py-8 pb-16">
+        <p className="text-center text-[15px] leading-relaxed text-foreground">
+          {t("contributeLine", lang)}
+        </p>
+
+        <div className="flex flex-col items-center gap-4">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <img
+              src="/qr-contribution.png"
+              alt="UPI QR code"
+              className="h-64 w-64 object-contain"
+              loading="lazy"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">{t("or", lang)}</p>
+          <a
+            href={UPI_URL}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-pink px-6 py-3 text-sm font-semibold text-white shadow-sm active:scale-95"
+          >
+            <Heart className="size-4" />
+            {t("payWithUPI", lang)}
+          </a>
+        </div>
       </div>
     </div>
   );
