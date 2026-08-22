@@ -235,7 +235,20 @@ function AboutFullScreen({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-const UPI_URL = "upi://pay?pa=vishwaukt03@okhdfcbank&tn=Contribution%20towards%20CMRL.Live%20domain%20purchase&cu=INR";
+const UPI_URL = "upi://pay?pa=vishwaukt03@okhdfcbank&tn=Contribution%20towards%20cmrl.live%20domain%20purchase&cu=INR";
+
+function highlightDomain(text: string) {
+  const parts = text.split(/(cmrl\.live)/i);
+  return parts.map((part, i) =>
+    part.toLowerCase() === "cmrl.live" ? (
+      <span key={i} className="text-primary font-semibold">
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
 
 function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { settings } = useSettings();
