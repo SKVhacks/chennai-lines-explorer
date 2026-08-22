@@ -464,21 +464,21 @@ export default function MetroMapClient({
               offset={[0, -16]}
               style={{ zIndex: 4 }}
             >
-              <div className="pointer-events-none flex flex-col items-center rounded-lg border border-border bg-card px-2 py-1 shadow-lg">
-                <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="pointer-events-none flex flex-col items-center rounded-lg border border-border bg-card px-2.5 py-1 shadow-lg">
+                <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground">
                   {t("changeAt", lang)}
                 </span>
                 <span className="whitespace-nowrap text-xs font-semibold text-foreground">
                   {localized(station.name, lang)}
                 </span>
-                <div className="mt-1 flex items-center gap-1">
+                <div className="mt-1 flex items-center gap-1.5">
                   <span
-                    className="size-2 rounded-full"
+                    className="size-2.5 rounded-full ring-1 ring-white/80"
                     style={{ backgroundColor: fromLine.hex }}
                   />
                   <span className="text-[10px] text-muted-foreground">→</span>
                   <span
-                    className="size-2 rounded-full"
+                    className="size-2.5 rounded-full ring-1 ring-white/80"
                     style={{ backgroundColor: toLine.hex }}
                   />
                 </div>
