@@ -107,8 +107,8 @@ export const STRINGS = {
   },
   contribute: { en: "Contribute", ta: "பங்களிப்பு" },
   contributeLine: {
-    en: "Contribute for CMRL.Live domain purchase through this QR or the button below.",
-    ta: "இந்த QR மூலம் அல்லது கீழே உள்ள பட்டன் மூலம் CMRL.Live டொமைன் வாங்க பங்களிக்கவும்.",
+    en: "Contribute for cmrl.live domain purchase through this QR or the button below.",
+    ta: "இந்த QR மூலம் அல்லது கீழே உள்ள பட்டன் மூலம் cmrl.live டொமைன் வாங்க பங்களிக்கவும்.",
   },
   payWithUPI: { en: "Pay with UPI", ta: "UPI மூலம் பணம் செலுத்து" },
   or: { en: "or", ta: "அல்லது" },
