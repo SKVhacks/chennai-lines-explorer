@@ -286,21 +286,25 @@ function LiveMapPage() {
                         ) : null}
                       </div>
                       {!isLast && (
-                        <div className="flex items-center gap-1.5 pl-4 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2 pl-4">
                           <span
-                            className="size-2 rounded-full"
-                            style={{ backgroundColor: line.hex }}
-                          />
-                          <span>→</span>
-                          <span
-                            className="size-2 rounded-full"
-                            style={{
-                              backgroundColor: LINE_BY_ID[highlight.legs![index + 1]!.line]!.hex,
-                            }}
-                          />
-                          <span>
-                            {t("changeAt", lang)}{" "}
-                            {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium shadow-sm"
+                          >
+                            <span
+                              className="size-2 rounded-full"
+                              style={{ backgroundColor: line.hex }}
+                            />
+                            <span>→</span>
+                            <span
+                              className="size-2 rounded-full"
+                              style={{
+                                backgroundColor: LINE_BY_ID[highlight.legs![index + 1]!.line]!.hex,
+                              }}
+                            />
+                            <span className="text-foreground">
+                              {t("changeAt", lang)}{" "}
+                              {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                            </span>
                           </span>
                         </div>
                       )}
