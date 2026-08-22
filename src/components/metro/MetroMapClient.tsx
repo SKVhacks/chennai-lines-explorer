@@ -20,7 +20,7 @@ import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
-import type { ActiveTrain } from "@/lib/metro/types";
+import type { ActiveTrain, JourneyLeg } from "@/lib/metro/types";
 
 export interface RouteInterchange {
   stationId: string;
@@ -40,6 +40,8 @@ export interface RouteHighlight {
   /** Journey endpoints, drawn as pins. */
   fromId?: string;
   toId?: string;
+  /** Planned legs, used by the route card. */
+  legs?: JourneyLeg[];
 }
 
 interface Props {
