@@ -40,6 +40,8 @@ export interface RouteHighlight {
   /** Journey endpoints, drawn as pins. */
   fromId?: string;
   toId?: string;
+  /** Planned legs, used by the route card. */
+  legs?: JourneyLeg[];
 }
 
 interface Props {
