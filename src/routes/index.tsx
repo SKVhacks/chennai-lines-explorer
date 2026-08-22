@@ -125,6 +125,7 @@ function LiveMapPage() {
       interchanges,
       fromId: from,
       toId: to,
+      legs,
     };
     // Recompute only when the trip changes, not on every clock tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
