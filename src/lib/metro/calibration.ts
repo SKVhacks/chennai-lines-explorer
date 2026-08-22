@@ -174,17 +174,35 @@ function derive(
 }
 
 /**
- * SATURDAY — CMRL runs a near-weekday service with a slightly wider headway
- * (Blue ~7 min, Green pattern ~14 min). Phase is inherited from the weekday
- * anchors; run the verify script on a Saturday to sharpen these.
+ * SATURDAY — calibrated against Google transit departures observed at
+ * Vadapalani (Green) and Saidapet (Blue) on 2026-08-22 (Saturday late morning).
+ * Steady-state Saturday service: Blue 7 min per direction, Green 7 min per
+ * direction split between the St. Thomas Mount and Airport services, so each
+ * Green pattern repeats every 14 min.
  */
-const SATURDAY = derive(WEEKDAY, {
-  headwayFactor: 7 / 6,
-  startShiftMin: 0,
-  endShiftMin: 0,
-  observedOn: "unverified - derived from weekday",
-  note: "Saturday headway",
-});
+const SATURDAY_ANCHORS: Record<string, { anchorMin: number; cycleMin: number }> = {
+  g0: { anchorMin: h(11, 56, 15), cycleMin: 14 },
+  g0i: { anchorMin: h(12, 3, 15), cycleMin: 14 },
+  g1: { anchorMin: h(11, 17, 38), cycleMin: 14 },
+  g1i: { anchorMin: h(11, 24, 8), cycleMin: 14 },
+  b0: { anchorMin: h(11, 47, 35), cycleMin: 7 },
+  b1: { anchorMin: h(11, 17, 58), cycleMin: 7 },
+};
+
+const SATURDAY: DayCalibration = {
+  dwellSeconds: WEEKDAY.dwellSeconds,
+  patterns: WEEKDAY.patterns.map((p) => {
+    const a = SATURDAY_ANCHORS[p.key];
+    return {
+      ...p,
+      anchorMin: a?.anchorMin ?? p.anchorMin,
+      cycleMin: a?.cycleMin ?? p.cycleMin,
+      observedOn: "2026-08-22 (verified vs Google transit, Saturday)",
+      note: p.note ? `${p.note} (Saturday service)` : "Saturday service",
+    };
+  }),
+};
+
 
 /**
  * SUNDAY — reduced service: later start and ~10 min Blue headway
