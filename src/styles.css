@@ -144,8 +144,8 @@
 
   --line-blue: oklch(0.66 0.16 258);
   --line-green: oklch(0.72 0.14 160);
-  --brand-indigo: oklch(0.646 0.234 34.6);
-  --brand-pink: oklch(0.646 0.234 34.6);
+  --brand-indigo: oklch(0.4743 0.1849 286.70);
+  --brand-pink: oklch(0.4743 0.1849 286.70);
 }
 
 @layer base {
