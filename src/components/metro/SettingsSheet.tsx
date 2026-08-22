@@ -265,7 +265,7 @@ function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () =>
       </div>
       <div className="mx-auto w-full max-w-md flex-1 space-y-6 overflow-y-auto px-6 py-8 pb-16">
         <p className="text-center text-[15px] leading-relaxed text-foreground">
-          {t("contributeLine", lang)}
+          {highlightDomain(t("contributeLine", lang))}
         </p>
 
         <div className="flex flex-col items-center gap-4">
