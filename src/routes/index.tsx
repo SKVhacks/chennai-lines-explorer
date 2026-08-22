@@ -338,8 +338,12 @@ function LiveMapPage() {
                       style={{ backgroundColor: train.interCorridor ? "var(--line-blue)" : line.hex }}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {t("towards", lang)} {localized(destination.name, lang)}
+                      <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+                        <span
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: train.interCorridor ? "var(--line-blue)" : line.hex }}
+                        />
+                        {localized(destination.name, lang)}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatMinutes(train.boardMin, settings.use24h)}
