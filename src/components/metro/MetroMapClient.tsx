@@ -243,12 +243,7 @@ export default function MetroMapClient({
           properties: {
             id: station.id,
             name: localized(station.name, lang),
-            label: change
-              ? `${t("changeAt", lang)} ${localized(station.name, lang)}\n${localized(
-                  LINE_BY_ID[change.fromLine]!.name,
-                  lang,
-                )} → ${localized(LINE_BY_ID[change.toLine]!.name, lang)}`
-              : localized(station.name, lang),
+            label: localized(station.name, lang),
             color,
             fill: onRoute || change ? color : "#ffffff",
             radius: change ? 8 : onRoute ? 7 : station.interchange ? 6 : 4.5,
@@ -454,6 +449,43 @@ export default function MetroMapClient({
             label={`${t("destination", lang)}: ${localized(STATION_BY_ID[highlight.toId]!.name, lang)}`}
           />
         ) : null}
+
+        {highlight?.interchanges?.map((change, index) => {
+          const station = STATION_BY_ID[change.stationId];
+          const fromLine = LINE_BY_ID[change.fromLine];
+          const toLine = LINE_BY_ID[change.toLine];
+          if (!station || !fromLine || !toLine) return null;
+          return (
+            <Marker
+              key={`change-${change.stationId}-${index}`}
+              longitude={station.lng}
+              latitude={station.lat}
+              anchor="bottom"
+              offset={[0, -16]}
+              style={{ zIndex: 4 }}
+            >
+              <div className="pointer-events-none flex flex-col items-center rounded-lg border border-border bg-card px-2 py-1 shadow-lg">
+                <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {t("changeAt", lang)}
+                </span>
+                <span className="whitespace-nowrap text-xs font-semibold text-foreground">
+                  {localized(station.name, lang)}
+                </span>
+                <div className="mt-1 flex items-center gap-1">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: fromLine.hex }}
+                  />
+                  <span className="text-[10px] text-muted-foreground">→</span>
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: toLine.hex }}
+                  />
+                </div>
+              </div>
+            </Marker>
+          );
+        })}
 
         {focusStationData ? (
           <Marker
