@@ -415,8 +415,13 @@ export default function MetroMapClient({
             type="symbol"
             filter={["==", ["get", "hideLabel"], 0]}
             layout={{
+<<<<<<< HEAD
               "text-field": ["get", "label"],//13
                "text-size": settings.stationLabels ? 15 : 13,
+=======
+              "text-field": ["get", "label"],
+              "text-size": 13,
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
               "text-offset": [0, -1.25],
               "text-anchor": "bottom",
               "text-allow-overlap": false,

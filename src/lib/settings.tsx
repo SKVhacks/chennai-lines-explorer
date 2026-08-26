@@ -21,7 +21,11 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
+<<<<<<< HEAD
   theme: "system",
+=======
+  theme: "dark",
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   lang: "en",
   use24h: false,
   stationLabels: true,

@@ -11,9 +11,15 @@ export const STRINGS = {
   about: { en: "About", ta: "பற்றி" },
   settings: { en: "Settings", ta: "அமைப்புகள்" },
   theme: { en: "Theme", ta: "தோற்றம்" },
+<<<<<<< HEAD
   light: { en: "Light", ta: "வெளிர் தோற்றம்" },
   dark: { en: "Dark", ta: "இருள்" },
   system: { en: "System", ta: "சாதன அமைப்பு" },
+=======
+  light: { en: "Light", ta: "வெளிச்சம்" },
+  dark: { en: "Dark", ta: "இருள்" },
+  system: { en: "System", ta: "கணினி" },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   language: { en: "Language", ta: "மொழி" },
   clockFormat: { en: "Clock format", ta: "நேர வடிவம்" },
   h12: { en: "12-hour", ta: "12 மணி" },
@@ -43,7 +49,11 @@ export const STRINGS = {
     en: "No trains left today for this trip.",
     ta: "இன்று இந்த பயணத்திற்கு ரயில் இல்லை.",
   },
+<<<<<<< HEAD
   selectStations: { en: "Pick two stations to plan a trip.", ta: "பயணத் திட்டமிட இரண்டு நிலையங்களைத் தேர்வுசெய்." },
+=======
+  selectStations: { en: "Pick two stations to plan a trip.", ta: "இரண்டு நிலையங்களைத் தேர்வுசெய்." },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   timeTravel: { en: "Preview another time", ta: "வேறு நேரத்தைப் பார்" },
   liveNow: { en: "Live now", ta: "நேரடி" },
   disclaimer: {
@@ -55,7 +65,11 @@ export const STRINGS = {
   interchange: { en: "Interchange", ta: "இணைப்பு நிலையம்" },
   close: { en: "Close", ta: "மூடு" },
   station: { en: "Station", ta: "நிலையம்" },
+<<<<<<< HEAD
   openMap: { en: "Open live map", ta: "நேரடி வரைபடத்தைத் திற" },
+=======
+  openMap: { en: "Open live map", ta: "நேரடி வரைபடம்" },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   nextStation: { en: "Next station", ta: "அடுத்த நிலையம்" },
   atStation: { en: "At station", ta: "நிலையத்தில்" },
   routeHighlighted: { en: "Route highlighted", ta: "வழி காட்டப்பட்டது" },
@@ -83,6 +97,7 @@ export const STRINGS = {
   nearest: { en: "Nearest", ta: "அருகில்" },
   locating: { en: "Fetching…", ta: "இருப்பிடம் தேடுகிறது…" },
   locationDenied: { en: "Location unavailable", ta: "இருப்பிடம் கிடைக்கவில்லை" },
+<<<<<<< HEAD
   useMyLocation: { en: "Use my location", ta: "என் இருப்பிடத்தைப் பயன்படுத்து" },
   youAreHere: { en: "You are here", ta: "நீங்கள் இங்கே" },
   locTitle: {
@@ -104,11 +119,26 @@ locSkip: {
   en: "Deny",
   ta: "வேண்டாம்",
 },
+=======
+  useMyLocation: { en: "Use my location", ta: "என் இருப்பிடம்" },
+  youAreHere: { en: "You are here", ta: "நீங்கள் இங்கே" },
+  locTitle: { en: "Use your location?", ta: "உங்கள் இருப்பிடத்தைப் பயன்படுத்தலாமா?" },
+  locBody: {
+    en: "We use your device location only to show the metro station nearest to you and pre-fill the journey planner. It stays in your browser and is never uploaded.",
+    ta: "உங்களுக்கு அருகிலுள்ள மெட்ரோ நிலையத்தைக் காட்டவும், பயணத் திட்டத்தை நிரப்பவும் மட்டுமே இருப்பிடம் பயன்படுகிறது. அது உங்கள் உலாவியிலேயே இருக்கும், எங்கும் அனுப்பப்படாது.",
+  },
+  locAllow: { en: "Allow location", ta: "இருப்பிடத்தை அனுமதி" },
+  locSkip: { en: "Not now", ta: "இப்போது இல்லை" },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   trainDetails: { en: "Train details", ta: "ரயில் விவரம்" },
   origin: { en: "Origin", ta: "தொடக்கம்" },
   destination: { en: "Destination", ta: "இலக்கு" },
   away: { en: "away", ta: "தூரம்" },
+<<<<<<< HEAD
   report: { en: "Report an issue", ta: "பிரச்சனையைப் புகாரளி" },
+=======
+  report: { en: "Report an issue", ta: "பிரச்சனையை தெரிவிக்க" },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   reportIntro: {
     en: "Found a wrong timing, platform or station detail? Send it here and it will be reviewed.",
     ta: "தவறான நேரம், நடைமேடை அல்லது நிலைய விவரம் கண்டீர்களா? இங்கே தெரிவிக்கவும்.",
@@ -123,11 +153,15 @@ locSkip: {
     ta: "இந்த QR மூலம் அல்லது கீழே உள்ள பட்டன் மூலம் cmrl.live டொமைன் வாங்க பங்களிக்கவும்.",
   },
   payWithUPI: { en: "Pay with UPI", ta: "UPI மூலம் பணம் செலுத்து" },
+<<<<<<< HEAD
   or: { en: "( or )", ta: "( அல்லது )" },
   warning:{
     en:"CMRL is not responsible for this site",
     ta:"இந்த இணையதளத்திற்கு CMRL பொறுப்பல்ல"
   },
+=======
+  or: { en: "or", ta: "அல்லது" },
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
 } satisfies Record<string, Localized>;
 
 
@@ -139,4 +173,8 @@ export function t(key: StringKey, lang: Lang): string {
 
 export function localized(value: Localized, lang: Lang): string {
   return value[lang] || value.en;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa

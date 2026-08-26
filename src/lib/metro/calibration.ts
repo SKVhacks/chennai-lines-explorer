@@ -203,16 +203,28 @@ const SATURDAY: DayCalibration = {
   }),
 };
 
+<<<<<<< HEAD
 
 /**
  * SUNDAY — reduced service: later start and ~10 min Blue headway
  * (Green pattern ~20 min). Run the verify script on a Sunday to sharpen.
+=======
+/**
+ * SUNDAY — reduced service derived from the Google-anchored weekday grid:
+ * ~10 min Blue headway (each Green pattern ~20 min), service starting an hour
+ * later and ending an hour earlier.
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
  */
 const SUNDAY = derive(WEEKDAY, {
   headwayFactor: 10 / 6,
   startShiftMin: 60,
+<<<<<<< HEAD
   endShiftMin: 0,
   observedOn: "unverified - derived from weekday",
+=======
+  endShiftMin: 60,
+  observedOn: "2026-08-21 (derived from Google transit weekday anchors)",
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   note: "Sunday headway",
 });
 
@@ -222,6 +234,10 @@ export const CALIBRATION: Record<DayType, DayCalibration> = {
   sunday: SUNDAY,
 };
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
 /** Map an IST date to the day type whose schedule applies. */
 export function dayTypeFor(date = new Date()): DayType {
   const ist = new Date(date.getTime() + 5.5 * 3600 * 1000);
@@ -236,3 +252,7 @@ export const CALIBRATION_SOURCE = {
   weekdayObservedOn: "2026-08-21",
   anchors: WEEKDAY.patterns.length,
 };
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
