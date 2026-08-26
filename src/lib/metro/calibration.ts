@@ -204,71 +204,24 @@ const SATURDAY: DayCalibration = {
 };
 
 /**
- * SERVICE WINDOWS — first / last departure per pattern per day type, taken from
- * the CMRL line timetables published by Moovit (line PDFs 203248641 Blue,
- * 35287976 Green, 35287975 Inter-corridor; captured 2026-08-26). Moovit exposes
- * only these operating spans publicly, not station-by-station departure times,
- * so headway/phase still come from the Google transit anchors above.
- */
-const SERVICE_WINDOWS: Record<
-  DayType,
-  Record<string, { firstDepartMin: number; lastDepartMin: number }>
-> = {
-  weekday: {
-    b0: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 0) },
-    b1: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 0) },
-    g0: { firstDepartMin: h(5, 5), lastDepartMin: h(23, 4) },
-    g1: { firstDepartMin: h(5, 1), lastDepartMin: h(22, 55) },
-    g0i: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 20) },
-    g1i: { firstDepartMin: h(5, 5), lastDepartMin: h(23, 5) },
-  },
-  saturday: {
-    b0: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 0) },
-    b1: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 0) },
-    g0: { firstDepartMin: h(5, 5), lastDepartMin: h(23, 4) },
-    g1: { firstDepartMin: h(5, 1), lastDepartMin: h(22, 55) },
-    g0i: { firstDepartMin: h(4, 56), lastDepartMin: h(23, 20) },
-    g1i: { firstDepartMin: h(5, 5), lastDepartMin: h(23, 5) },
-  },
-  sunday: {
-    b0: { firstDepartMin: h(5, 2), lastDepartMin: h(23, 7) },
-    b1: { firstDepartMin: h(4, 51), lastDepartMin: h(23, 17) },
-    g0: { firstDepartMin: h(5, 0), lastDepartMin: h(23, 15) },
-    g1: { firstDepartMin: h(5, 0), lastDepartMin: h(23, 10) },
-    g0i: { firstDepartMin: h(5, 10), lastDepartMin: h(23, 0) },
-    g1i: { firstDepartMin: h(5, 5), lastDepartMin: h(22, 45) },
-  },
-};
-
-/** Apply the published first/last departures to a day's patterns. */
-function withServiceWindows(day: DayCalibration, dayType: DayType): DayCalibration {
-  const windows = SERVICE_WINDOWS[dayType];
-  return {
-    ...day,
-    patterns: day.patterns.map((p) => {
-      const w = windows[p.key];
-      return w ? { ...p, ...w } : p;
-    }),
-  };
-}
-
-/**
- * SUNDAY — reduced service: ~10 min Blue headway (Green pattern ~20 min), with
- * first/last departures from the published Sunday timetable.
+ * SUNDAY — reduced service derived from the Google-anchored weekday grid:
+ * ~10 min Blue headway (each Green pattern ~20 min), service starting an hour
+ * later and ending an hour earlier.
  */
 const SUNDAY = derive(WEEKDAY, {
   headwayFactor: 10 / 6,
-  startShiftMin: 0,
-  endShiftMin: 0,
-  observedOn: "2026-08-26 (service span from CMRL/Moovit timetable; headway estimated)",
+  startShiftMin: 60,
+  endShiftMin: 60,
+  observedOn: "2026-08-21 (derived from Google transit weekday anchors)",
   note: "Sunday headway",
 });
 
 export const CALIBRATION: Record<DayType, DayCalibration> = {
-  weekday: withServiceWindows(WEEKDAY, "weekday"),
-  saturday: withServiceWindows(SATURDAY, "saturday"),
-  sunday: withServiceWindows(SUNDAY, "sunday"),
+  weekday: WEEKDAY,
+  saturday: SATURDAY,
+  sunday: SUNDAY,
 };
+
 
 /** Map an IST date to the day type whose schedule applies. */
 export function dayTypeFor(date = new Date()): DayType {
@@ -280,9 +233,8 @@ export function dayTypeFor(date = new Date()): DayType {
 }
 
 export const CALIBRATION_SOURCE = {
-  provider:
-    "CMRL line timetables via Moovit (service spans) + Google Maps Routes API TRANSIT observations (headway & phase)",
-  weekdayObservedOn: "2026-08-26",
+  provider: "Google Maps Platform - Routes API (TRANSIT) observations",
+  weekdayObservedOn: "2026-08-21",
   anchors: WEEKDAY.patterns.length,
 };
 
