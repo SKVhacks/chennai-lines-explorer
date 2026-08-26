@@ -1,0 +1,624 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-line-blue: var(--line-blue);
+  --color-line-green: var(--line-green);
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-indigo-foreground: oklch(1 0 0);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-pink-foreground: oklch(1 0 0);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #fdfbf7;
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(0.985 0.005 80);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(0.99 0.004 80);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.6785 0.2143 13.11);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.96 0.008 80);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.96 0.008 80);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.96 0.008 80);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.91 0.009 80);
+  --input: oklch(0.91 0.009 80);
+  --ring: oklch(0.6785 0.2143 13.11);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.96 0.008 80);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.96 0.008 80);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.9 0.01 80);
+  --sidebar-ring: oklch(0.646 0.234 34.6);
+  --line-blue: oklch(0.53 0.17 258);
+  --line-green: oklch(0.62 0.13 160);
+  --brand-indigo: oklch(0.6785 0.2143 13.11);
+  --brand-pink: oklch(0.6785 0.2143 13.11);
+}
+
+.dark {
+  /* Premium graphite: deep neutral base, layered surfaces, hairline borders. */
+  --background: oklch(0.175 0.004 60);
+  --foreground: oklch(0.965 0.002 60);
+  --card: oklch(0.222 0.004 60);
+  --card-foreground: oklch(0.965 0.002 60);
+  --popover: oklch(0.238 0.004 60);
+  --popover-foreground: oklch(0.965 0.002 60);
+  --primary: oklch(0.6785 0.2143 13.11);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.268 0.004 60);
+  --secondary-foreground: oklch(0.94 0.002 60);
+  --muted: oklch(0.268 0.004 60);
+  --muted-foreground: oklch(0.7 0.005 60);
+  --accent: oklch(0.3 0.006 60);
+  --accent-foreground: oklch(0.965 0.002 60);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.315 0.005 60);
+  --input: oklch(0.315 0.005 60);
+  --ring: oklch(0.6785 0.2143 13.11);
+  --chart-1: oklch(0.646 0.234 34.6);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.222 0.004 60);
+  --sidebar-foreground: oklch(0.965 0.002 60);
+  --sidebar-primary: oklch(0.646 0.234 34.6);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.3 0.006 60);
+  --sidebar-accent-foreground: oklch(0.965 0.002 60);
+  --sidebar-border: oklch(0.315 0.005 60);
+  --sidebar-ring: oklch(0.646 0.234 34.6);
+
+  --line-blue: oklch(0.66 0.16 258);
+  --line-green: oklch(0.72 0.14 160);
+  --brand-indigo: oklch(0.6785 0.2143 13.11);
+  --brand-pink: oklch(0.6785 0.2143 13.11);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    /* iOS system typography (SF Pro on Apple devices, graceful fallbacks). */
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto,
+      system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* iOS-style permission dialog */
+.ios-alert {
+  width: min(290px, calc(100vw - 40px));
+  overflow: hidden;
+  text-align: center;
+
+  border: 0.5px solid oklch(
+    from var(--color-foreground) l c h / 12%
+  );
+
+  border-radius: 20px;
+
+  background: oklch(
+    from var(--color-card) l c h / 82%
+  );
+
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+
+  box-shadow:
+    0 24px 70px oklch(0 0 0 / 28%),
+    0 8px 24px oklch(0 0 0 / 12%);
+
+  animation: ios-alert-in 0.38s
+    cubic-bezier(0.32, 1.25, 0.6, 1) both;
+
+  transform-origin: center;
+}
+
+/* Content */
+.ios-alert > div:first-child {
+  padding: 22px 22px 20px;
+}
+
+/* Icon */
+.ios-alert .size-9 {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+
+  border-radius: 50%;
+
+  background: oklch(
+    from var(--color-brand-pink) l c h / 14%
+  );
+
+  color: var(--color-brand-pink);
+}
+
+/* Title */
+.ios-alert h2 {
+  margin: 0;
+
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+}
+
+/* Description */
+.ios-alert p {
+  margin-top: 7px;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  letter-spacing: -0.05px;
+
+  color: oklch(
+    from var(--color-foreground) l c h / 62%
+  );
+}
+
+/* Buttons container */
+.ios-alert-actions {
+  display: grid;
+
+  border-top: 0.5px solid oklch(
+    from var(--color-foreground) l c h / 14%
+  );
+}
+
+/* Buttons */
+.ios-alert-action {
+  background-color: var(--color-brand-pink);
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+/* Animation */
+@keyframes ios-alert-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Inset grouped list (Settings.app style). */
+.ios-list {
+  border-radius: 12px;
+  overflow: hidden;
+  background: oklch(from var(--color-card) l c h / 65%);
+}
+
+.ios-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font-size: 17px;
+}
+
+.ios-row + .ios-row {
+  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 14%);
+}
+
+.ios-group-title {
+  padding: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted-foreground);
+}
+
+/* UISegmentedControl. */
+.ios-segment {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: oklch(from var(--color-foreground) l c h / 10%);
+}
+
+.ios-segment-item {
+  flex: 1;
+  border-radius: 7px;
+  padding: 0.3rem 0.5rem;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ios-segment-item[data-active="true"] {
+  background: var(--color-brand-pink);
+  color: var(--color-brand-pink-foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 20%);
+}
+
+/* Leaflet overrides so the map inherits the app's design tokens. */
+.leaflet-container {
+  background: var(--color-muted);
+  font-family: inherit;
+}
+
+.leaflet-container .leaflet-tile-pane {
+  filter: none;
+}
+
+.dark .leaflet-container .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.leaflet-container .leaflet-tooltip {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 20px oklch(0 0 0 / 18%);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.leaflet-container .leaflet-tooltip::before {
+  display: none;
+}
+
+.leaflet-container .metro-station-label {
+  background: oklch(from var(--color-card) l c h / 82%);
+  padding: 0.05rem 0.35rem;
+  font-weight: 500;
+}
+
+.metro-train-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--train-color);
+  color: #fff;
+  border: 2px solid oklch(1 0 0 / 85%);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 35%);
+  transition: transform 0.2s linear;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: oklch(from var(--color-card) l c h / 80%);
+  color: var(--color-muted-foreground);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-foreground);
+}
+
+/* Journey endpoint pin used on the live map. */
+.metro-pin {
+  display: block;
+  color: var(--pin-color);
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4));
+}
+
+/* Selected station marker with expanding circular waves. */
+.metro-focus-icon {
+  pointer-events: none !important;
+}
+
+.metro-focus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  animation: metro-focus-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.metro-focus-core {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--focus-color);
+  color: #fff;
+  border: 3px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 0.45);
+  animation: metro-core-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.metro-focus-wave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 9999px;
+  border: 3px solid var(--focus-color);
+  background: color-mix(in srgb, var(--focus-color) 24%, transparent);
+  transform: scale(0.3);
+  opacity: 0;
+  animation: metro-wave 1.8s ease-out infinite;
+}
+
+.metro-focus-wave:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.metro-focus-wave:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes metro-focus-enter {
+  0% {
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes metro-core-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes metro-wave {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes station-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-station-card-enter {
+  animation: station-card-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hide native scrollbars everywhere; scrolling still works. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+@keyframes ticket-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+}
+@keyframes ticket-stub {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(2.5px);
+    opacity: 0.55;
+  }
+}
+@keyframes ticket-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.ticket-fab-icon {
+  animation: ticket-float 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+.ticket-fab-stub {
+  animation: ticket-stub 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-fab-icon,
+  .ticket-fab-stub{
+    animation: none;
+  }
+}
+
+/* MapLibre (mapcn-style vector basemap) overrides. */
+.maplibregl-map {
+  font-family: inherit;
+  background: var(--color-muted);
+}
+
+.maplibregl-ctrl-attrib {
+  padding: 2px 6px;
+  border-radius: 4px 0 0 0;
+  background: oklch(from var(--color-card) l c h / 80%);
+  color: var(--color-muted-foreground);
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-foreground);
+}
+
+.maplibregl-marker {
+  cursor: pointer;
+}
+
+.metro-user-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0a84ff;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 6px rgb(10 132 255 / 0.22),
+    0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.metro-endpoint-label {
+  margin-bottom: 4px;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  box-shadow: 0 6px 20px oklch(0 0 0 / 18%);
+}
+
+/* Dark-mode polish: layered surfaces with hairline separators and soft depth. */
+.dark .ios-material {
+  background: oklch(from var(--color-card) l c h / 82%);
+  box-shadow:
+    inset 0 0.5px 0 oklch(1 0 0 / 8%),
+    0 8px 30px oklch(0 0 0 / 45%);
+}
+
+.dark .ios-list {
+  background: oklch(from var(--color-card) l c h / 92%);
+  box-shadow: inset 0 0.5px 0 oklch(1 0 0 / 7%);
+}
+
+.dark .ios-alert {
+  background: oklch(from var(--color-popover) l c h / 94%);
+}
+
+.dark .ios-segment {
+  background: oklch(1 0 0 / 8%);
+}
