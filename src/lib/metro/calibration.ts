@@ -233,9 +233,8 @@ export function dayTypeFor(date = new Date()): DayType {
 }
 
 export const CALIBRATION_SOURCE = {
-  provider:
-    "CMRL line timetables via Moovit (service spans) + Google Maps Routes API TRANSIT observations (headway & phase)",
-  weekdayObservedOn: "2026-08-26",
+  provider: "Google Maps Platform - Routes API (TRANSIT) observations",
+  weekdayObservedOn: "2026-08-21",
   anchors: WEEKDAY.patterns.length,
 };
 
