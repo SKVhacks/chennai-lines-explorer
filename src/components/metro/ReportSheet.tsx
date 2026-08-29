@@ -22,11 +22,7 @@ export function ReportFullScreen({ open, onClose }: { open: boolean; onClose: ()
         <p className="mb-3 text-[14px] leading-relaxed text-muted-foreground">
           {t("reportIntro", lang)}
         </p>
-<<<<<<< HEAD
         {!REPORT_FORM_URL ? (
-=======
-        {REPORT_FORM_URL ? (
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
           <a
             href={REPORT_FORM_URL}
             target="_blank"

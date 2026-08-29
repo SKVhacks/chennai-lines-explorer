@@ -25,11 +25,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
-<<<<<<< HEAD
       <div className="flex items-start justify-between gap-2 px-4 pt-4 pb-1">
-=======
-      <div className="flex items-start justify-between gap-2 px-4 pt-4 pb-2">
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-tight">
             {localized(station.name, lang)}
@@ -44,15 +40,9 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                     key={key}
                     title={note ? `${label} · ${note}` : label}
                     aria-label={label}
-<<<<<<< HEAD
                     className="flex size-7 items-center justify-center rounded-full border border-primary/40 bg-background text-primary"
                   >
                     <Icon className="size-4" aria-hidden />
-=======
-                    className="flex size-7 items-center justify-center rounded-full border border-border bg-background text-primary"
-                  >
-                    <Icon className="size-3.5" aria-hidden />
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
                   </li>
                 );
               })}
@@ -88,11 +78,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
               className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
             >
               <span
-<<<<<<< HEAD
                 className="h-8 w-1 shrink-0 rounded-full"
-=======
-                className="h-8 w-1.5 shrink-0 rounded-full"
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
                 style={{ backgroundColor: line.hex }}
               />
 
@@ -100,15 +86,9 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
                 <p className="truncate text-sm font-medium">
                   {localized(destination.name, lang)}
                 </p>
-<<<<<<< HEAD
                 <p className="text-xs text-muted-foreground font-normal">
                   {formatMinutes(arrival.timeMin, settings.use24h)}
                   {arrival.platform ? ` - ${t("platform", lang)} ${arrival.platform}` : ""}
-=======
-                <p className="text-xs text-muted-foreground">
-                  {formatMinutes(arrival.timeMin, settings.use24h)}
-                  {arrival.platform ? ` · ${t("platform", lang)} ${arrival.platform}` : ""}
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">

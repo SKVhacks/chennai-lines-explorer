@@ -53,10 +53,7 @@
     "lucide-react": "^0.575.0",
     "maplibre-gl": "^6.4.1",
     "qrcode": "^1.5.4",
-<<<<<<< HEAD
     "qrcode.react": "^4.2.0",
-=======
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.0",
