@@ -237,12 +237,8 @@ function LiveMapPage() {
 
 
 
-<<<<<<< HEAD
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5.3rem+env(safe-area-inset-bottom))]  z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
         {/* bottom-[calc(7.5rem+env(safe-area-inset-bottom))] */}
-=======
-      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-[600] flex flex-col gap-2 px-3 sm:inset-auto sm:bottom-auto sm:right-4 sm:top-20 sm:w-80">
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         {highlight && fromStation && toStation && (
           <div className="pointer-events-auto space-y-2 rounded-3xl border border-border bg-card p-3 shadow-xl">
             <div className="flex items-center gap-2">

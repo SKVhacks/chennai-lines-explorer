@@ -169,7 +169,6 @@
   }
 }
 
-<<<<<<< HEAD
 /* iOS-style permission dialog */
 .ios-alert {
   width: min(290px, calc(100vw - 40px));
@@ -277,65 +276,6 @@
     transform: scale(1);
   }
 }
-=======
-/* ---------- iOS UI primitives ---------- */
-
-/* Translucent "material" used by bars, sheets and cards. */
-.ios-material {
-  background: oklch(from var(--color-card) l c h / 72%);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-}
-
-/* UIAlertController-style dialog. */
-.ios-alert {
-  width: 270px;
-  border-radius: 14px;
-  overflow: hidden;
-  text-align: center;
-  background: oklch(from var(--color-card) l c h / 88%);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  box-shadow: 0 20px 60px oklch(0 0 0 / 35%);
-  animation: ios-alert-in 0.24s cubic-bezier(0.32, 1.4, 0.6, 1) both;
-}
-
-.ios-alert-actions {
-  display: grid;
-  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 18%);
-}
-
-.ios-alert-action {
-  padding: 0.7rem 1rem;
-  font-size: 17px;
-  color: var(--color-brand-pink);
-  transition: background-color 0.15s ease;
-}
-
-.ios-alert-action + .ios-alert-action {
-  border-top: 0.5px solid oklch(from var(--color-foreground) l c h / 18%);
-}
-
-.ios-alert-action:active {
-  background: oklch(from var(--color-foreground) l c h / 10%);
-}
-
-.ios-alert-action-primary {
-  font-weight: 600;
-}
-
-@keyframes ios-alert-in {
-  0% {
-    transform: scale(1.14);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
 /* Inset grouped list (Settings.app style). */
 .ios-list {
   border-radius: 12px;
@@ -357,11 +297,7 @@
 }
 
 .ios-group-title {
-<<<<<<< HEAD
   padding: 0;
-=======
-  padding: 0 1rem 0.35rem;
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -612,20 +548,10 @@
 .ticket-fab-stub {
   animation: ticket-stub 2.4s ease-in-out infinite;
 }
-<<<<<<< HEAD
 
 @media (prefers-reduced-motion: reduce) {
   .ticket-fab-icon,
   .ticket-fab-stub{
-=======
-.ticket-fab-halo {
-  animation: ticket-halo 2.4s ease-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticket-fab-icon,
-  .ticket-fab-stub,
-  .ticket-fab-halo {
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
     animation: none;
   }
 }

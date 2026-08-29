@@ -17,13 +17,8 @@ export function FloatingTopBar({ children }: { children?: React.ReactNode }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex items-center justify-between p-3">
       <Link to="/" className="pointer-events-auto flex h-11 items-center gap-1">
-<<<<<<< HEAD
         <span className="grid size-10 place-items-center overflow-hidden rounded-full  shadow-sm">
           <img src={logoUrl} alt="CMRL logo" className="size-10 object-contain" />
-=======
-        <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-card shadow-sm">
-          <img src={logoUrl} alt="CMRL logo" className="size-8 object-contain" />
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         </span>
         <span className="text-lg font-semibold tracking-tight">CMRL Live</span>
       </Link>
@@ -50,14 +45,9 @@ export function BottomDock() {
   if (aboutOpen) return null;
 
   return (
-<<<<<<< HEAD
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-0.5">
       {/* pb-[max(0.75rem,env(safe-area-inset-bottom))] */}
       <nav className="ios-material pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/50 px-1.5  shadow-xl">
-=======
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[750] flex flex-col items-center gap-1.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <nav className="ios-material pointer-events-auto flex items-center gap-1 rounded-[26px] border border-border/50 p-1.5 shadow-xl">
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         <Link to="/" className={item(false)} activeProps={{ className: item(true) }}>
           <Map className="size-5" />
           {t("map", lang)}
@@ -67,17 +57,10 @@ export function BottomDock() {
           {t("planner", lang)}
         </Link>
       </nav>
-<<<<<<< HEAD
       <p className="text-center text-[10px] leading-tight pb-0.5">
         <span className="text-muted-foreground">{t("watermark", lang)}</span>
         <a
           href="https://github.com/SKVhacks"
-=======
-      <p className="text-center text-[10px] leading-tight">
-        <span className="text-muted-foreground">{t("watermark", lang)}</span>
-        <a
-          href="https://www.instagram.com/gadget_vishwa/"
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
           target="_blank"
           rel="noreferrer noopener"
           className="text-brand-pink hover:underline"
@@ -113,15 +96,8 @@ export function BookTicketButton({ visible }: { visible?: boolean }) {
       rel="noreferrer noopener"
       aria-label={t("bookTicket", lang)}
       title={t("bookTicket", lang)}
-<<<<<<< HEAD
       className="fixed right-4 bottom-[7%] z-[760] grid size-14 animate-scale-in place-items-center rounded-full bg-brand-pink text-brand-pink-foreground shadow-xl transition-transform active:scale-95"
     > <svg
-=======
-      className="fixed right-4 bottom-[10%] z-[760] grid size-14 animate-scale-in place-items-center rounded-full bg-brand-pink text-brand-pink-foreground shadow-xl transition-transform active:scale-95"
-    >
-      <span className="ticket-fab-halo pointer-events-none absolute inset-0 rounded-full bg-brand-pink" />
-      <svg
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

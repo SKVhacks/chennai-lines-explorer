@@ -18,13 +18,8 @@ import type { Lang, LineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
 import { ReportFullScreen } from "./ReportSheet";
-<<<<<<< HEAD
 import { QRCodeSVG } from "qrcode.react";
 import logoUrl from "@/assets/support.png";
-=======
-
-
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
 function SegmentGroup<T extends string>({
   value,
   options,
@@ -75,15 +70,9 @@ export function SettingsSheet() {
           variant="secondary"
           size="icon"
           aria-label={t("settings", lang)}
-<<<<<<< HEAD
           className="size-10 rounded-full border border-border bg-card shadow-lg"
         >
           <Settings className="size-10" />
-=======
-          className="size-12 rounded-full border border-border bg-card shadow-lg"
-        >
-          <Settings className="size-7" />
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-sm">
@@ -92,11 +81,7 @@ export function SettingsSheet() {
           <SheetDescription>{t("tagline", lang)}</SheetDescription>
         </SheetHeader>
 
-<<<<<<< HEAD
         <div className="space-y-6 pt-3">
-=======
-        <div className="space-y-6 p-4">
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
           <div className="space-y-2">
             <p className="ios-group-title">{t("theme", lang)}</p>
             <SegmentGroup<ThemeMode>
@@ -186,11 +171,7 @@ export function SettingsSheet() {
               }}
               className="ios-row w-full text-left"
             >
-<<<<<<< HEAD
               <Heart className="size-4 text-muted-foreground" />
-=======
-              <Heart className="size-4 text-brand-pink" />
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
               <span className="flex-1 text-[15px]">{t("contribute", lang)}</span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </button>
@@ -219,13 +200,7 @@ export function SettingsSheet() {
               <ChevronRight className="size-4 text-muted-foreground" />
             </button>
           </div>
-<<<<<<< HEAD
           <p className="text-center text-sm text-gray-400">⚠️ {t("warning", lang)}</p>
-=======
-
-
-          <p className="text-center text-[10px] text-muted-foreground">{t("watermark", lang)}</p>
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         </div>
 
       </SheetContent>
@@ -286,16 +261,11 @@ function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () =>
         </Button>
         <h1 className="text-lg font-semibold tracking-tight">{t("contribute", lang)}</h1>
       </div>
-<<<<<<< HEAD
       <div className="mx-auto w-full max-w-md flex-1 space-y-6 overflow-y-auto px-6 py-8 pb-8">
-=======
-      <div className="mx-auto w-full max-w-md flex-1 space-y-6 overflow-y-auto px-6 py-8 pb-16">
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
         <p className="text-center text-[15px] leading-relaxed text-foreground">
           {highlightDomain(t("contributeLine", lang))}
         </p>
 
-<<<<<<< HEAD
         <div className="flex flex-col items-center gap-3">
          
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -311,15 +281,6 @@ function ContributeFullScreen({ open, onClose }: { open: boolean; onClose: () =>
                 width: 40,
                 excavate: true,
               }}
-=======
-        <div className="flex flex-col items-center gap-4">
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-            <img
-              src="/qr-contribution.png"
-              alt="UPI QR code"
-              className="h-64 w-64 object-contain"
-              loading="lazy"
->>>>>>> 1167687df11b9061da98b1710297c3b4c13b4eaa
             />
           </div>
           <p className="text-xs text-muted-foreground">{t("or", lang)}</p>
