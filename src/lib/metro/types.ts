@@ -1,4 +1,5 @@
 export type LineId = "blue" | "green" | "inter";
+export type DisplayLineId = LineId | "yellow";
 
 export type Lang = "en" | "ta";
 
@@ -13,7 +14,7 @@ export interface Station {
   name: Localized;
   lat: number;
   lng: number;
-  lines: LineId[];
+  lines: DisplayLineId[];
   interchange?: boolean;
 }
 
