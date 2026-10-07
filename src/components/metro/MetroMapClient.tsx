@@ -144,6 +144,8 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const dark = useDarkMode();
+  const yellowColor = typeof document === "undefined" ? "gold"
+    : getComputedStyle(document.documentElement).getPropertyValue("--line-yellow-map").trim() || "gold";
   const mapRef = useRef<MapRef | null>(null);
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
   // A train tap can land on the station circle underneath when the train dwells
@@ -196,14 +198,14 @@ export default function MetroMapClient({
       type: "FeatureCollection" as const,
       features: visibleLines.map((line) => ({
         type: "Feature" as const,
-        properties: { color: line.hex },
+        properties: { color: line.id === "yellow" ? yellowColor : line.hex, lineId: line.id },
         geometry: {
           type: "LineString" as const,
           coordinates: linePath(line.id).map(([lat, lng]) => [lng, lat]),
         },
       })),
     }),
-    [visibleLines],
+    [visibleLines, yellowColor],
   );
 
   const highlightGeo = useMemo(
@@ -237,7 +239,7 @@ export default function MetroMapClient({
           ? HIGHLIGHT_COLOR
           : station.interchange
           ? INTERCHANGE_COLOR
-          : line.hex;
+          : line.id === "yellow" ? yellowColor : line.hex;
         features.push({
           type: "Feature",
           properties: {
@@ -367,12 +369,21 @@ export default function MetroMapClient({
           <Layer
             id="metro-tracks-line"
             type="line"
+            filter={["!=", ["get", "lineId"], "yellow"]}
             layout={{ "line-cap": "round", "line-join": "round" }}
             paint={{
               "line-color": ["get", "color"],
               "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 5.5, 17, 8],
               "line-opacity": highlight ? 0.35 : 0.9,
             }}
+          />
+          <Layer
+            id="metro-yellow-line"
+            type="line"
+            filter={["==", ["get", "lineId"], "yellow"]}
+            layout={{ "line-cap": "round", "line-join": "round" }}
+            paint={{ "line-color": ["get", "color"], "line-width": 4,
+              "line-dasharray": [2, 1.5], "line-opacity": highlight ? 0.35 : 0.95 }}
           />
         </Source>
 

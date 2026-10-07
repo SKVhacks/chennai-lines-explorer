@@ -25,7 +25,7 @@ export const DATA_SOURCE_NOTE = {
   lastUpdated: "2026-08",
 };
 
-export const STATIONS: Station[] = OSM_STATIONS.map((st) => ({
+export const STATIONS: Station[] = OSM_STATIONS.map<Station>((st) => ({
   id: st.id,
   code: st.code,
   name: st.name,
@@ -68,7 +68,7 @@ export const MAP_LINES: MapMetroLine[] = [...LINES, {
   id: "yellow",
   name: { en: "Yellow Line", ta: "மஞ்சள் வழித்தடம்" },
   colorVar: "--line-yellow",
-  hex: "oklch(0.83 0.17 88)",
+  hex: "gold",
   stations: YELLOW_STATIONS.map((station) => station.id),
 }];
 
