@@ -63,6 +63,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
               {t("yellowLine", lang)}
             </p>
             <p className="text-xs text-muted-foreground">{t("timetableUnavailable", lang)}</p>
+            <p className="text-xs text-muted-foreground">{t("approximateAlignment", lang)}</p>
           </div>
         )}
         {!yellowOnly && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

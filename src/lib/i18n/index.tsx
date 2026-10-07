@@ -25,6 +25,7 @@ export const STRINGS = {
   showYellow: { en: "Show Yellow Line", ta: "மஞ்சள் வழித்தடம்" },
   yellowLine: { en: "Yellow Line · Corridor 4", ta: "மஞ்சள் வழித்தடம் · வழித்தடம் 4" },
   timetableUnavailable: { en: "Train timings are not available for the Yellow Line yet.", ta: "மஞ்சள் வழித்தடத்திற்கான ரயில் நேர அட்டவணை இன்னும் கிடைக்கவில்லை." },
+  approximateAlignment: { en: "Approximate alignment · station locations may vary", ta: "தோராயமான வழித்தடம் · நிலைய இடங்கள் மாறலாம்" },
   trainsRunning: { en: "trains running", ta: "ரயில்கள் இயக்கத்தில்" },
   serviceClosed: { en: "Service closed", ta: "சேவை நிறுத்தம்" },
   firstTrainAt: { en: "First train at", ta: "முதல் ரயில்" },
