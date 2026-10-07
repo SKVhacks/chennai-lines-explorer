@@ -50,7 +50,7 @@ function JourneyPage() {
 
   // Start from the station the visitor is closest to, until they pick another.
   useEffect(() => {
-    if (!pinnedOrigin && nearest) setFrom(nearest.station.id);
+    if (!pinnedOrigin && nearest && nearest.station.lines.some((line) => line !== "yellow")) setFrom(nearest.station.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearest?.station.id]);
   const [to, setTo] = useState<string>("airport");
@@ -58,7 +58,8 @@ function JourneyPage() {
 
   const sorted = useMemo(
     () =>
-      [...STATIONS].sort((a, b) => localized(a.name, lang).localeCompare(localized(b.name, lang))),
+      STATIONS.filter((station) => station.lines.some((line) => line !== "yellow"))
+        .sort((a, b) => localized(a.name, lang).localeCompare(localized(b.name, lang))),
     [lang],
   );
 
