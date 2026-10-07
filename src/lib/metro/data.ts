@@ -1,4 +1,5 @@
-import type { MetroLine, Station } from "./types";
+import type { DisplayLineId, MetroLine, Station } from "./types";
+import { YELLOW_PATH, YELLOW_STATIONS } from "./yellow";
 import { lineServiceSpan } from "./timetable";
 import {
   OSM_LINE_ORDER,
@@ -24,15 +25,16 @@ export const DATA_SOURCE_NOTE = {
   lastUpdated: "2026-08",
 };
 
-export const STATIONS: Station[] = OSM_STATIONS.map((st) => ({
+export const STATIONS: Station[] = OSM_STATIONS.map<Station>((st) => ({
   id: st.id,
   code: st.code,
   name: st.name,
   lat: st.lat,
   lng: st.lng,
-  lines: st.lines,
-  interchange: st.interchange,
-}));
+  lines: (st.id === "nandanam" || st.id === "vadapalani")
+    ? [...st.lines, "yellow" as const] : st.lines,
+  interchange: st.interchange || st.id === "nandanam" || st.id === "vadapalani",
+})).concat(YELLOW_STATIONS.filter((station) => !OSM_STATIONS.some((existing) => existing.id === station.id)));
 
 export const STATION_BY_ID: Record<string, Station> = Object.fromEntries(
   STATIONS.map((station) => [station.id, station]),
@@ -60,14 +62,27 @@ export const LINES: MetroLine[] = [
 /** Corridors carrying scheduled service. */
 export const SERVICE_LINES: MetroLine[] = LINES;
 
-export const LINE_BY_ID: Record<string, MetroLine> = Object.fromEntries(
-  LINES.map((line) => [line.id, line]),
+/** Display corridors are deliberately separate from scheduled service lines. */
+export type MapMetroLine = Omit<MetroLine, "id" | "service"> & { id: DisplayLineId };
+export const MAP_LINES: MapMetroLine[] = [...LINES, {
+  id: "yellow",
+  name: { en: "Yellow Line", ta: "மஞ்சள் வழித்தடம்" },
+  colorVar: "--line-yellow",
+  hex: "gold",
+  stations: YELLOW_STATIONS.map((station) => station.id),
+}];
+
+export const LINE_BY_ID: Record<string, MapMetroLine> = Object.fromEntries(
+  MAP_LINES.map((line) => [line.id, line]),
 );
 
 export const INTERCHANGES = ["chennai-central", "alandur"];
 
 export function lineStations(lineId: string) {
-  return LINE_BY_ID[lineId]!.stations.map((id) => STATION_BY_ID[id]!);
+  return (LINE_BY_ID[lineId]?.stations ?? []).flatMap((id) => {
+    const station = STATION_BY_ID[id];
+    return station ? [station] : [];
+  });
 }
 
 /** Real OSM track geometry for one forward segment, station -> station. */
@@ -79,6 +94,7 @@ export function segmentGeometry(lineId: string, index: number): [number, number]
 
 /** Full drawn path of a line, following the real alignment. */
 export function linePath(lineId: string): [number, number][] {
+  if (lineId === "yellow") return YELLOW_PATH;
   const segs = OSM_SEGMENTS[lineId as "blue" | "green"];
   const out: [number, number][] = [];
   segs.forEach((seg, i) => out.push(...(i === 0 ? seg : seg.slice(1))));

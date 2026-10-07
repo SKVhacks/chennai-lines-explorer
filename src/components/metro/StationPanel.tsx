@@ -22,6 +22,7 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   const arrivals = nextArrivals(stationId, nowMin, sunday, 3);
   const status = serviceStatus(nowMin, sunday);
   const facilities = stationFacilities(stationId);
+  const yellowOnly = station.lines.every((line) => line === "yellow");
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
@@ -55,11 +56,21 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
       </div>
 
       <div className="max-h-[34vh] space-y-2 overflow-y-auto px-4 pb-4 pt-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {station.lines.includes("yellow") && (
+          <div className="space-y-1 rounded-lg border border-border bg-background p-3">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <span className="size-2.5 shrink-0 rounded-full bg-line-yellow" aria-hidden />
+              {t("yellowLine", lang)}
+            </p>
+            <p className="text-xs text-muted-foreground">{t("timetableUnavailable", lang)}</p>
+            <p className="text-xs text-muted-foreground">{t("approximateAlignment", lang)}</p>
+          </div>
+        )}
+        {!yellowOnly && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t("nextArrivals", lang)}
-        </p>
+        </p>}
 
-        {!status.open && (
+        {!yellowOnly && !status.open && (
           <p className="rounded-md bg-destructive/10 px-2 py-1.5 text-center text-sm font-medium text-destructive">
             {t("serviceClosed", lang)}
           </p>

@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { t } from "@/lib/i18n";
 import { useSettings, type ThemeMode } from "@/lib/settings";
 import { useAboutOverlay } from "@/lib/about";
-import type { Lang, LineId } from "@/lib/metro/types";
+import type { Lang, DisplayLineId } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
 import { ReportFullScreen } from "./ReportSheet";
@@ -56,7 +56,7 @@ export function SettingsSheet() {
   const [contributeOpen, setContributeOpen] = useState(false);
 
 
-  const toggleLine = (line: LineId, on: boolean) => {
+  const toggleLine = (line: DisplayLineId, on: boolean) => {
     const next = on
       ? Array.from(new Set([...settings.visibleLines, line]))
       : settings.visibleLines.filter((l) => l !== line);
@@ -159,6 +159,14 @@ export function SettingsSheet() {
                 checked={settings.visibleLines.includes("green")}
                 onCheckedChange={(on) => toggleLine("green", on)}
               />
+            </div>
+            <div className="ios-row">
+              <Label htmlFor="yellow" className="flex flex-1 items-center gap-2 text-[15px] font-normal">
+                <span className="size-2.5 rounded-full bg-line-yellow" aria-hidden />
+                {t("showYellow", lang)}
+              </Label>
+              <Switch id="yellow" checked={settings.visibleLines.includes("yellow")}
+                onCheckedChange={(on) => toggleLine("yellow", on)} />
             </div>
           </div>
 

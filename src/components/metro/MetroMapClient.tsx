@@ -16,11 +16,11 @@ import MapGL, {
   type MapRef,
 } from "react-map-gl/maplibre";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
+import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
-import type { ActiveTrain, JourneyLeg } from "@/lib/metro/types";
+import type { ActiveTrain, JourneyLeg, LineId } from "@/lib/metro/types";
 
 export interface RouteInterchange {
   stationId: string;
@@ -74,7 +74,7 @@ const STYLE_DARK = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.
 
 /** Pan limit: the metro corridors themselves, so the map stays on the network. */
 const NETWORK_BOUNDS: [number, number, number, number] = (() => {
-  const pts = LINES.flatMap((line) => linePath(line.id));
+  const pts = MAP_LINES.flatMap((line) => linePath(line.id));
   const lats = pts.map((p) => p[0]);
   const lngs = pts.map((p) => p[1]);
   const pad = 0.2;
@@ -144,6 +144,8 @@ export default function MetroMapClient({
   const { settings } = useSettings();
   const lang = settings.lang;
   const dark = useDarkMode();
+  const yellowColor = typeof document === "undefined" ? "gold"
+    : getComputedStyle(document.documentElement).getPropertyValue("--line-yellow-map").trim() || "gold";
   const mapRef = useRef<MapRef | null>(null);
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
   // A train tap can land on the station circle underneath when the train dwells
@@ -151,12 +153,12 @@ export default function MetroMapClient({
   const trainTapAt = useRef(0);
 
   const trains = useMemo(
-    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
+    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines.filter((line): line is LineId => line !== "yellow") }),
     [nowMin, sunday, settings.visibleLines],
   );
 
   const visibleLines = useMemo(
-    () => LINES.filter((line) => settings.visibleLines.includes(line.id)),
+    () => MAP_LINES.filter((line) => settings.visibleLines.includes(line.id)),
     [settings.visibleLines],
   );
 
@@ -196,14 +198,14 @@ export default function MetroMapClient({
       type: "FeatureCollection" as const,
       features: visibleLines.map((line) => ({
         type: "Feature" as const,
-        properties: { color: line.hex },
+        properties: { color: line.id === "yellow" ? yellowColor : line.hex, lineId: line.id },
         geometry: {
           type: "LineString" as const,
           coordinates: linePath(line.id).map(([lat, lng]) => [lng, lat]),
         },
       })),
     }),
-    [visibleLines],
+    [visibleLines, yellowColor],
   );
 
   const highlightGeo = useMemo(
@@ -237,7 +239,7 @@ export default function MetroMapClient({
           ? HIGHLIGHT_COLOR
           : station.interchange
           ? INTERCHANGE_COLOR
-          : line.hex;
+          : line.id === "yellow" ? yellowColor : line.hex;
         features.push({
           type: "Feature",
           properties: {
@@ -367,12 +369,21 @@ export default function MetroMapClient({
           <Layer
             id="metro-tracks-line"
             type="line"
+            filter={["!=", ["get", "lineId"], "yellow"]}
             layout={{ "line-cap": "round", "line-join": "round" }}
             paint={{
               "line-color": ["get", "color"],
               "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 5.5, 17, 8],
               "line-opacity": highlight ? 0.35 : 0.9,
             }}
+          />
+          <Layer
+            id="metro-yellow-line"
+            type="line"
+            filter={["==", ["get", "lineId"], "yellow"]}
+            layout={{ "line-cap": "round", "line-join": "round" }}
+            paint={{ "line-color": ["get", "color"], "line-width": 4,
+              "line-dasharray": [2, 1.5], "line-opacity": highlight ? 0.35 : 0.95 }}
           />
         </Source>
 

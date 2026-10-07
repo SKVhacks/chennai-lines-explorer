@@ -33,17 +33,17 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Chennai Metro Live Map | Blue & Green Line Train Tracker" },
+      { title: "CMRL Live | Blue, Green & Yellow Line Metro Map" },
       {
         name: "description",
         content:
-          "Watch Chennai Metro trains move in real time on the Blue and Green lines. Timetable-based live tracking, nearest station from your location and next arrivals. Unofficial open-source project.",
+          "Explore Chennai Metro Blue, Green and Yellow Line stations. Timetable-based train tracking on Blue and Green lines, nearest stations and arrivals. Unofficial open-source project.",
       },
       { property: "og:title", content: "Chennai Metro Live Map" },
       {
         property: "og:description",
         content:
-          "Timetable-based live train tracking for CMRL Blue and Green lines, with your nearest station and next arrivals.",
+          "Chennai Metro Blue, Green and Yellow Line map, with timetable-based tracking on Blue and Green lines and station details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

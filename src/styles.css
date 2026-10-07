@@ -61,6 +61,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-line-blue: var(--line-blue);
   --color-line-green: var(--line-green);
+  --color-line-yellow: var(--line-yellow);
   --color-brand-indigo: var(--brand-indigo);
   --color-brand-indigo-foreground: oklch(1 0 0);
   --color-brand-pink: var(--brand-pink);
@@ -103,6 +104,8 @@
   --sidebar-ring: oklch(0.646 0.234 34.6);
   --line-blue: oklch(0.53 0.17 258);
   --line-green: oklch(0.62 0.13 160);
+  --line-yellow: oklch(0.83 0.17 88);
+  --line-yellow-map: #dfaf00;
   --brand-indigo: oklch(0.6785 0.2143 13.11);
   --brand-pink: oklch(0.6785 0.2143 13.11);
 }
@@ -144,6 +147,8 @@
 
   --line-blue: oklch(0.66 0.16 258);
   --line-green: oklch(0.72 0.14 160);
+  --line-yellow: oklch(0.87 0.17 88);
+  --line-yellow-map: #f7cd37;
   --brand-indigo: oklch(0.6785 0.2143 13.11);
   --brand-pink: oklch(0.6785 0.2143 13.11);
 }
