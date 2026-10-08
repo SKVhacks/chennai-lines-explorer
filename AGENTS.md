@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep display-only corridors separate from operational timetable lines so unverified services cannot generate trains, arrivals, or journey suggestions.
+- Keep Yellow Line visual section boundaries in a browser-safe display helper, separate from timetable logic, so map emphasis cannot imply scheduled service.
