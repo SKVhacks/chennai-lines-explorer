@@ -17,6 +17,7 @@ import MapGL, {
 } from "react-map-gl/maplibre";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
+import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow-display";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -196,14 +197,16 @@ export default function MetroMapClient({
   const trackGeo = useMemo(
     () => ({
       type: "FeatureCollection" as const,
-      features: visibleLines.map((line) => ({
+      features: visibleLines.flatMap((line) => (line.id === "yellow"
+        ? yellowDisplaySections()
+        : [{ emphasis: "bright", path: linePath(line.id) }]).map((section) => ({
         type: "Feature" as const,
-        properties: { color: line.id === "yellow" ? yellowColor : line.hex, lineId: line.id },
+        properties: { color: line.id === "yellow" ? yellowColor : line.hex, lineId: line.id, emphasis: section.emphasis },
         geometry: {
           type: "LineString" as const,
-          coordinates: linePath(line.id).map(([lat, lng]) => [lng, lat]),
+          coordinates: section.path.map(([lat, lng]) => [lng, lat]),
         },
-      })),
+      }))),
     }),
     [visibleLines, yellowColor],
   );
@@ -249,7 +252,8 @@ export default function MetroMapClient({
             color,
             fill: onRoute || change ? color : "#ffffff",
             radius: change ? 8 : onRoute ? 7 : station.interchange ? 6 : 4.5,
-            opacity: highlight && !onRoute && !change ? 0.45 : 1,
+            opacity: highlight && !onRoute && !change ? 0.45
+              : line.id === "yellow" && !isBrightYellowStation(station.id) ? 0.3 : 1,
             hideLabel: isEndpoint || station.id === selectedStation ? 1 : 0,
           },
           geometry: { type: "Point", coordinates: [station.lng, station.lat] },
@@ -257,7 +261,7 @@ export default function MetroMapClient({
       }
     }
     return { type: "FeatureCollection" as const, features };
-  }, [visibleLines, routeInterchanges, highlightedStations, highlight, lang, selectedStation]);
+  }, [visibleLines, routeInterchanges, highlightedStations, highlight, lang, selectedStation, yellowColor]);
 
   /** Initial framing: the visible network, or the planned journey when set. */
   const bounds = useMemo<[[number, number], [number, number]] | null>(() => {
@@ -380,10 +384,19 @@ export default function MetroMapClient({
           <Layer
             id="metro-yellow-line"
             type="line"
-            filter={["==", ["get", "lineId"], "yellow"]}
+            filter={["all", ["==", ["get", "lineId"], "yellow"], ["==", ["get", "emphasis"], "faded"]]}
             layout={{ "line-cap": "round", "line-join": "round" }}
             paint={{ "line-color": ["get", "color"], "line-width": 4,
-              "line-dasharray": [2, 1.5], "line-opacity": highlight ? 0.35 : 0.95 }}
+              "line-opacity": highlight ? 0.15 : 0.22 }}
+          />
+          <Layer
+            id="metro-yellow-bright-line"
+            type="line"
+            filter={["all", ["==", ["get", "lineId"], "yellow"], ["==", ["get", "emphasis"], "bright"]]}
+            layout={{ "line-cap": "round", "line-join": "round" }}
+            paint={{ "line-color": ["get", "color"],
+              "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 5.5, 17, 8],
+              "line-opacity": highlight ? 0.35 : 1 }}
           />
         </Source>
 
