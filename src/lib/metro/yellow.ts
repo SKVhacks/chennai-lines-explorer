@@ -1,12 +1,14 @@
 import type { Station } from "./types";
+import { YELLOW_OSM_PATH, YELLOW_OSM_STOPS } from "./yellow-network.generated";
 
 /** Corridor 4 station order: CMRL Phase II map (2025).
- * Coordinates: published station pages where available; remaining locality
- * positions are approximate. Display-only schematic, NOT surveyed track geometry.
+ * Track geometry: OpenStreetMap route 12824987 plus connected construction ways.
+ * Station coordinates: OSM stop positions where available; eastern locality
+ * positions remain approximate. Display-only, not an operational timetable.
  * No timetable is inferred for this corridor.
  */
 export const YELLOW_SOURCE = "https://chennaimetrorail.org/wp-content/uploads/2025/03/Phase-II-Map-Updated-Map-PHASE-2.pdf";
-export const YELLOW_STATIONS: Station[] = [
+const STATION_DEFINITIONS: Station[] = [
   {"id": "lighthouse", "code": "Y01", "name": {"en": "Lighthouse", "ta": "கலங்கரை விளக்கம்"}, "lat": 13.0417, "lng": 80.2797, "lines": ["yellow"], "interchange": false},
   {"id": "kutchery-road", "code": "Y02", "name": {"en": "Kutchery Road", "ta": "கச்சேரி சாலை"}, "lat": 13.03451, "lng": 80.27276, "lines": ["yellow"], "interchange": false},
   {"id": "thirumayilai", "code": "Y03", "name": {"en": "Thirumayilai", "ta": "திருமயிலை"}, "lat": 13.0368, "lng": 80.2676, "lines": ["yellow"], "interchange": false},
@@ -36,4 +38,9 @@ export const YELLOW_STATIONS: Station[] = [
   {"id": "poonamallee-bypass", "code": "Y27", "name": {"en": "Poonamallee Bypass", "ta": "பூவிருந்தவல்லி புறவழிச்சாலை"}, "lat": 13.0575, "lng": 80.0794, "lines": ["yellow"], "interchange": false},
 ];
 
-export const YELLOW_PATH: [number, number][] = YELLOW_STATIONS.map((station) => [station.lat, station.lng]);
+export const YELLOW_STATIONS: Station[] = STATION_DEFINITIONS.map((station) => {
+  const position = YELLOW_OSM_STOPS[station.id];
+  return position ? { ...station, lat: position[0], lng: position[1] } : station;
+});
+
+export const YELLOW_PATH: [number, number][] = YELLOW_OSM_PATH;
