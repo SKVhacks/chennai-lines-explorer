@@ -89,7 +89,7 @@ function JourneyPage() {
       mounted && from && to && !yellowTrip ? planJourney(from, to, nowMinute, sunday) : null,
     [from, to, nowMinute, sunday, mounted, yellowTrip],
   );
-  const yellowHex = LINE_BY_ID.yellow?.hex ?? "#f7cd37";
+  const yellowHex = LINE_BY_ID["yellow"]?.hex ?? "#f7cd37";
   const otherEnd = isYellowOnly(from) ? to : from;
   const needsChange = yellowTrip && !isYellowOnly(otherEnd) && otherEnd !== YELLOW_BRIGHT_FROM;
 
