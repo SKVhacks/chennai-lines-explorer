@@ -2,7 +2,7 @@ import { YELLOW_PATH, YELLOW_STATIONS } from "./yellow";
 
 /** Visual emphasis only; this does not declare a timetable or service. */
 export const YELLOW_BRIGHT_FROM = "vadapalani";
-export const YELLOW_BRIGHT_TO = "porur-junction";
+export const YELLOW_BRIGHT_TO = "porur-bypass";
 
 export function isBrightYellowStation(stationId: string): boolean {
   const from = YELLOW_STATIONS.findIndex((station) => station.id === YELLOW_BRIGHT_FROM);

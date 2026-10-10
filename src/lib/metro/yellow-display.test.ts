@@ -5,12 +5,12 @@ import { YELLOW_PATH } from "./yellow";
 import { isBrightYellowStation, yellowDisplaySections } from "./yellow-display";
 
 describe("Yellow Line display boundaries", () => {
-  test("Vadapalani through Porur Junction is emphasized inclusively", () => {
-    for (const id of ["vadapalani", "saligramam", "virugambakkam-south", "alwarthirunagar", "valasaravakkam", "karambakkam", "alapakkam", "porur-junction"]) {
+  test("Vadapalani through Porur Bypass is emphasized inclusively", () => {
+    for (const id of ["vadapalani", "saligramam", "virugambakkam-south", "alwarthirunagar", "valasaravakkam", "karambakkam", "alapakkam", "porur-junction", "porur-bypass"]) {
       assert.equal(isBrightYellowStation(id), true);
     }
     assert.equal(isBrightYellowStation("kodambakkam-powerhouse"), false);
-    assert.equal(isBrightYellowStation("porur-bypass"), false);
+    assert.equal(isBrightYellowStation("thelliyaragaram"), false);
     assert.equal(isBrightYellowStation("lighthouse"), false);
     assert.equal(isBrightYellowStation("poonamallee-bypass"), false);
   });
