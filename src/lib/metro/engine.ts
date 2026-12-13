@@ -1,4 +1,5 @@
 import { LINES, LINE_BY_ID, STATION_BY_ID, pathBetween, pointAlongSegment } from "./data";
+import { officialFare } from "./fares.generated";
 import { platformFor } from "./platforms";
 import {
   lineServiceSpan,
@@ -281,7 +282,34 @@ function legOnLine(
 
 const INTERCHANGE_IDS = ["chennai-central", "alandur"];
 
+const YELLOW_HUB = "vadapalani";
+
+/** Joins a Yellow Line leg to the rest of the network at Vadapalani. */
 export function planJourney(
+  fromId: string,
+  toId: string,
+  nowMin: number,
+  sunday: boolean,
+): JourneyPlan | null {
+  const yellow = LINES.find((line) => line.id === "yellow")?.stations ?? [];
+  const yellowOnly = (id: string) => id !== YELLOW_HUB && yellow.includes(id);
+  if (yellowOnly(fromId) === yellowOnly(toId)) return planCore(fromId, toId, nowMin, sunday);
+  const combine = (head: JourneyPlan | null, tailFrom: string, tailTo: string) => {
+    if (!head) return null;
+    const tail = planCore(tailFrom, tailTo, head.arriveMin + 3, sunday);
+    if (!tail) return null;
+    return {
+      legs: [...head.legs, ...tail.legs],
+      departMin: head.departMin,
+      arriveMin: tail.arriveMin,
+      totalMinutes: Math.round(tail.arriveMin - nowMin),
+    };
+  };
+  if (fromId === YELLOW_HUB || toId === YELLOW_HUB) return planCore(fromId, toId, nowMin, sunday);
+  return combine(planCore(fromId, YELLOW_HUB, nowMin, sunday), YELLOW_HUB, toId);
+}
+
+function planCore(
   fromId: string,
   toId: string,
   nowMin: number,
@@ -359,10 +387,7 @@ export function journeyDistanceKm(legs: JourneyLeg[]): number {
   return km;
 }
 
-/**
- * CMRL single-journey token fare slabs (published chart): 0-2 km ₹10,
- * 2-5 km ₹20, 5-12 km ₹30, 12-21 km ₹40, above 21 km ₹50 (network maximum).
- */
+/** Distance slabs used only when the official chart lacks a station pair. */
 const FARE_SLABS: [number, number][] = [
   [2, 10],
   [5, 20],
@@ -370,8 +395,12 @@ const FARE_SLABS: [number, number][] = [
   [21, 40],
 ];
 
-/** Estimated single-journey fare for a planned trip, in rupees. */
+/** Single-journey fare for a planned trip, from the official CMRL fare chart. */
 export function journeyFare(legs: JourneyLeg[]): number {
+  const first = legs[0];
+  const last = legs[legs.length - 1];
+  const official = first && last ? officialFare(first.fromId, last.toId) : null;
+  if (official != null) return official;
   const km = journeyDistanceKm(legs);
   for (const [maxKm, fare] of FARE_SLABS) if (km <= maxKm) return fare;
   return 50;

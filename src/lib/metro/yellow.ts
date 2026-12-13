@@ -4,8 +4,8 @@ import { YELLOW_OSM_PATH, YELLOW_OSM_STOPS } from "./yellow-network.generated";
 /** Corridor 4 station order: CMRL Phase II map (2025).
  * Track geometry: OpenStreetMap route 12824987 plus connected construction ways.
  * Station coordinates: OSM stop positions where available; eastern locality
- * positions remain approximate. Display-only, not an operational timetable.
- * No timetable is inferred for this corridor.
+ * positions remain approximate. Display data only; the operated section and
+ * its CMRL timetable live in yellow-service.ts.
  */
 export const YELLOW_SOURCE = "https://chennaimetrorail.org/wp-content/uploads/2025/03/Phase-II-Map-Updated-Map-PHASE-2.pdf";
 const STATION_DEFINITIONS: Station[] = [
@@ -44,3 +44,19 @@ export const YELLOW_STATIONS: Station[] = STATION_DEFINITIONS.map((station) => {
 });
 
 export const YELLOW_PATH: [number, number][] = YELLOW_OSM_PATH;
+
+/** Index of the track point closest to a Yellow Line station. */
+export function yellowPathIndex(stationId: string): number {
+  const station = YELLOW_STATIONS.find((item) => item.id === stationId);
+  if (!station) throw new Error(`Missing Yellow Line station: ${stationId}`);
+  let nearest = 0;
+  let distance = Infinity;
+  YELLOW_PATH.forEach(([lat, lng], index) => {
+    const squared = (lat - station.lat) ** 2 + ((lng - station.lng) * Math.cos(station.lat * Math.PI / 180)) ** 2;
+    if (squared < distance) {
+      nearest = index;
+      distance = squared;
+    }
+  });
+  return nearest;
+}

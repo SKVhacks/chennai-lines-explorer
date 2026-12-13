@@ -10,6 +10,9 @@ import {
   type PatternCalibration,
 } from "./calibration";
 import type { DirectionIndex, LineId } from "./types";
+import { YELLOW_SCHEDULE, YELLOW_SERVICE_ORDER, yellowDepartures, yellowHopSeconds } from "./yellow-service";
+
+const LINE_ORDER: Record<CorridorId, string[]> = { ...OSM_LINE_ORDER, yellow: YELLOW_SERVICE_ORDER };
 
 export { TIMETABLE_SOURCE, HOP_SOURCE, CALIBRATION_SOURCE, dayTypeFor };
 export type { DayType };
@@ -57,7 +60,7 @@ interface StopSeed {
 
 /** Seeds for a stretch of one corridor, inclusive, following the line order. */
 function segment(line: CorridorId, fromId: string, toId: string): StopSeed[] {
-  const order = OSM_LINE_ORDER[line];
+  const order = LINE_ORDER[line];
   const a = order.indexOf(fromId);
   const b = order.indexOf(toId);
   if (a < 0 || b < 0) return [];
@@ -110,7 +113,7 @@ function stopsFrom(seeds: StopSeed[], departMin: number, dwellSeconds: number): 
   let timeMin = departMin;
   for (let i = 0; i < seeds.length; i++) {
     const next = seeds[i + 1];
-    const rideSec = next ? hopSeconds(seeds[i]!.stationId, next.stationId) ?? FALLBACK_RIDE_SEC : undefined;
+    const rideSec = next ? hopSeconds(seeds[i]!.stationId, next.stationId) ?? yellowHopSeconds(seeds[i]!.stationId, next.stationId) ?? FALLBACK_RIDE_SEC : undefined;
     stops.push(rideSec == null ? { ...seeds[i]!, timeMin } : { ...seeds[i]!, timeMin, rideSec });
     if (rideSec != null) timeMin += (rideSec + (i === 0 ? 0 : dwellSeconds)) / 60;
   }
@@ -149,6 +152,30 @@ function build(day: DayCalibration): TrainRun[] {
         originId: stops[0]!.stationId,
         destinationId: stops[stops.length - 1]!.stationId,
         ...(spec.kind === "interCorridor" ? { interCorridor: true } : {}),
+      });
+    }
+  }
+  return runs;
+}
+
+/** Yellow Line runs on CMRL's published headway bands, both directions. */
+function buildYellow(dayType: DayType): TrainRun[] {
+  const first = YELLOW_SERVICE_ORDER[0]!;
+  const last = YELLOW_SERVICE_ORDER[YELLOW_SERVICE_ORDER.length - 1]!;
+  const runs: TrainRun[] = [];
+  for (const direction of [0, 1] as const) {
+    const seeds = direction === 0 ? segment("yellow", first, last) : segment("yellow", last, first);
+    for (const departMin of yellowDepartures(dayType)) {
+      const stops = stopsFrom(seeds, departMin, YELLOW_SCHEDULE.dwellSeconds);
+      runs.push({
+        id: `y${direction}-${Math.round(departMin * 60)}`,
+        line: "yellow",
+        direction,
+        stops,
+        departMin,
+        arriveMin: stops[stops.length - 1]!.timeMin,
+        originId: stops[0]!.stationId,
+        destinationId: stops[stops.length - 1]!.stationId,
       });
     }
   }
@@ -194,7 +221,7 @@ export function activeDayType(): DayType {
 export function trainRuns(dayType: DayType = activeDayType()): TrainRun[] {
   let runs = runCache.get(dayType);
   if (!runs) {
-    runs = build(CALIBRATION[dayType]).sort((a, b) => a.departMin - b.departMin);
+    runs = [...build(CALIBRATION[dayType]), ...buildYellow(dayType)].sort((a, b) => a.departMin - b.departMin);
     runCache.set(dayType, runs);
   }
   return runs;

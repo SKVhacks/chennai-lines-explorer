@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 import { LINE_BY_ID, STATION_BY_ID } from "@/lib/metro/data";
 import { formatMinutes, nextArrivals, serviceStatus } from "@/lib/metro/engine";
+import { isBrightYellowStation } from "@/lib/metro/yellow-display";
+import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
 import { stationFacilities } from "@/lib/metro/facilities";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -23,6 +25,9 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
   const status = serviceStatus(nowMin, sunday);
   const facilities = stationFacilities(stationId);
   const yellowOnly = station.lines.every((line) => line === "yellow");
+  const unopened = isUnopenedYellowStation(stationId);
+  // Yellow-only stations with no trains: unopened, or beyond the operated section.
+  const noService = yellowOnly && (unopened || !isBrightYellowStation(stationId));
 
   return (
     <aside className="pointer-events-auto w-full animate-station-card-enter overflow-hidden rounded-[18px] border border-border bg-card shadow-xl sm:w-80">
@@ -62,15 +67,18 @@ export function StationPanel({ stationId, nowMin, sunday, onClose }: Props) {
               <span className="size-2.5 shrink-0 rounded-full bg-line-yellow" aria-hidden />
               {t("yellowLine", lang)}
             </p>
-            <p className="text-xs text-muted-foreground">{t("timetableUnavailable", lang)}</p>
-            <p className="text-xs text-muted-foreground">{t("approximateAlignment", lang)}</p>
+            {noService && (
+              <p className="text-xs text-muted-foreground">
+                {t(unopened ? "yellowNotOpen" : "yellowNoService", lang)}
+              </p>
+            )}
           </div>
         )}
-        {!yellowOnly && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {!noService && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t("nextArrivals", lang)}
         </p>}
 
-        {!yellowOnly && !status.open && (
+        {!noService && !status.open && (
           <p className="rounded-md bg-destructive/10 px-2 py-1.5 text-center text-sm font-medium text-destructive">
             {t("serviceClosed", lang)}
           </p>

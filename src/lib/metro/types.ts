@@ -1,5 +1,5 @@
-export type LineId = "blue" | "green" | "inter";
-export type DisplayLineId = LineId | "yellow";
+export type LineId = "blue" | "green" | "yellow" | "inter";
+export type DisplayLineId = LineId;
 
 export type Lang = "en" | "ta";
 

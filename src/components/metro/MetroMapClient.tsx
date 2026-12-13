@@ -18,10 +18,11 @@ import MapGL, {
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow-display";
+import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
-import type { ActiveTrain, JourneyLeg, LineId } from "@/lib/metro/types";
+import type { ActiveTrain, JourneyLeg } from "@/lib/metro/types";
 
 export interface RouteInterchange {
   stationId: string;
@@ -154,7 +155,7 @@ export default function MetroMapClient({
   const trainTapAt = useRef(0);
 
   const trains = useMemo(
-    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines.filter((line): line is LineId => line !== "yellow") }),
+    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
     [nowMin, sunday, settings.visibleLines],
   );
 
@@ -253,7 +254,7 @@ export default function MetroMapClient({
             fill: onRoute || change ? color : "#ffffff",
             radius: change ? 8 : onRoute ? 7 : station.interchange ? 6 : 4.5,
             opacity: highlight && !onRoute && !change ? 0.45
-              : line.id === "yellow" && !isBrightYellowStation(station.id) ? 0.3 : 1,
+              : line.id === "yellow" && (!isBrightYellowStation(station.id) || isUnopenedYellowStation(station.id)) ? 0.3 : 1,
             hideLabel: isEndpoint || station.id === selectedStation ? 1 : 0,
           },
           geometry: { type: "Point", coordinates: [station.lng, station.lat] },
@@ -567,7 +568,7 @@ export default function MetroMapClient({
                 className="metro-train-dot"
                 style={
                   {
-                    "--train-color": line.hex,
+                    "--train-color": line.id === "yellow" ? yellowColor : line.hex,
                     transform: `rotate(${train.bearing}deg)`,
                   } as React.CSSProperties
                 }
