@@ -17,8 +17,7 @@ import { LINE_BY_ID, STATIONS, STATION_BY_ID } from "@/lib/metro/data";
 import { formatMinutes, journeyFare, planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
-import { YELLOW_STATIONS } from "@/lib/metro/yellow";
-import { YELLOW_BRIGHT_FROM, isBrightYellowStation } from "@/lib/metro/yellow-display";
+import { YELLOW_SERVICE_ORDER } from "@/lib/metro/yellow-service";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -27,7 +26,7 @@ export const Route = createFileRoute("/journey")({
       {
         name: "description",
         content:
-          "Plan a Chennai Metro trip: next departure, arrival time, stop count and interchange at Alandur or Chennai Central. Built from the CMRL timetable.",
+          "Plan a Chennai Metro trip: next departure, arrival time, fare and interchanges across the Blue, Green and Yellow lines. Built from CMRL timings.",
       },
       { property: "og:title", content: "Chennai Metro Journey Planner" },
       {
@@ -42,6 +41,13 @@ export const Route = createFileRoute("/journey")({
   component: JourneyPage,
 });
 
+/** Stations trains call at: Blue and Green, plus the opened Yellow Line stops. */
+function hasService(stationId: string) {
+  const station = STATION_BY_ID[stationId];
+  if (!station) return false;
+  return station.lines.some((line) => line !== "yellow") || YELLOW_SERVICE_ORDER.includes(stationId);
+}
+
 function JourneyPage() {
   const { settings } = useSettings();
   const lang = settings.lang;
@@ -52,7 +58,7 @@ function JourneyPage() {
 
   // Start from the station the visitor is closest to, until they pick another.
   useEffect(() => {
-    if (!pinnedOrigin && nearest && nearest.station.lines.some((line) => line !== "yellow")) setFrom(nearest.station.id);
+    if (!pinnedOrigin && nearest && hasService(nearest.station.id)) setFrom(nearest.station.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearest?.station.id]);
   const [to, setTo] = useState<string>("airport");
@@ -61,37 +67,17 @@ function JourneyPage() {
   const sorted = useMemo(
     () =>
       STATIONS.filter(
-        (station) =>
-          station.lines.some((line) => line !== "yellow") || isBrightYellowStation(station.id),
-      ).sort((a, b) => localized(a.name, lang).localeCompare(localized(b.name, lang))),
+(station) => hasService(station.id)).sort((a, b) => localized(a.name, lang).localeCompare(localized(b.name, lang))),
     [lang],
   );
-
-  const isYellowOnly = (id: string) =>
-    !STATION_BY_ID[id]?.lines.some((line) => line !== "yellow");
-  const yellowTrip = from !== to && (isYellowOnly(from) || isYellowOnly(to));
-  const yellowStops = useMemo(() => {
-    if (!yellowTrip) return null;
-    const ids = YELLOW_STATIONS.map((s) => s.id);
-    const a = isYellowOnly(from) ? from : YELLOW_BRIGHT_FROM;
-    const b = isYellowOnly(to) ? to : YELLOW_BRIGHT_FROM;
-    const i = ids.indexOf(a);
-    const j = ids.indexOf(b);
-    if (i < 0 || j < 0) return null;
-    const slice = i <= j ? ids.slice(i, j + 1) : ids.slice(j, i + 1).reverse();
-    return slice;
-  }, [from, to, yellowTrip]);
 
   // Recompute only when the minute flips, not on every clock tick.
   const nowMinute = Math.floor(nowMin);
   const plan = useMemo(
-    () =>
-      mounted && from && to && !yellowTrip ? planJourney(from, to, nowMinute, sunday) : null,
-    [from, to, nowMinute, sunday, mounted, yellowTrip],
+    () => (mounted && from && to ? planJourney(from, to, nowMinute, sunday) : null),
+    [from, to, nowMinute, sunday, mounted],
   );
-  const yellowHex = LINE_BY_ID["yellow"]?.hex ?? "#f7cd37";
-  const otherEnd = isYellowOnly(from) ? to : from;
-  const needsChange = yellowTrip && !isYellowOnly(otherEnd) && otherEnd !== YELLOW_BRIGHT_FROM;
+  const usesYellow = plan?.legs.some((leg) => leg.line === "yellow") ?? false;
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background text-foreground">
@@ -140,31 +126,6 @@ function JourneyPage() {
 
         {from === to ? (
           <p className="text-sm text-muted-foreground">{t("selectStations", lang)}</p>
-        ) : yellowTrip && yellowStops ? (
-          <div className="space-y-3 rounded-3xl border border-border bg-card p-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: yellowHex }} />
-              {lang === "ta" ? "மஞ்சள் வழித்தடம்" : "Yellow Line"} · {yellowStops.length - 1}{" "}
-              {t("stops", lang)}
-            </p>
-            {needsChange && (
-              <p className="rounded-lg border border-border bg-background/50 px-2.5 py-2 text-xs font-medium">
-                {t("changeAt", lang)} {localized(STATION_BY_ID[YELLOW_BRIGHT_FROM]!.name, lang)}
-              </p>
-            )}
-            <ul className="space-y-1 border-l-2 pl-3" style={{ borderColor: yellowHex }}>
-              {yellowStops.map((id) => (
-                <li key={id} className="text-xs">
-                  {localized(STATION_BY_ID[id]!.name, lang)}
-                </li>
-              ))}
-            </ul>
-            <p className="rounded-lg bg-secondary px-2.5 py-2 text-xs text-muted-foreground">
-              {lang === "ta"
-                ? "மஞ்சள் வழித்தட நேர அட்டவணை இன்னும் கிடைக்கவில்லை."
-                : "Yellow Line timings aren't available yet."}
-            </p>
-          </div>
         ) : !plan ? (
           <p className="text-sm text-muted-foreground">
             {mounted ? t("noRoute", lang) : t("selectStations", lang)}
@@ -209,8 +170,11 @@ function JourneyPage() {
               </div>
             </div>
 
-
-
+            {usesYellow && (
+              <p className="rounded-lg bg-secondary px-2.5 py-2 text-xs text-muted-foreground">
+                {t("yellowEstimate", lang)}
+              </p>
+            )}
 
             <ol className="space-y-4">
               {plan.legs.map((leg, index) => {

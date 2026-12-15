@@ -37,13 +37,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Explore Chennai Metro Blue, Green and Yellow Line stations. Timetable-based train tracking on Blue and Green lines, nearest stations and arrivals. Unofficial open-source project.",
+          "Explore Chennai Metro Blue, Green and Yellow Line stations. Timetable-based train tracking, fares, nearest stations and arrivals. Unofficial open-source project.",
       },
       { property: "og:title", content: "Chennai Metro Live Map" },
       {
         property: "og:description",
         content:
-          "Chennai Metro Blue, Green and Yellow Line map, with timetable-based tracking on Blue and Green lines and station details.",
+          "Chennai Metro Blue, Green and Yellow Line map, with timetable-based train tracking, fares and station details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -26,6 +26,7 @@ export const STRINGS = {
   yellowLine: { en: "Yellow Line · Corridor 4", ta: "மஞ்சள் வழித்தடம் · வழித்தடம் 4" },
   yellowNotOpen: { en: "Not open yet · trains pass without stopping.", ta: "இன்னும் திறக்கப்படவில்லை · ரயில்கள் நிற்காமல் செல்லும்." },
   yellowNoService: { en: "No train service on this part of the Yellow Line yet.", ta: "மஞ்சள் வழித்தடத்தின் இப்பகுதியில் இன்னும் ரயில் சேவை இல்லை." },
+  yellowEstimate: { en: "Yellow Line: first and last trains and frequency are from CMRL. Times at stations in between are estimates.", ta: "மஞ்சள் வழித்தடம்: முதல், கடைசி ரயில் மற்றும் இடைவெளி CMRL தகவல். இடைநிலைய நேரங்கள் மதிப்பீடுகள்." },
   approximateAlignment: { en: "Approximate alignment · station locations may vary", ta: "தோராயமான வழித்தடம் · நிலைய இடங்கள் மாறலாம்" },
   trainsRunning: { en: "trains running", ta: "ரயில்கள் இயக்கத்தில்" },
   serviceClosed: { en: "Service closed", ta: "சேவை நிறுத்தம்" },

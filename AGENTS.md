@@ -9,6 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep display-only corridors separate from operational timetable lines so unverified services cannot generate trains, arrivals, or journey suggestions.
+- Only stations and timings CMRL has published go in operational data (yellow-service.ts); the rest of a corridor stays display-only so unverified services cannot generate trains, arrivals, or journey suggestions.
 - Keep Yellow Line visual section boundaries in a browser-safe display helper, separate from timetable logic, so map emphasis cannot imply scheduled service.
 - Bundle sourced OSM Yellow Line ways and stop coordinates as static data; preserve their attribution and continuity so the frontend needs no live geometry API.
+- Fares come from the generated CMRL fare chart (fares.generated.ts); distance slabs are only a fallback for pairs the chart lacks, so prices match the official source.
+- Mark Yellow Line intermediate stop times as estimates in the UI; CMRL publishes only terminal times and headways.
