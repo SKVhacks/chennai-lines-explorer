@@ -45,6 +45,8 @@ export const STRINGS = {
   duration: { en: "Duration", ta: "பயண நேரம்" },
   stops: { en: "stops", ta: "நிலையங்கள்" },
   changeAt: { en: "Change at", ta: "மாறவும்" },
+  vadapalaniSkywalk: { en: "Vadapalani skywalk", ta: "வடபழனி நடைமேம்பாலம்" },
+  skywalkTransfer: { en: "Walk via the skywalk between the Yellow and Green Line stations.", ta: "மஞ்சள் மற்றும் பச்சை வழித்தட நிலையங்களுக்கு இடையே நடைமேம்பாலம் வழியாகச் செல்லவும்." },
   noRoute: {
     en: "No trains left today for this trip.",
     ta: "இன்று இந்த பயணத்திற்கு ரயில் இல்லை.",

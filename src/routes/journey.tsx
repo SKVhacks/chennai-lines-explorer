@@ -18,6 +18,7 @@ import { formatMinutes, journeyFare, planJourney } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { YELLOW_SERVICE_ORDER } from "@/lib/metro/yellow-service";
+import { usesVadapalaniSkywalk } from "@/lib/metro/skywalk";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -252,6 +253,9 @@ function JourneyPage() {
                           <p className="text-xs font-medium text-foreground">
                             {t("changeAt", lang)}{" "}
                             {localized(STATION_BY_ID[leg.toId]!.name, lang)}
+                            {usesVadapalaniSkywalk({ stationId: leg.toId, fromLine: leg.line, toLine: plan.legs[index + 1]!.line }) && (
+                              <span className="mt-1 block font-normal text-muted-foreground">{t("skywalkTransfer", lang)}</span>
+                            )}
                           </p>
                         </div>
                       )}

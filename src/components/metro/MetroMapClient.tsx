@@ -19,6 +19,7 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow-display";
 import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
+import { usesVadapalaniSkywalk, VADAPALANI_SKYWALK } from "@/lib/metro/skywalk";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -193,6 +194,14 @@ export default function MetroMapClient({
     for (const ic of highlight?.interchanges ?? []) map.set(ic.stationId, ic);
     return map;
   }, [highlight]);
+
+  const skywalkOnRoute = highlight?.interchanges?.some(usesVadapalaniSkywalk) ?? false;
+  const showSkywalk = skywalkOnRoute || (!highlight && settings.visibleLines.includes("yellow") && settings.visibleLines.includes("green"));
+  const skywalkGeo = useMemo(() => ({
+    type: "Feature" as const,
+    properties: {},
+    geometry: { type: "LineString" as const, coordinates: VADAPALANI_SKYWALK.map(([lat, lng]) => [lng, lat]) },
+  }), []);
 
   /** Track geometry of every visible corridor as one GeoJSON collection. */
   const trackGeo = useMemo(
@@ -414,6 +423,17 @@ export default function MetroMapClient({
           />
         </Source>
 
+        {showSkywalk && (
+          <Source id="vadapalani-skywalk" type="geojson" data={skywalkGeo}>
+            <Layer id="vadapalani-skywalk-outline" type="line"
+              layout={{ "line-cap": "round", "line-join": "round" }}
+              paint={{ "line-color": dark ? "#18181b" : "#ffffff", "line-width": skywalkOnRoute ? 10 : 8 }} />
+            <Layer id="vadapalani-skywalk-path" type="line"
+              layout={{ "line-cap": "round", "line-join": "round" }}
+              paint={{ "line-color": INTERCHANGE_COLOR, "line-width": skywalkOnRoute ? 6 : 4, "line-dasharray": [1.5, 1] }} />
+          </Source>
+        )}
+
         <Source id="metro-stations-src" type="geojson" data={stationGeo}>
           <Layer
             id={STATION_LAYER}
@@ -456,6 +476,19 @@ export default function MetroMapClient({
             }}
           />
         </Source>
+
+        {showSkywalk && (
+          <Marker longitude={80.2113836} latitude={13.0507891} anchor="bottom" offset={[0, -12]} style={{ zIndex: 4 }}>
+            <div className="pointer-events-none max-w-56 rounded-lg border border-border bg-card px-2.5 py-1.5 text-center shadow-lg" data-testid="vadapalani-skywalk-label">
+              <p className="text-xs font-semibold text-foreground">{t("vadapalaniSkywalk", lang)}</p>
+              <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
+                <span className="size-2 rounded-full bg-line-yellow" />
+                <span>↔</span><span className="size-2 rounded-full bg-line-green" />
+              </p>
+              {skywalkOnRoute && <p className="mt-1 text-[10px] text-foreground">{t("skywalkTransfer", lang)}</p>}
+            </div>
+          </Marker>
+        )}
 
         {highlight?.fromId && STATION_BY_ID[highlight.fromId] ? (
           <EndpointPin

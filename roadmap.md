@@ -3,3 +3,8 @@
 - [x] Yellow Line trains on CMRL's published timetable, skipping the six unopened stations.
 - [x] Official CMRL fare chart in the journey planner.
 - [x] Journey planner shows Yellow Line departures, fares and the change at Vadapalani.
+
+# Vadapalani skywalk
+- [x] Bundle the OSM pedestrian bridge and draw a distinct walking connection.
+- [x] Emphasize the connection for relevant journeys and show walking instructions.
+- [x] Check the normal map and both journey directions.

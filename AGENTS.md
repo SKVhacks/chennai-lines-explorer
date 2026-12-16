@@ -14,3 +14,4 @@
 - Bundle sourced OSM Yellow Line ways and stop coordinates as static data; preserve their attribution and continuity so the frontend needs no live geometry API.
 - Fares come from the generated CMRL fare chart (fares.generated.ts); distance slabs are only a fallback for pairs the chart lacks, so prices match the official source.
 - Mark Yellow Line intermediate stop times as estimates in the UI; CMRL publishes only terminal times and headways.
+- Keep sourced pedestrian skywalk geometry separate from train tracks; identify Vadapalani Yellow transfers in either direction without changing timetable or fare calculations.
