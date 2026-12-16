@@ -15,3 +15,4 @@
 - Fares come from the generated CMRL fare chart (fares.generated.ts); distance slabs are only a fallback for pairs the chart lacks, so prices match the official source.
 - Mark Yellow Line intermediate stop times as estimates in the UI; CMRL publishes only terminal times and headways.
 - Keep sourced pedestrian skywalk geometry separate from train tracks; identify Vadapalani Yellow transfers in either direction without changing timetable or fare calculations.
+- Gate the floating skywalk card using the ground distance across MapLibre's standard 100 CSS-pixel scale; keep the walking path and planner guidance independent of zoom to avoid hiding transfer information.

@@ -19,7 +19,7 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow-display";
 import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
-import { usesVadapalaniSkywalk, VADAPALANI_SKYWALK } from "@/lib/metro/skywalk";
+import { isSkywalkCardScale, usesVadapalaniSkywalk, VADAPALANI_SKYWALK } from "@/lib/metro/skywalk";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -150,6 +150,16 @@ export default function MetroMapClient({
   const yellowColor = typeof document === "undefined" ? "gold"
     : getComputedStyle(document.documentElement).getPropertyValue("--line-yellow-map").trim() || "gold";
   const mapRef = useRef<MapRef | null>(null);
+  const [skywalkCardZoomedIn, setSkywalkCardZoomedIn] = useState(false);
+  const updateSkywalkCardScale = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    // Match MapLibre's standard 100 CSS-pixel metric scale, independent of DPR.
+    const { clientWidth, clientHeight } = map.getContainer();
+    const left = map.unproject([clientWidth / 2 - 50, clientHeight / 2]);
+    const right = map.unproject([clientWidth / 2 + 50, clientHeight / 2]);
+    setSkywalkCardZoomedIn(isSkywalkCardScale(left.distanceTo(right)));
+  }, []);
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
   // A train tap can land on the station circle underneath when the train dwells
   // at a platform; remember the tap so the station handler can ignore it.
@@ -364,7 +374,10 @@ export default function MetroMapClient({
         initialViewState={{ longitude: 80.24, latitude: 13.06, zoom: 11 }}
         maxBounds={NETWORK_BOUNDS}
         minZoom={10}
-        maxZoom={17}
+        maxZoom={20}
+        onLoad={updateSkywalkCardScale}
+        onMove={updateSkywalkCardScale}
+        onResize={updateSkywalkCardScale}
         attributionControl={{ compact: true }}
         dragRotate={false}
         pitchWithRotate={false}
@@ -477,7 +490,7 @@ export default function MetroMapClient({
           />
         </Source>
 
-        {showSkywalk && (
+        {showSkywalk && skywalkCardZoomedIn && (
           <Marker longitude={80.2113836} latitude={13.0507891} anchor="bottom" offset={[0, -12]} style={{ zIndex: 4 }}>
             <div className="pointer-events-none max-w-56 rounded-lg border border-border bg-card px-2.5 py-1.5 text-center shadow-lg" data-testid="vadapalani-skywalk-label">
               <p className="text-xs font-semibold text-foreground">{t("vadapalaniSkywalk", lang)}</p>

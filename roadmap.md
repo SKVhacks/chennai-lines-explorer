@@ -8,3 +8,4 @@
 - [x] Bundle the OSM pedestrian bridge and draw a distinct walking connection.
 - [x] Emphasize the connection for relevant journeys and show walking instructions.
 - [x] Check the normal map and both journey directions.
+- [ ] Show the floating skywalk card only closer than the 20 m scale and verify zooming in and out.
