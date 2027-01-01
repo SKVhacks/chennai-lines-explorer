@@ -11,10 +11,11 @@ import {
 } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { t } from "@/lib/i18n";
+import { localized, t } from "@/lib/i18n";
+import { UPCOMING_CORRIDORS } from "@/lib/metro/upcoming-network";
 import { useSettings, type ThemeMode } from "@/lib/settings";
 import { useAboutOverlay } from "@/lib/about";
-import type { Lang, DisplayLineId } from "@/lib/metro/types";
+import type { Lang } from "@/lib/metro/types";
 import { cn } from "@/lib/utils";
 import { AboutContent } from "./AboutContent";
 import { ReportFullScreen } from "./ReportSheet";
@@ -56,12 +57,6 @@ export function SettingsSheet() {
   const [contributeOpen, setContributeOpen] = useState(false);
 
 
-  const toggleLine = (line: DisplayLineId, on: boolean) => {
-    const next = on
-      ? Array.from(new Set([...settings.visibleLines, line]))
-      : settings.visibleLines.filter((l) => l !== line);
-    update({ visibleLines: next });
-  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -140,34 +135,31 @@ export function SettingsSheet() {
                 onCheckedChange={(smoothAnimation) => update({ smoothAnimation })}
               />
             </div>
-            <div className="ios-row">
-              <Label htmlFor="blue" className="flex-1 text-[15px] font-normal">
-                {t("showBlue", lang)}
-              </Label>
-              <Switch
-                id="blue"
-                checked={settings.visibleLines.includes("blue")}
-                onCheckedChange={(on) => toggleLine("blue", on)}
-              />
+          </div>
+
+          <div className="space-y-2">
+            <p className="ios-group-title">{t("upcomingRoutes", lang)}</p>
+            <div className="ios-list">
+              <div className="ios-row">
+                <Label htmlFor="upcoming-routes" className="min-w-0 flex-1 text-[15px] font-normal">
+                  {t("showUpcomingRoutes", lang)}
+                </Label>
+                <Switch id="upcoming-routes" checked={settings.showUpcomingRoutes}
+                  onCheckedChange={(showUpcomingRoutes) => update({ showUpcomingRoutes })} />
+              </div>
+              {settings.showUpcomingRoutes && (
+                <div className="space-y-2 px-4 py-3 text-sm text-muted-foreground">
+                  <p>{t("yellowUpcoming", lang)}</p>
+                  {UPCOMING_CORRIDORS.map((corridor) => (
+                    <p key={corridor.id} className="flex items-center gap-2">
+                      <span className="h-0.5 w-5 shrink-0 opacity-40" style={{ backgroundColor: corridor.color }} aria-hidden />
+                      {localized(corridor.name, lang)}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="ios-row">
-              <Label htmlFor="green" className="flex-1 text-[15px] font-normal">
-                {t("showGreen", lang)}
-              </Label>
-              <Switch
-                id="green"
-                checked={settings.visibleLines.includes("green")}
-                onCheckedChange={(on) => toggleLine("green", on)}
-              />
-            </div>
-            <div className="ios-row">
-              <Label htmlFor="yellow" className="flex flex-1 items-center gap-2 text-[15px] font-normal">
-                <span className="size-2.5 rounded-full bg-line-yellow" aria-hidden />
-                {t("showYellow", lang)}
-              </Label>
-              <Switch id="yellow" checked={settings.visibleLines.includes("yellow")}
-                onCheckedChange={(on) => toggleLine("yellow", on)} />
-            </div>
+            <p className="px-1 text-xs leading-relaxed text-muted-foreground">{t("upcomingRoutesNote", lang)}</p>
           </div>
 
           <div className="ios-list">

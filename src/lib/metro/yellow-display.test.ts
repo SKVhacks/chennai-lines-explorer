@@ -4,6 +4,13 @@ import { YELLOW_PATH } from "./yellow";
 import { isBrightYellowStation, yellowDisplaySections } from "./yellow-display";
 
 describe("Yellow Line display boundaries", () => {
+  test("upcoming routes switch hides only unopened Yellow track, keeping the opened section bright", () => {
+    const off = yellowDisplaySections(false);
+    const on = yellowDisplaySections(true);
+    assert.deepEqual(off.map((section) => section.emphasis), ["bright"]);
+    assert.deepEqual(off, on.filter((section) => section.emphasis === "bright"));
+    assert.ok(on.some((section) => section.emphasis === "faded"));
+  });
   test("Vadapalani through Poonamallee Bypass is emphasized inclusively", () => {
     for (const id of ["vadapalani", "saligramam", "porur-junction", "porur-bypass", "kattupakkam", "poonamallee-bypass"]) {
       assert.equal(isBrightYellowStation(id), true);

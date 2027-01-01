@@ -12,7 +12,7 @@ export function isBrightYellowStation(stationId: string): boolean {
 }
 
 /** Shared endpoints avoid gaps when the OSM alignment changes emphasis. */
-export function yellowDisplaySections() {
+export function yellowDisplaySections(showUpcomingRoutes = true) {
   const endpoints = [yellowPathIndex(YELLOW_BRIGHT_FROM), yellowPathIndex(YELLOW_BRIGHT_TO)].sort((a, b) => a - b);
   const from = endpoints[0] ?? 0;
   const to = endpoints[1] ?? 0;
@@ -20,5 +20,5 @@ export function yellowDisplaySections() {
     { emphasis: "faded", path: YELLOW_PATH.slice(0, from + 1) },
     { emphasis: "bright", path: YELLOW_PATH.slice(from, to + 1) },
     { emphasis: "faded", path: YELLOW_PATH.slice(to) },
-  ].filter((section) => section.path.length >= 2);
+  ].filter((section) => section.path.length >= 2 && (showUpcomingRoutes || section.emphasis === "bright"));
 }

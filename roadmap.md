@@ -9,3 +9,8 @@
 - [x] Emphasize the connection for relevant journeys and show walking instructions.
 - [x] Check the normal map and both journey directions.
 - [x] Show the floating skywalk card only closer than the 20 m scale and verify zooming in and out.
+
+# Upcoming routes settings
+- [ ] Replace individual line switches with an Upcoming routes section.
+- [ ] Keep current lines always visible; gate faded future alignments and stations on the new switch.
+- [ ] Verify settings, legacy preferences and unchanged operational service.

@@ -19,6 +19,7 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import { MAP_LINES, LINE_BY_ID, STATION_BY_ID, linePath, lineStations } from "@/lib/metro/data";
 import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow-display";
 import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
+import { UPCOMING_CORRIDORS, upcomingCorridors } from "@/lib/metro/upcoming-network";
 import { isSkywalkCardScale, usesVadapalaniSkywalk, VADAPALANI_SKYWALK } from "@/lib/metro/skywalk";
 import { activeTrains } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
@@ -166,14 +167,19 @@ export default function MetroMapClient({
   const trainTapAt = useRef(0);
 
   const trains = useMemo(
-    () => activeTrains({ nowMin, sunday, lines: settings.visibleLines }),
-    [nowMin, sunday, settings.visibleLines],
+    () => activeTrains({ nowMin, sunday }),
+    [nowMin, sunday],
   );
 
-  const visibleLines = useMemo(
-    () => MAP_LINES.filter((line) => settings.visibleLines.includes(line.id)),
-    [settings.visibleLines],
-  );
+  const visibleLines = MAP_LINES;
+  const upcomingGeo = useMemo(() => ({
+    type: "FeatureCollection" as const,
+    features: upcomingCorridors(settings.showUpcomingRoutes).map((corridor) => ({
+      type: "Feature" as const,
+      properties: { color: corridor.color, name: localized(corridor.name, lang), id: corridor.id },
+      geometry: { type: "MultiLineString" as const, coordinates: corridor.paths.map((path) => path.map(([lat, lng]) => [lng, lat])) },
+    })),
+  }), [settings.showUpcomingRoutes, lang]);
 
   const focusStation = selectedStation ?? pulseStation ?? null;
   const focusStationData = focusStation ? STATION_BY_ID[focusStation] : undefined;
@@ -206,7 +212,7 @@ export default function MetroMapClient({
   }, [highlight]);
 
   const skywalkOnRoute = highlight?.interchanges?.some(usesVadapalaniSkywalk) ?? false;
-  const showSkywalk = skywalkOnRoute || (!highlight && settings.visibleLines.includes("yellow") && settings.visibleLines.includes("green"));
+  const showSkywalk = skywalkOnRoute || !highlight;
   const skywalkGeo = useMemo(() => ({
     type: "Feature" as const,
     properties: {},
@@ -218,7 +224,7 @@ export default function MetroMapClient({
     () => ({
       type: "FeatureCollection" as const,
       features: visibleLines.flatMap((line) => (line.id === "yellow"
-        ? yellowDisplaySections()
+        ? yellowDisplaySections(settings.showUpcomingRoutes)
         : [{ emphasis: "bright", path: linePath(line.id) }]).map((section) => ({
         type: "Feature" as const,
         properties: { color: line.id === "yellow" ? yellowColor : line.hex, lineId: line.id, emphasis: section.emphasis },
@@ -228,7 +234,7 @@ export default function MetroMapClient({
         },
       }))),
     }),
-    [visibleLines, yellowColor],
+    [visibleLines, yellowColor, settings.showUpcomingRoutes],
   );
 
   const highlightGeo = useMemo(
@@ -251,6 +257,8 @@ export default function MetroMapClient({
     const features: StationFeature[] = [];
     for (const line of visibleLines) {
       for (const station of lineStations(line.id)) {
+        if (!settings.showUpcomingRoutes && line.id === "yellow" &&
+          (!isBrightYellowStation(station.id) || isUnopenedYellowStation(station.id))) continue;
         if (seen.has(station.id)) continue;
         seen.add(station.id);
         const change = routeInterchanges.get(station.id);
@@ -281,13 +289,16 @@ export default function MetroMapClient({
       }
     }
     return { type: "FeatureCollection" as const, features };
-  }, [visibleLines, routeInterchanges, highlightedStations, highlight, lang, selectedStation, yellowColor]);
+  }, [visibleLines, routeInterchanges, highlightedStations, highlight, lang, selectedStation, yellowColor, settings.showUpcomingRoutes]);
 
   /** Initial framing: the visible network, or the planned journey when set. */
   const bounds = useMemo<[[number, number], [number, number]] | null>(() => {
     const pts = highlight?.paths.length
       ? highlight.paths.flat()
-      : visibleLines.flatMap((line) => linePath(line.id));
+      : [...visibleLines.flatMap((line) => line.id === "yellow"
+          ? yellowDisplaySections(settings.showUpcomingRoutes).flatMap((section) => section.path)
+          : linePath(line.id)),
+          ...(settings.showUpcomingRoutes ? UPCOMING_CORRIDORS.flatMap((corridor) => corridor.paths.flat()) : [])];
     if (!pts.length) return null;
     const lats = pts.map((p) => p[0]);
     const lngs = pts.map((p) => p[1]);
@@ -295,7 +306,7 @@ export default function MetroMapClient({
       [Math.min(...lngs), Math.min(...lats)],
       [Math.max(...lngs), Math.max(...lats)],
     ];
-  }, [visibleLines, highlight]);
+  }, [visibleLines, highlight, settings.showUpcomingRoutes]);
 
   const boundsKey = bounds ? bounds.flat().map((n) => n.toFixed(4)).join(",") : "";
   const appliedBounds = useRef<string | null>(null);
@@ -392,6 +403,17 @@ export default function MetroMapClient({
         style={{ width: "100%", height: "100%" }}
         cursor="grab"
       >
+        <Source id="upcoming-routes" type="geojson" data={upcomingGeo}>
+          <Layer id="upcoming-routes-line" type="line"
+            layout={{ "line-cap": "round", "line-join": "round" }}
+            paint={{ "line-color": ["get", "color"], "line-width": 4,
+              "line-opacity": highlight ? 0.12 : 0.25, "line-dasharray": [2, 1.5] }} />
+          <Layer id="upcoming-routes-labels" type="symbol" minzoom={10}
+            layout={{ "symbol-placement": "line", "text-field": ["get", "name"], "text-size": 11,
+              "text-offset": [0, -1], "text-allow-overlap": false }}
+            paint={{ "text-color": dark ? "#a1a1aa" : "#71717a", "text-opacity": 0.7,
+              "text-halo-color": dark ? "#18181b" : "#ffffff", "text-halo-width": 1.5 }} />
+        </Source>
         <Source id="metro-tracks" type="geojson" data={trackGeo}>
           <Layer
             id="metro-tracks-line"

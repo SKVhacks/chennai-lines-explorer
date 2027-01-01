@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Lang, DisplayLineId } from "./metro/types";
+import type { Lang } from "./metro/types";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -17,7 +17,7 @@ export interface Settings {
   use24h: boolean;
   stationLabels: boolean;
   smoothAnimation: boolean;
-  visibleLines: DisplayLineId[];
+  showUpcomingRoutes: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -26,10 +26,15 @@ const DEFAULTS: Settings = {
   use24h: false,
   stationLabels: true,
   smoothAnimation: true,
-  visibleLines: ["blue", "green", "yellow"],
+  showUpcomingRoutes: false,
 };
 
 const STORAGE_KEY = "cmrl-live-settings";
+
+export function restoreSettings(stored: Partial<Settings>): Settings {
+  const { visibleLines: _legacyLines, ...preferences } = stored as Partial<Settings> & { visibleLines?: unknown };
+  return { ...DEFAULTS, ...preferences, showUpcomingRoutes: stored.showUpcomingRoutes === true };
+}
 
 interface Ctx {
   settings: Settings;
@@ -48,13 +53,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const stored = JSON.parse(raw) as Partial<Settings>;
-        // Show the new corridor once for existing visitors, preserving later choices.
-        const yellowSeen = window.localStorage.getItem("cmrl-yellow-line-added") === "1";
-        setSettings({ ...DEFAULTS, ...stored, visibleLines: yellowSeen
-          ? stored.visibleLines ?? DEFAULTS.visibleLines
-          : Array.from(new Set([...(stored.visibleLines ?? DEFAULTS.visibleLines), "yellow" as const])) });
+        setSettings(restoreSettings(stored));
       }
-      window.localStorage.setItem("cmrl-yellow-line-added", "1");
     } catch {
       /* ignore malformed storage */
     }
