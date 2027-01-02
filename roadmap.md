@@ -11,6 +11,7 @@
 - [x] Show the floating skywalk card only closer than the 20 m scale and verify zooming in and out.
 
 # Upcoming routes settings
-- [ ] Replace individual line switches with an Upcoming routes section.
-- [ ] Keep current lines always visible; gate faded future alignments and stations on the new switch.
-- [ ] Verify settings, legacy preferences and unchanged operational service.
+- [x] Replace individual line switches with an Upcoming routes section.
+- [x] Keep current lines always visible; gate faded future alignments and stations on the new switch.
+- [x] Verify settings, legacy preferences and unchanged operational service.
+- [ ] Add Airport–Kilambakkam and Poonamallee–Parandur extensions once verified geographic alignments are available; do not invent paths from the schematic CMRL map.
