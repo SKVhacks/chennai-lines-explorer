@@ -211,6 +211,37 @@ export function sameCorridorSpan(run: TrainRun, i: number, j: number): boolean {
 
 const runCache = new Map<DayType, TrainRun[]>();
 const stationCache = new Map<DayType, Map<string, TrainRun[]>>();
+const displayCache = new Map<DayType, DisplayTrainRun[]>();
+
+export interface DisplayTrainRun {
+  run: TrainRun;
+  /** Simulated marker identity, not a CMRL vehicle identifier. */
+  id: string;
+  visibleFromMin: number;
+  nextRunId?: string;
+}
+
+/** Pair scheduled reverse trips for display only; never alter departure times. */
+export function displayTrainRuns(dayType: DayType = activeDayType()): DisplayTrainRun[] {
+  const cached = displayCache.get(dayType);
+  if (cached) return cached;
+  const display: DisplayTrainRun[] = [];
+  for (const run of trainRuns(dayType)) {
+    const previous = display.filter((candidate) => {
+      const inbound = candidate.run;
+      return !candidate.nextRunId && inbound.arriveMin <= run.departMin &&
+        inbound.originId === run.destinationId && inbound.destinationId === run.originId &&
+        inbound.direction !== run.direction &&
+        inbound.stops.at(-1)?.line === run.stops[0]?.line &&
+        Boolean(inbound.interCorridor) === Boolean(run.interCorridor);
+    }).sort((a, b) => a.run.arriveMin - b.run.arriveMin)[0];
+    if (previous) previous.nextRunId = run.id;
+    display.push({ run, id: previous?.id ?? run.id,
+      visibleFromMin: previous?.run.arriveMin ?? run.departMin });
+  }
+  displayCache.set(dayType, display);
+  return display;
+}
 
 /** Day type currently in effect (IST). */
 export function activeDayType(): DayType {

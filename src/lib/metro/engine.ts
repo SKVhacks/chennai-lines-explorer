@@ -3,6 +3,7 @@ import { officialFare } from "./fares.generated";
 import { platformFor } from "./platforms";
 import {
   lineServiceSpan,
+  displayTrainRuns,
   runsCallingAt,
   sameCorridorSpan,
   trainRuns,
@@ -76,21 +77,22 @@ export interface EngineOptions {
 }
 
 /** Scheduled minutes shifted so a run spanning midnight still matches "now". */
-function elapsedWithin(run: TrainRun, nowMin: number): number | null {
+function elapsedWithin(run: TrainRun, nowMin: number, visibleFromMin: number, hasReturn: boolean): number | null {
   for (const shift of [0, MINUTES_IN_DAY]) {
     const now = nowMin + shift;
-    if (now >= run.departMin && now <= run.arriveMin) return now;
+    if (now >= visibleFromMin && (hasReturn ? now < run.arriveMin : now <= run.arriveMin)) return now;
   }
   return null;
 }
 
 export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
   const result: ActiveTrain[] = [];
-  for (const run of trainRuns()) {
+  for (const display of displayTrainRuns()) {
+    const run = display.run;
     // Inter-corridor runs travel on both corridors, so keep them when either
     // corridor is visible; the segment check below decides the drawn colour.
     if (lines && !run.stops.some((s) => lines.includes(s.line))) continue;
-    const now = elapsedWithin(run, nowMin);
+    const now = elapsedWithin(run, nowMin, display.visibleFromMin, Boolean(display.nextRunId));
     if (now === null) continue;
 
     const stops = run.stops;
@@ -114,7 +116,8 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
       break;
     }
 
-    const p = atStation ? 0 : Math.min(1, Math.max(0, progress));
+    const terminal = index === stops.length - 1;
+    const p = terminal ? 1 : atStation ? 0 : Math.min(1, Math.max(0, progress));
     const fromStop = stops[Math.min(index, stops.length - 2)]!;
     const nextStop = stops[Math.min(index + 1, stops.length - 1)]!;
     // Inter-corridor trains switch line mid-run, so the segment is described by
@@ -128,7 +131,9 @@ export function activeTrains({ nowMin, lines }: EngineOptions): ActiveTrain[] {
     const pos = pointAlongSegment(segLine, segIndex, forward ? p : 1 - p);
 
     result.push({
-      id: run.id,
+      id: display.id,
+      runId: run.id,
+      waitingForDeparture: now < run.departMin,
       line: run.line,
       currentLine: segLine,
       interCorridor: run.interCorridor === true,

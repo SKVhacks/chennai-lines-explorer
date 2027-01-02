@@ -21,7 +21,7 @@ import { isBrightYellowStation, yellowDisplaySections } from "@/lib/metro/yellow
 import { isUnopenedYellowStation } from "@/lib/metro/yellow-service";
 import { UPCOMING_CORRIDORS, upcomingCorridors } from "@/lib/metro/upcoming-network";
 import { isSkywalkCardScale, usesVadapalaniSkywalk, VADAPALANI_SKYWALK } from "@/lib/metro/skywalk";
-import { activeTrains } from "@/lib/metro/engine";
+import { activeTrains, formatMinutes } from "@/lib/metro/engine";
 import { localized, t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { ActiveTrain, JourneyLeg } from "@/lib/metro/types";
@@ -634,6 +634,10 @@ export default function MetroMapClient({
             >
               <span
                 className="metro-train-dot"
+                data-testid={`train-${train.id}`}
+                data-run-id={train.runId}
+                data-waiting={train.waitingForDeparture}
+                data-station={train.currentStationId}
                 style={
                   {
                     "--train-color": line.id === "yellow" ? yellowColor : line.hex,
@@ -683,6 +687,11 @@ export default function MetroMapClient({
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {t("platform", lang)}:{" "}
                     <span className="font-medium">{selectedTrain.platform}</span>
+                  </p>
+                ) : null}
+                {selectedTrain.waitingForDeparture ? (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t("depart", lang)}: {formatMinutes(selectedTrain.departureMin, settings.use24h)}
                   </p>
                 ) : null}
               </div>

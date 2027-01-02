@@ -41,6 +41,9 @@ export interface ServiceSpec {
 
 export interface ActiveTrain {
   id: string;
+  /** Current scheduled trip; id remains stable through simulated turnarounds. */
+  runId: string;
+  waitingForDeparture: boolean;
   line: LineId;
   /** Corridor the train is physically on right now (differs on inter-corridor runs). */
   currentLine: LineId;

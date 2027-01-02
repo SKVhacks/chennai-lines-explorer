@@ -4,6 +4,10 @@
 - [x] Official CMRL fare chart in the journey planner.
 - [x] Journey planner shows Yellow Line departures, fares and the change at Vadapalani.
 
+# Train turnarounds
+- [ ] Keep markers at the terminus until the next scheduled reverse departure, without changing timetables.
+- [ ] Test arrival, waiting, restart and the last trip; verify the running map.
+
 # Vadapalani skywalk
 - [x] Bundle the OSM pedestrian bridge and draw a distinct walking connection.
 - [x] Emphasize the connection for relevant journeys and show walking instructions.
